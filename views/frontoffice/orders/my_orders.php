@@ -58,9 +58,24 @@
                                 ? '<span class="badge bg-light text-dark border">&#127978; Retrait</span>'
                                 : '<span class="badge bg-light text-dark border">&#128666; Livraison</span>';
                         ?>
+                        <?php
+                            $customBoxesCount = (int)($ord['custom_boxes_count'] ?? 0);
+                            $productsCount = (int)($ord['products_count'] ?? 0);
+                        ?>
                         <tr>
                             <td class="ps-4">
-                                <strong class="text-dark"><?= e($ord['reference']) ?></strong>
+                                <div class="d-flex align-items-center gap-2">
+                                    <strong class="text-dark"><?= e($ord['reference']) ?></strong>
+                                    <?php if ($customBoxesCount > 0 && $productsCount > 0): ?>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
+                                            &#127852; Mixte
+                                        </span>
+                                    <?php elseif ($customBoxesCount > 0): ?>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
+                                            &#127852; Coffret
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                             <td>
                                 <?= date('d/m/Y à H:i', strtotime($ord['date_commande'])) ?>
@@ -72,6 +87,11 @@
                                 <span class="badge rounded-pill bg-light text-dark border">
                                     <?= (int)$ord['items_count'] ?> ligne(s)
                                 </span>
+                                <?php if ($customBoxesCount > 0): ?>
+                                    <small class="d-block text-muted" style="font-size: 0.70rem;">
+                                        dont <?= $customBoxesCount ?> coffret(s)
+                                    </small>
+                                <?php endif; ?>
                             </td>
                             <td class="fw-bold" style="color: #b86b35;">
                                 <?= formatPrice($ord['total']) ?>

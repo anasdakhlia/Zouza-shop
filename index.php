@@ -27,6 +27,7 @@ ErrorHandler::register();
 require_once __DIR__ . '/core/Router.php';
 require_once __DIR__ . '/core/Controller.php';
 require_once __DIR__ . '/core/Model.php';
+require_once __DIR__ . '/core/Money.php';
 
 // 5. Chargement des modèles transversaux et contrôleurs
 require_once __DIR__ . '/models/Cart.php';
@@ -34,12 +35,15 @@ require_once __DIR__ . '/models/Order.php';
 require_once __DIR__ . '/controllers/HomeController.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/BoxController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/admin/AdminDashboardController.php';
 require_once __DIR__ . '/controllers/admin/AdminCategoryController.php';
 require_once __DIR__ . '/controllers/admin/AdminProductController.php';
+require_once __DIR__ . '/controllers/admin/AdminBoxController.php';
+require_once __DIR__ . '/controllers/admin/AdminFlavorController.php';
 require_once __DIR__ . '/controllers/admin/AdminOrderController.php';
 require_once __DIR__ . '/controllers/SitemapController.php';
 
@@ -50,6 +54,9 @@ $router = new Router();
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/products', [ProductController::class, 'index']);
 $router->get('/products/detail', [ProductController::class, 'detail']);
+$router->get('/boxes', [BoxController::class, 'index']);
+$router->get('/boxes/configure', [BoxController::class, 'configure']);
+$router->post('/boxes/configure', [BoxController::class, 'validateComposition']);
 
 // Routes SEO dynamiques
 $router->get('/sitemap.xml', [SitemapController::class, 'index']);
@@ -58,6 +65,7 @@ $router->get('/robots.txt', [SitemapController::class, 'robots']);
 // Panier d'achat (accessible à tous : invités et connectés)
 $router->get('/cart', [CartController::class, 'index']);
 $router->post('/cart/add', [CartController::class, 'add']);
+$router->post('/cart/add-box', [CartController::class, 'addBox']);
 $router->post('/cart/update', [CartController::class, 'update']);
 $router->post('/cart/remove', [CartController::class, 'remove']);
 $router->post('/cart/clear', [CartController::class, 'clear']);
@@ -99,6 +107,24 @@ $router->post('/admin/products/create', [AdminProductController::class, 'store']
 $router->get('/admin/products/edit', [AdminProductController::class, 'edit']);
 $router->post('/admin/products/edit', [AdminProductController::class, 'update']);
 $router->post('/admin/products/delete', [AdminProductController::class, 'delete']);
+
+// Administration des formats de coffrets personnalisables
+$router->get('/admin/boxes', [AdminBoxController::class, 'index']);
+$router->get('/admin/boxes/create', [AdminBoxController::class, 'create']);
+$router->post('/admin/boxes/create', [AdminBoxController::class, 'store']);
+$router->get('/admin/boxes/edit', [AdminBoxController::class, 'edit']);
+$router->post('/admin/boxes/edit', [AdminBoxController::class, 'update']);
+$router->post('/admin/boxes/toggle', [AdminBoxController::class, 'toggle']);
+$router->post('/admin/boxes/delete', [AdminBoxController::class, 'delete']);
+
+// Administration des saveurs et parfums de Zouza
+$router->get('/admin/flavors', [AdminFlavorController::class, 'index']);
+$router->get('/admin/flavors/create', [AdminFlavorController::class, 'create']);
+$router->post('/admin/flavors/create', [AdminFlavorController::class, 'store']);
+$router->get('/admin/flavors/edit', [AdminFlavorController::class, 'edit']);
+$router->post('/admin/flavors/edit', [AdminFlavorController::class, 'update']);
+$router->post('/admin/flavors/toggle', [AdminFlavorController::class, 'toggle']);
+$router->post('/admin/flavors/delete', [AdminFlavorController::class, 'delete']);
 
 // Administration des commandes
 $router->get('/admin/orders', [AdminOrderController::class, 'index']);

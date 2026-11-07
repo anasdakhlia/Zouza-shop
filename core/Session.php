@@ -183,4 +183,31 @@ class Session
         self::start();
         return !empty($_SESSION['_flash'][$key]);
     }
+
+    /**
+     * Récupère une valeur enregistrée en session
+     */
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        self::start();
+        return $_SESSION[$key] ?? $default;
+    }
+
+    /**
+     * Enregistre une valeur en session
+     */
+    public static function set(string $key, mixed $value): void
+    {
+        self::start();
+        $_SESSION[$key] = $value;
+    }
+
+    /**
+     * Supprime une valeur de la session
+     */
+    public static function remove(string $key): void
+    {
+        self::start();
+        unset($_SESSION[$key]);
+    }
 }

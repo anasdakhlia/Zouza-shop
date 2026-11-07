@@ -1,3 +1,12 @@
+<?php
+$currentUri = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
+$isAdminDashboard = str_ends_with(rtrim($currentUri, '/'), '/admin');
+$isCategories     = str_contains($currentUri, '/admin/categories');
+$isProducts       = str_contains($currentUri, '/admin/products');
+$isBoxes          = str_contains($currentUri, '/admin/boxes');
+$isFlavors        = str_contains($currentUri, '/admin/flavors');
+$isOrders         = str_contains($currentUri, '/admin/orders');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -79,16 +88,22 @@
                 <div class="collapse navbar-collapse" id="adminNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 py-2 py-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin">Tableau de bord</a>
+                            <a class="nav-link <?= $isAdminDashboard ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin">Tableau de bord</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin/categories">Catégories</a>
+                            <a class="nav-link <?= $isCategories ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/categories">Catégories</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin/products">Produits</a>
+                            <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/products">Produits</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin/orders">Commandes</a>
+                            <a class="nav-link <?= $isBoxes ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/boxes">Coffrets</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $isFlavors ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/flavors">Saveurs</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $isOrders ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/orders">Commandes</a>
                         </li>
                     </ul>
                     <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 border-top border-secondary border-lg-0">

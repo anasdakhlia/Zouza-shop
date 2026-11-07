@@ -50,73 +50,159 @@
                         </thead>
                         <tbody>
                             <?php foreach ($items as $item): ?>
-                                <?php $prod = $item['product']; ?>
-                                <tr>
-                                    <!-- Photo + Nom -->
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <?php if (!empty($prod['image'])): ?>
-                                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($prod['image']) ?>"
-                                                     alt="<?= e($prod['nom']) ?>"
-                                                     class="rounded-3 border"
-                                                     style="width: 54px; height: 54px; object-fit: cover;">
-                                            <?php else: ?>
-                                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
-                                                     style="width: 54px; height: 54px; font-size: 1.5rem;">
-                                                    &#129367;
+                                <?php if (($item['type'] ?? 'product') === 'custom_box'): ?>
+                                    <!-- Ligne Coffret Personnalisé -->
+                                    <tr class="align-middle">
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <?php if (!empty($item['box']['image'])): ?>
+                                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box']['image']) ?>"
+                                                         alt="<?= e($item['box_nom']) ?>"
+                                                         class="rounded-3 border"
+                                                         style="width: 58px; height: 58px; object-fit: cover;">
+                                                <?php else: ?>
+                                                    <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                                         style="width: 58px; height: 58px; font-size: 1.6rem;">
+                                                        &#127852;
+                                                    </div>
+                                                <?php endif; ?>
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="fw-bold text-dark fs-6"><?= e($item['box_nom']) ?></span>
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle small px-2 py-1 rounded-pill">
+                                                            <?= (int)$item['box_capacite'] ?> pièces (Sur-mesure)
+                                                        </span>
+                                                    </div>
+                                                    <!-- Détail des saveurs composant ce coffret -->
+                                                    <div class="mt-2 p-2 bg-light rounded-3 small">
+                                                        <div class="text-muted fw-semibold mb-1" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">Composition du coffret :</div>
+                                                        <div class="d-flex flex-wrap gap-1 mb-2">
+                                                            <?php foreach ($item['flavors'] as $f): ?>
+                                                                <span class="badge bg-white text-dark border px-2 py-1">
+                                                                    <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom']) ?>
+                                                                    <span class="text-success small ms-1">(<?= Money::format($f['prix_unitaire']) ?>/pce)</span>
+                                                                </span>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                        <a href="<?= BASE_URL ?>/boxes/configure?id=<?= (int)$item['box_id'] ?>&edit=<?= urlencode($item['box_key']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.75rem;" title="Modifier les saveurs de ce coffret">
+                                                            &#9998; Modifier la composition
+                                                        </a>
+                                                    </div>
                                                 </div>
-                                            <?php endif; ?>
-                                            <div>
-                                                <a href="<?= BASE_URL ?>/products/detail?id=<?= (int)$prod['product_id'] ?>" class="fw-semibold text-dark text-decoration-none d-block">
-                                                    <?= e($prod['nom']) ?>
-                                                </a>
-                                                <span class="badge bg-light text-muted border small">
-                                                    <?= e($prod['category_name']) ?>
-                                                </span>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
 
-                                    <!-- Prix unitaire -->
-                                    <td class="text-center fw-medium">
-                                        <?= formatPrice($prod['prix']) ?>
-                                    </td>
+                                        <!-- Prix unitaire du coffret composé -->
+                                        <td class="text-center fw-medium text-dark">
+                                            <?= Money::format($item['unit_price']) ?>
+                                        </td>
 
-                                    <!-- Formulaire de modification de quantité -->
-                                    <td class="text-center">
-                                        <form method="POST" action="<?= BASE_URL ?>/cart/update" class="d-inline-flex align-items-center justify-content-center gap-1">
-                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                            <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
-                                            <input type="number"
-                                                   name="quantity"
-                                                   value="<?= (int)$item['quantity'] ?>"
-                                                   min="1"
-                                                   max="99"
-                                                   class="form-control form-control-sm text-center"
-                                                   style="width: 65px;"
-                                                   required>
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mettre à jour la quantité">
-                                                &#10003;
-                                            </button>
-                                        </form>
-                                    </td>
+                                        <!-- Formulaire de modification de quantité du coffret -->
+                                        <td class="text-center">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/update" class="d-inline-flex align-items-center justify-content-center gap-1">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="box_key" value="<?= e($item['box_key']) ?>">
+                                                <input type="number"
+                                                       name="quantity"
+                                                       value="<?= (int)$item['quantity'] ?>"
+                                                       min="1"
+                                                       max="99"
+                                                       class="form-control form-control-sm text-center"
+                                                       style="width: 65px;"
+                                                       required>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mettre à jour la quantité">
+                                                    &#10003;
+                                                </button>
+                                            </form>
+                                        </td>
 
-                                    <!-- Sous-total -->
-                                    <td class="text-end fw-bold" style="color: #b86b35;">
-                                        <?= formatPrice($item['subtotal']) ?>
-                                    </td>
+                                        <!-- Sous-total -->
+                                        <td class="text-end fw-bold" style="color: #b86b35;">
+                                            <?= Money::format($item['subtotal_decimal'] ?? $item['subtotal']) ?>
+                                        </td>
 
-                                    <!-- Bouton de suppression -->
-                                    <td class="text-center pe-4">
-                                        <form method="POST" action="<?= BASE_URL ?>/cart/remove" onsubmit="return confirm('Retirer ce produit du panier ?');" style="display:inline;">
-                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                            <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer cet article">
-                                                &times;
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
+                                        <!-- Bouton de suppression -->
+                                        <td class="text-center pe-4">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/remove" onsubmit="return confirm('Retirer ce coffret personnalisé du panier ?');" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="box_key" value="<?= e($item['box_key']) ?>">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer ce coffret">
+                                                    &times;
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+
+                                <?php else: ?>
+                                    <!-- Ligne Produit Classique du Catalogue -->
+                                    <?php $prod = $item['product']; ?>
+                                    <tr>
+                                        <!-- Photo + Nom -->
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <?php if (!empty($prod['image'])): ?>
+                                                    <img src="<?= BASE_URL ?>/uploads/products/<?= e($prod['image']) ?>"
+                                                         alt="<?= e($prod['nom']) ?>"
+                                                         class="rounded-3 border"
+                                                         style="width: 54px; height: 54px; object-fit: cover;">
+                                                <?php else: ?>
+                                                    <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                                         style="width: 54px; height: 54px; font-size: 1.5rem;">
+                                                        &#129367;
+                                                    </div>
+                                                <?php endif; ?>
+                                                <div>
+                                                    <a href="<?= BASE_URL ?>/products/detail?id=<?= (int)$prod['product_id'] ?>" class="fw-semibold text-dark text-decoration-none d-block">
+                                                        <?= e($prod['nom']) ?>
+                                                    </a>
+                                                    <span class="badge bg-light text-muted border small">
+                                                        <?= e($prod['category_name']) ?>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Prix unitaire -->
+                                        <td class="text-center fw-medium">
+                                            <?= formatPrice($prod['prix']) ?>
+                                        </td>
+
+                                        <!-- Formulaire de modification de quantité -->
+                                        <td class="text-center">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/update" class="d-inline-flex align-items-center justify-content-center gap-1">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
+                                                <input type="number"
+                                                       name="quantity"
+                                                       value="<?= (int)$item['quantity'] ?>"
+                                                       min="1"
+                                                       max="99"
+                                                       class="form-control form-control-sm text-center"
+                                                       style="width: 65px;"
+                                                       required>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mettre à jour la quantité">
+                                                    &#10003;
+                                                </button>
+                                            </form>
+                                        </td>
+
+                                        <!-- Sous-total -->
+                                        <td class="text-end fw-bold" style="color: #b86b35;">
+                                            <?= formatPrice($item['subtotal']) ?>
+                                        </td>
+
+                                        <!-- Bouton de suppression -->
+                                        <td class="text-center pe-4">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/remove" onsubmit="return confirm('Retirer ce produit du panier ?');" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer cet article">
+                                                    &times;
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

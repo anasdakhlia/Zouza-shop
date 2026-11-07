@@ -14,6 +14,12 @@
             <a href="<?= BASE_URL ?>/admin/products/create" class="btn btn-sm btn-zouza shadow-sm">
                 + Nouveau Produit
             </a>
+            <a href="<?= BASE_URL ?>/admin/boxes" class="btn btn-sm btn-outline-dark shadow-sm">
+                &#127852; Coffrets
+            </a>
+            <a href="<?= BASE_URL ?>/admin/flavors" class="btn btn-sm btn-outline-dark shadow-sm">
+                &#127851; Saveurs
+            </a>
             <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-sm btn-outline-dark shadow-sm">
                 &#128220; Commandes
             </a>
@@ -197,12 +203,20 @@
                                         default     => 'bg-secondary text-white',
                                     };
                                     $stLabel = $statusLabels[$st] ?? ucfirst($st);
+                                    $customBoxesCount = (int)($order['custom_boxes_count'] ?? 0);
                                     ?>
                                     <tr>
                                         <td>
-                                            <a href="<?= BASE_URL ?>/admin/orders/detail?id=<?= (int)$order['order_id'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                <?= e($order['reference']) ?>
-                                            </a>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <a href="<?= BASE_URL ?>/admin/orders/detail?id=<?= (int)$order['order_id'] ?>" class="fw-bold text-decoration-none text-dark">
+                                                    <?= e($order['reference']) ?>
+                                                </a>
+                                                <?php if ($customBoxesCount > 0): ?>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="Contient des coffrets sur-mesure">
+                                                        &#127852;
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
                                         </td>
                                         <td>
                                             <div class="fw-semibold text-dark"><?= e($order['prenom_client'] . ' ' . $order['nom_client']) ?></div>
@@ -368,6 +382,57 @@
                 <div class="mt-auto">
                     <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-zouza btn-sm w-100">
                         Accéder aux commandes &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raccourcis Coffrets Personnalisables & Saveurs -->
+    <div class="row g-4 mb-4">
+        <!-- Raccourci Formats de Coffrets -->
+        <div class="col-md-6">
+            <div class="card admin-card p-4 h-100 bg-white">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="fs-1 me-3">&#127852;</span>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-dark">Formats de Coffrets</h5>
+                        <small class="text-muted">Boîtes dynamiques configurables par le client</small>
+                    </div>
+                </div>
+                <p class="small text-muted mb-4">
+                    Gérez vos formats de coffrets (capacités dynamiques 6, 12, 24 pièces...), activez ou suspendez des formats et gérez les visuels du packaging.
+                </p>
+                <div class="mt-auto d-flex gap-2">
+                    <a href="<?= BASE_URL ?>/admin/boxes" class="btn btn-outline-dark btn-sm">
+                        Gérer les coffrets &rarr;
+                    </a>
+                    <a href="<?= BASE_URL ?>/admin/boxes/create" class="btn btn-zouza btn-sm">
+                        + Nouveau Format
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Raccourci Saveurs & Prix Unitaires -->
+        <div class="col-md-6">
+            <div class="card admin-card p-4 h-100 bg-white">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="fs-1 me-3">&#127851;</span>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-dark">Saveurs & Prix Unitaires</h5>
+                        <small class="text-muted">Parfums de Zouza & Tarifs à la pièce</small>
+                    </div>
+                </div>
+                <p class="small text-muted mb-4">
+                    Administrez vos parfums de Zouza (Chocolat, Pistache, Citron...), ajustez les prix unitaires avec précision 3 décimales et basculez la disponibilité.
+                </p>
+                <div class="mt-auto d-flex gap-2">
+                    <a href="<?= BASE_URL ?>/admin/flavors" class="btn btn-outline-dark btn-sm">
+                        Gérer les saveurs &rarr;
+                    </a>
+                    <a href="<?= BASE_URL ?>/admin/flavors/create" class="btn btn-zouza btn-sm">
+                        + Nouvelle Saveur
                     </a>
                 </div>
             </div>

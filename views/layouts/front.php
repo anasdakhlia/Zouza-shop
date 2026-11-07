@@ -61,10 +61,20 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
 
                 <!-- Collapsible Navigation Menu -->
                 <div class="collapse navbar-collapse" id="frontNav">
+                    <?php
+                        $currentUri = $_SERVER['REQUEST_URI'] ?? '';
+                        $isBoxesActive = (strpos($currentUri, '/boxes') !== false);
+                        $isProductsActive = (strpos($currentUri, '/products') !== false);
+                    ?>
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 py-2 py-lg-0">
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/products" class="nav-link">
+                            <a href="<?= BASE_URL ?>/products" class="nav-link <?= $isProductsActive ? 'active fw-bold text-dark' : '' ?>">
                                 &#129367; Nos Zouzas
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="<?= BASE_URL ?>/boxes" class="nav-link <?= $isBoxesActive ? 'active fw-bold text-dark' : '' ?>">
+                                &#127852; Coffrets Personnalisés
                             </a>
                         </li>
                     </ul>
@@ -135,6 +145,7 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
             <nav class="d-flex flex-wrap justify-content-center gap-3 mb-2 small" aria-label="Navigation pied de page">
                 <a href="<?= BASE_URL ?>/" class="text-decoration-none text-muted">Accueil</a>
                 <a href="<?= BASE_URL ?>/products" class="text-decoration-none text-muted">Nos Zouzas</a>
+                <a href="<?= BASE_URL ?>/boxes" class="text-decoration-none text-muted">Coffrets Personnalisés</a>
                 <a href="<?= BASE_URL ?>/cart" class="text-decoration-none text-muted">Mon Panier</a>
                 <?php if (!empty($currentUser)): ?>
                     <a href="<?= BASE_URL ?>/profile" class="text-decoration-none text-muted">Mon Profil</a>

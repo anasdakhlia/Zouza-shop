@@ -9,10 +9,15 @@
 
 require_once __DIR__ . '/../core/Model.php';
 require_once __DIR__ . '/Product.php';
+require_once __DIR__ . '/Box.php';
+require_once __DIR__ . '/Flavor.php';
+require_once __DIR__ . '/../core/Money.php';
 
 class Order extends Model
 {
     private Product $productModel;
+    private Box $boxModel;
+    private Flavor $flavorModel;
 
     /**
      * Liste stricte des statuts autorisés (alignée sur l'ENUM MySQL de la table orders)
@@ -42,6 +47,8 @@ class Order extends Model
     {
         parent::__construct();
         $this->productModel = new Product();
+        $this->boxModel     = new Box();
+        $this->flavorModel  = new Flavor();
     }
 
     /**
@@ -86,41 +93,141 @@ class Order extends Model
         $this->db->beginTransaction();
 
         try {
-            $totalOrder = 0.0;
+            $totalOrderMillimes = 0;
             $validatedItems = [];
 
-            // 1. Validation de chaque produit en temps réel depuis la base de données
+            // 1. Validation de chaque article (produit standard ou coffret personnalisé) en temps réel depuis la base
             foreach ($cartItems as $item) {
-                $productId = (int)($item['product']['product_id'] ?? 0);
-                $quantity  = (int)($item['quantity'] ?? 0);
+                $itemType = $item['type'] ?? 'product';
 
-                if ($productId <= 0 || $quantity <= 0) {
-                    throw new RuntimeException('Un article du panier présente des données invalides.');
+                if ($itemType === 'custom_box') {
+                    $boxId    = (int)($item['box_id'] ?? 0);
+                    $quantity = (int)($item['quantity'] ?? 0);
+                    $flavors  = $item['flavors'] ?? [];
+
+                    if ($boxId <= 0 || $quantity <= 0 || empty($flavors) || !is_array($flavors)) {
+                        throw new RuntimeException('Un coffret personnalisé présente des données invalides.');
+                    }
+
+                    // Récupération fraîche du format de coffret depuis la base
+                    $box = $this->boxModel->getById($boxId);
+                    if (!$box) {
+                        throw new RuntimeException("Le coffret sélectionné n'existe plus.");
+                    }
+                    if ((int)$box['actif'] !== 1) {
+                        throw new RuntimeException("Le coffret '{$box['nom']}' n'est plus disponible actuellement.");
+                    }
+
+                    $requiredCapacity = (int)$box['capacite'];
+                    $totalPieces = 0;
+                    $boxSinglePriceMillimes = 0;
+                    $validatedFlavors = [];
+                    $seenFlavorIds = [];
+
+                    foreach ($flavors as $flavorKey => $flavorData) {
+                        // Normalisation selon le format (tableau d'objets ou map id=>qty)
+                        if (is_array($flavorData)) {
+                            $fId  = (int)($flavorData['flavor_id'] ?? 0);
+                            $fQty = (int)($flavorData['quantite'] ?? $flavorData['quantity'] ?? 0);
+                        } else {
+                            $fId  = (int)$flavorKey;
+                            $fQty = (int)$flavorData;
+                        }
+
+                        if ($fId <= 0 || $fQty <= 0) {
+                            continue;
+                        }
+
+                        // Anti-doublons de saveurs dans la composition
+                        if (isset($seenFlavorIds[$fId])) {
+                            throw new RuntimeException("Une saveur apparaît en double dans la composition du coffret.");
+                        }
+                        $seenFlavorIds[$fId] = true;
+
+                        $totalPieces += $fQty;
+
+                        // Rechargement frais de la saveur depuis la BDD
+                        $flavor = $this->flavorModel->getById($fId);
+                        if (!$flavor) {
+                            throw new RuntimeException("Une saveur sélectionnée n'existe plus.");
+                        }
+                        if ((int)$flavor['disponible'] !== 1) {
+                            throw new RuntimeException("La saveur '{$flavor['nom']}' n'est plus disponible actuellement.");
+                        }
+
+                        // Calcul de précision monétaire sans float via Money
+                        $fPriceMillimes = Money::decimalToMillimes((string)$flavor['prix_unitaire']);
+                        $fSubtotalMillimes = $fPriceMillimes * $fQty;
+                        $boxSinglePriceMillimes += $fSubtotalMillimes;
+
+                        $validatedFlavors[] = [
+                            'flavor_id'     => $fId,
+                            'nom_saveur'    => $flavor['nom'], // Figé immuable
+                            'quantite'      => $fQty,
+                            'prix_unitaire' => Money::millimesToDecimal($fPriceMillimes),
+                            'sous_total'    => Money::millimesToDecimal($fSubtotalMillimes),
+                        ];
+                    }
+
+                    // Vérification stricte de la capacité requise
+                    if ($totalPieces !== $requiredCapacity) {
+                        throw new RuntimeException("La composition du coffret '{$box['nom']}' ne correspond plus à sa capacité ({$totalPieces}/{$requiredCapacity} pièces).");
+                    }
+
+                    $boxLineTotalMillimes = $boxSinglePriceMillimes * $quantity;
+                    $totalOrderMillimes  += $boxLineTotalMillimes;
+
+                    $validatedItems[] = [
+                        'item_type'      => 'custom_box',
+                        'product_id'     => null,
+                        'box_id'         => $boxId,
+                        'box_nom'        => $box['nom'], // Figé immuable
+                        'box_capacite'   => $requiredCapacity, // Figé immuable
+                        'quantite'       => $quantity,
+                        'prix_unitaire'  => Money::millimesToDecimal($boxSinglePriceMillimes),
+                        'sous_total'     => Money::millimesToDecimal($boxLineTotalMillimes),
+                        'flavors'        => $validatedFlavors,
+                    ];
+
+                } else {
+                    // Produit classique
+                    $productId = (int)($item['product_id'] ?? $item['product']['product_id'] ?? 0);
+                    $quantity  = (int)($item['quantity'] ?? 0);
+
+                    if ($productId <= 0 || $quantity <= 0) {
+                        throw new RuntimeException('Un article du panier présente des données invalides.');
+                    }
+
+                    // Récupération fraîche du produit depuis la BDD
+                    $product = $this->productModel->getById($productId);
+
+                    if (!$product) {
+                        throw new RuntimeException("Le produit ID {$productId} n'existe plus dans le catalogue.");
+                    }
+
+                    if ((int)$product['disponible'] !== 1) {
+                        throw new RuntimeException("Le produit '{$product['nom']}' n'est plus disponible actuellement.");
+                    }
+
+                    $unitPriceMillimes = Money::decimalToMillimes((string)$product['prix']);
+                    $subtotalMillimes  = $unitPriceMillimes * $quantity;
+                    $totalOrderMillimes += $subtotalMillimes;
+
+                    $validatedItems[] = [
+                        'item_type'      => 'product',
+                        'product_id'     => $productId,
+                        'box_id'         => null,
+                        'box_nom'        => null,
+                        'box_capacite'   => null,
+                        'quantite'       => $quantity,
+                        'prix_unitaire'  => Money::millimesToDecimal($unitPriceMillimes),
+                        'sous_total'     => Money::millimesToDecimal($subtotalMillimes),
+                        'flavors'        => [],
+                    ];
                 }
-
-                // Récupération fraîche du produit depuis la BDD (avec verrouillage implicite / lecture directe)
-                $product = $this->productModel->getById($productId);
-
-                if (!$product) {
-                    throw new RuntimeException("Le produit ID {$productId} n'existe plus dans le catalogue.");
-                }
-
-                if ((int)$product['disponible'] !== 1) {
-                    throw new RuntimeException("Le produit '{$product['nom']}' n'est plus disponible actuellement.");
-                }
-
-                $unitPrice = (float)$product['prix'];
-                $subtotal  = $unitPrice * $quantity;
-                $totalOrder += $subtotal;
-
-                $validatedItems[] = [
-                    'product_id'    => $productId,
-                    'nom'           => $product['nom'],
-                    'quantite'      => $quantity,
-                    'prix_unitaire' => $unitPrice,
-                    'sous_total'    => $subtotal,
-                ];
             }
+
+            $totalOrderDecimal = Money::millimesToDecimal($totalOrderMillimes);
 
             // 2. Génération de la référence unique
             $reference = $this->generateReference();
@@ -149,28 +256,56 @@ class Order extends Model
                 ':type_livraison' => in_array($customerData['type_livraison'] ?? 'livraison', ['livraison', 'a_emporter'], true)
                                       ? $customerData['type_livraison']
                                       : 'livraison',
-                ':total'          => $totalOrder,
+                ':total'          => $totalOrderDecimal,
                 ':notes'          => !empty($customerData['notes']) ? trim($customerData['notes']) : null,
             ]);
 
             $orderId = (int)$this->db->lastInsertId();
 
-            // 4. Insertion de chaque ligne de commande avec snapshot de prix
+            // 4. Insertion de chaque ligne de commande avec snapshot immuable
             $sqlItem = "INSERT INTO order_items (
-                            order_id, product_id, quantite, prix_unitaire, sous_total
+                            order_id, item_type, product_id, box_id, box_nom, box_capacite,
+                            quantite, prix_unitaire, sous_total
                         ) VALUES (
-                            :order_id, :product_id, :quantite, :prix_unitaire, :sous_total
+                            :order_id, :item_type, :product_id, :box_id, :box_nom, :box_capacite,
+                            :quantite, :prix_unitaire, :sous_total
                         )";
             $stmtItem = $this->db->prepare($sqlItem);
+
+            $sqlFlavor = "INSERT INTO order_box_flavors (
+                              order_item_id, flavor_id, nom_saveur, quantite, prix_unitaire, sous_total
+                          ) VALUES (
+                              :order_item_id, :flavor_id, :nom_saveur, :quantite, :prix_unitaire, :sous_total
+                          )";
+            $stmtFlavor = $this->db->prepare($sqlFlavor);
 
             foreach ($validatedItems as $vItem) {
                 $stmtItem->execute([
                     ':order_id'      => $orderId,
+                    ':item_type'     => $vItem['item_type'],
                     ':product_id'    => $vItem['product_id'],
+                    ':box_id'        => $vItem['box_id'],
+                    ':box_nom'       => $vItem['box_nom'],
+                    ':box_capacite'  => $vItem['box_capacite'],
                     ':quantite'      => $vItem['quantite'],
                     ':prix_unitaire' => $vItem['prix_unitaire'],
                     ':sous_total'    => $vItem['sous_total'],
                 ]);
+
+                $orderItemId = (int)$this->db->lastInsertId();
+
+                if ($vItem['item_type'] === 'custom_box' && !empty($vItem['flavors'])) {
+                    foreach ($vItem['flavors'] as $vFlavor) {
+                        $stmtFlavor->execute([
+                            ':order_item_id' => $orderItemId,
+                            ':flavor_id'     => $vFlavor['flavor_id'],
+                            ':nom_saveur'    => $vFlavor['nom_saveur'],
+                            ':quantite'      => $vFlavor['quantite'],
+                            ':prix_unitaire' => $vFlavor['prix_unitaire'],
+                            ':sous_total'    => $vFlavor['sous_total'],
+                        ]);
+                    }
+                }
             }
 
             // 5. Validation atomique de la transaction
@@ -179,7 +314,7 @@ class Order extends Model
             return [
                 'order_id'  => $orderId,
                 'reference' => $reference,
-                'total'     => $totalOrder,
+                'total'     => $totalOrderDecimal,
             ];
 
         } catch (Throwable $e) {
@@ -275,20 +410,46 @@ class Order extends Model
      */
     public function getItems(int $orderId): array
     {
-        $sql = "SELECT oi.order_item_id, oi.order_id, oi.product_id,
+        $sql = "SELECT oi.order_item_id, oi.order_id, oi.item_type, oi.product_id,
+                       oi.box_id, oi.box_nom, oi.box_capacite,
                        oi.quantite, oi.prix_unitaire, oi.sous_total,
                        p.nom AS product_nom, p.slug AS product_slug,
-                       p.image AS product_image, c.nom AS category_name
+                       p.image AS product_image, c.nom AS category_name,
+                       b.image AS box_image
                 FROM order_items oi
                 LEFT JOIN products p ON oi.product_id = p.product_id
                 LEFT JOIN categories c ON p.category_id = c.category_id
+                LEFT JOIN boxes b ON oi.box_id = b.box_id
                 WHERE oi.order_id = :order_id
                 ORDER BY oi.order_item_id ASC";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':order_id' => $orderId]);
+        $items = $stmt->fetchAll();
 
-        return $stmt->fetchAll();
+        // Pour chaque article de type custom_box, charger les saveurs historisées
+        if (!empty($items)) {
+            $sqlFlavors = "SELECT obf.order_box_flavor_id, obf.order_item_id, obf.flavor_id,
+                                  obf.nom_saveur, obf.quantite, obf.prix_unitaire, obf.sous_total,
+                                  f.image AS flavor_image, f.slug AS flavor_slug
+                           FROM order_box_flavors obf
+                           LEFT JOIN flavors f ON obf.flavor_id = f.flavor_id
+                           WHERE obf.order_item_id = :order_item_id
+                           ORDER BY obf.order_box_flavor_id ASC";
+            $stmtFlavors = $this->db->prepare($sqlFlavors);
+
+            foreach ($items as &$item) {
+                if (($item['item_type'] ?? 'product') === 'custom_box') {
+                    $stmtFlavors->execute([':order_item_id' => $item['order_item_id']]);
+                    $item['flavors'] = $stmtFlavors->fetchAll();
+                } else {
+                    $item['flavors'] = [];
+                }
+            }
+            unset($item);
+        }
+
+        return $items;
     }
 
     /**
@@ -301,7 +462,9 @@ class Order extends Model
     {
         $sql = "SELECT o.order_id, o.reference, o.type_livraison, o.total,
                        o.statut, o.date_commande,
-                       COUNT(oi.order_item_id) AS items_count
+                       COUNT(oi.order_item_id) AS items_count,
+                       SUM(CASE WHEN oi.item_type = 'custom_box' THEN 1 ELSE 0 END) AS custom_boxes_count,
+                       SUM(CASE WHEN oi.item_type = 'product' OR oi.item_type IS NULL THEN 1 ELSE 0 END) AS products_count
                 FROM orders o
                 LEFT JOIN order_items oi ON o.order_id = oi.order_id
                 WHERE o.user_id = :user_id
@@ -327,7 +490,9 @@ class Order extends Model
         $sql = "SELECT o.order_id, o.reference, o.user_id, o.nom_client, o.prenom_client,
                        o.telephone, o.email, o.type_livraison, o.total, o.statut,
                        o.date_commande,
-                       COUNT(oi.order_item_id) AS items_count
+                       COUNT(oi.order_item_id) AS items_count,
+                       SUM(CASE WHEN oi.item_type = 'custom_box' THEN 1 ELSE 0 END) AS custom_boxes_count,
+                       SUM(CASE WHEN oi.item_type = 'product' OR oi.item_type IS NULL THEN 1 ELSE 0 END) AS products_count
                 FROM orders o
                 LEFT JOIN order_items oi ON o.order_id = oi.order_id
                 WHERE 1=1";
@@ -460,7 +625,9 @@ class Order extends Model
         $sql = "SELECT o.order_id, o.reference, o.user_id, o.nom_client, o.prenom_client,
                        o.telephone, o.email, o.type_livraison, o.total, o.statut,
                        o.date_commande,
-                       COUNT(oi.order_item_id) AS items_count
+                       COUNT(oi.order_item_id) AS items_count,
+                       SUM(CASE WHEN oi.item_type = 'custom_box' THEN 1 ELSE 0 END) AS custom_boxes_count,
+                       SUM(CASE WHEN oi.item_type = 'product' OR oi.item_type IS NULL THEN 1 ELSE 0 END) AS products_count
                 FROM orders o
                 LEFT JOIN order_items oi ON o.order_id = oi.order_id
                 GROUP BY o.order_id

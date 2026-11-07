@@ -1,3 +1,16 @@
+<?php
+    $hasCustomBox = false;
+    $hasProduct = false;
+    if (!empty($order['items'])) {
+        foreach ($order['items'] as $it) {
+            if (($it['item_type'] ?? 'product') === 'custom_box') {
+                $hasCustomBox = true;
+            } else {
+                $hasProduct = true;
+            }
+        }
+    }
+?>
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin" class="text-decoration-none">Tableau de bord</a></li>
@@ -8,7 +21,22 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
-        <h1 class="h3 fw-bold text-dark mb-1">Commande #<?= e($order['reference']) ?></h1>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="h3 fw-bold text-dark mb-1">Commande #<?= e($order['reference']) ?></h1>
+            <?php if ($hasCustomBox && $hasProduct): ?>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
+                    &#127852; Commande Mixte
+                </span>
+            <?php elseif ($hasCustomBox): ?>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
+                    &#127852; 100% Coffrets Sur-Mesure
+                </span>
+            <?php else: ?>
+                <span class="badge bg-light text-muted border px-2 py-1 rounded-pill small">
+                    Commande Classique
+                </span>
+            <?php endif; ?>
+        </div>
         <p class="text-muted small mb-0">
             Enregistrée le <strong><?= date('d/m/Y à H:i', strtotime($order['date_commande'])) ?></strong>
         </p>
@@ -39,42 +67,97 @@
                     </thead>
                     <tbody>
                         <?php foreach ($order['items'] as $item): ?>
-                            <tr>
-                                <td class="ps-3">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <?php if (!empty($item['product_image'])): ?>
-                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['product_image']) ?>"
-                                                 alt="<?= e($item['product_nom']) ?>"
-                                                 class="rounded-3 border"
-                                                 style="width: 48px; height: 48px; object-fit: cover;">
-                                        <?php else: ?>
-                                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
-                                                 style="width: 48px; height: 48px; font-size: 1.3rem;">
-                                                &#129367;
+                            <?php if (($item['item_type'] ?? 'product') === 'custom_box'): ?>
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <?php if (!empty($item['box_image'])): ?>
+                                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
+                                                     alt="<?= e($item['box_nom']) ?>"
+                                                     class="rounded-3 border"
+                                                     style="width: 48px; height: 48px; object-fit: cover;">
+                                            <?php else: ?>
+                                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                                     style="width: 48px; height: 48px; font-size: 1.3rem;">
+                                                    &#127852;
+                                                </div>
+                                            <?php endif; ?>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                                    <span class="fw-semibold text-dark small mb-0">
+                                                        <?= e($item['box_nom'] ?? 'Coffret personnalisé') ?>
+                                                    </span>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">
+                                                        Coffret <?= (int)$item['box_capacite'] ?> pièces (Sur-mesure)
+                                                    </span>
+                                                </div>
+
+                                                <?php if (!empty($item['flavors'])): ?>
+                                                    <div class="mt-2 p-2 bg-light rounded-3 small border">
+                                                        <div class="text-muted fw-semibold mb-1" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">Composition détaillée :</div>
+                                                        <div class="d-flex flex-wrap gap-1">
+                                                            <?php foreach ($item['flavors'] as $f): ?>
+                                                                <span class="badge bg-white text-dark border px-2 py-1">
+                                                                    <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
+                                                                    <span class="text-success small ms-1">(<?= formatPrice($f['prix_unitaire']) ?>/pce &bull; <?= formatPrice($f['sous_total']) ?>)</span>
+                                                                </span>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    </div>
+                                                <?php endif; ?>
                                             </div>
-                                        <?php endif; ?>
-                                        <div>
-                                            <div class="fw-semibold text-dark small mb-0">
-                                                <?= e($item['product_nom'] ?? 'Produit inconnu') ?>
-                                            </div>
-                                            <span class="badge bg-light text-muted border small">
-                                                <?= e($item['category_name'] ?? 'Catégorie') ?>
-                                            </span>
                                         </div>
-                                    </div>
-                                </td>
-                                <td class="text-center fw-medium">
-                                    <?= formatPrice($item['prix_unitaire']) ?>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
-                                        &times; <?= (int)$item['quantite'] ?>
-                                    </span>
-                                </td>
-                                <td class="text-end pe-3 fw-bold" style="color: #b86b35;">
-                                    <?= formatPrice($item['sous_total']) ?>
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td class="text-center fw-medium">
+                                        <?= formatPrice($item['prix_unitaire']) ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                            &times; <?= (int)$item['quantite'] ?>
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-3 fw-bold" style="color: #b86b35;">
+                                        <?= formatPrice($item['sous_total']) ?>
+                                    </td>
+                                </tr>
+                            <?php else: ?>
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <?php if (!empty($item['product_image'])): ?>
+                                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['product_image']) ?>"
+                                                     alt="<?= e($item['product_nom']) ?>"
+                                                     class="rounded-3 border"
+                                                     style="width: 48px; height: 48px; object-fit: cover;">
+                                            <?php else: ?>
+                                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                                     style="width: 48px; height: 48px; font-size: 1.3rem;">
+                                                    &#129367;
+                                                </div>
+                                            <?php endif; ?>
+                                            <div>
+                                                <div class="fw-semibold text-dark small mb-0">
+                                                    <?= e($item['product_nom'] ?? 'Produit inconnu') ?>
+                                                </div>
+                                                <span class="badge bg-light text-muted border small">
+                                                    <?= e($item['category_name'] ?? 'Catégorie') ?>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-medium">
+                                        <?= formatPrice($item['prix_unitaire']) ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                            &times; <?= (int)$item['quantite'] ?>
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-3 fw-bold" style="color: #b86b35;">
+                                        <?= formatPrice($item['sous_total']) ?>
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </tbody>
                     <tfoot class="border-top">

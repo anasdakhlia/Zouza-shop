@@ -1,0 +1,65 @@
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="h3 mb-0 text-dark">Ajouter un Format de Boîte</h1>
+                <p class="text-muted small mb-0">Créez un nouveau format de boîte personnalisable pour vos clients</p>
+            </div>
+            <a href="<?= BASE_URL ?>/admin/boxes" class="btn btn-outline-secondary btn-sm">
+                &larr; Retour à la liste
+            </a>
+        </div>
+
+        <div class="card admin-card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="<?= BASE_URL ?>/admin/boxes/create" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+                    <!-- Nom de la Boîte -->
+                    <div class="mb-3">
+                        <label for="nom" class="form-label fw-semibold">Nom du coffret <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nom" name="nom" required maxlength="120" placeholder="Ex: Boîte Découverte (6 pièces), Coffret Prestige (12 pièces)">
+                        <div class="form-text">Libellé clair et valorisant affiché dans la boutique et sur la facture.</div>
+                    </div>
+
+                    <!-- Capacité (strictement dynamique) -->
+                    <div class="mb-3">
+                        <label for="capacite" class="form-label fw-semibold">Capacité en pièces <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="capacite" name="capacite" required min="1" step="1" placeholder="Ex: 6, 8, 10, 12, 16, 20, 24">
+                        <div class="form-text text-primary">
+                            <strong>Règle d'or :</strong> Le client devra choisir <em>exactement</em> ce nombre de pièces de Zouza pour composer sa boîte.
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description / Présentation</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Présentation du packaging, dimensions, ruban élégant..."></textarea>
+                    </div>
+
+                    <!-- Image / Visuel de la boîte -->
+                    <div class="mb-3">
+                        <label for="image" class="form-label fw-semibold">Image illustrative</label>
+                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                        <div class="form-text">Formats acceptés : JPG, PNG, WEBP. Taille maximale : 2 Mo.</div>
+                    </div>
+
+                    <!-- Statut d'activation -->
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="actif" name="actif" value="1" checked>
+                            <label class="form-check-label fw-semibold" for="actif">Format actif (immédiatement disponible pour les clients)</label>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="<?= BASE_URL ?>/admin/boxes" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-zouza px-4">Enregistrer le format</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

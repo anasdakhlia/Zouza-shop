@@ -66,6 +66,24 @@
     </div>
 <?php endif; ?>
 
+<!-- Encart découverte coffrets personnalisables -->
+<div class="alert alert-warning-subtle border border-warning-subtle rounded-4 p-3 mb-4 shadow-sm">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <span class="fs-1 d-none d-sm-inline" aria-hidden="true">&#127852;</span>
+            <div>
+                <strong class="text-dark d-block">Envie d'un assortiment sur-mesure ?</strong>
+                <span class="text-muted small">Composez votre propre boîte en choisissant librement la quantité exacte de chaque parfum !</span>
+            </div>
+        </div>
+        <div class="text-nowrap">
+            <a href="<?= BASE_URL ?>/boxes" class="btn btn-sm btn-zouza px-3 py-2 fw-semibold rounded-pill" aria-label="Découvrir les coffrets personnalisables">
+                &#127852; Composer un coffret &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
 <!-- Barre d'outils des résultats : Compteur, Disponibilité, Tri et Réinitialisation -->
 <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
     <form method="GET" action="<?= BASE_URL ?>/products" id="filterForm">

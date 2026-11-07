@@ -78,14 +78,28 @@ class OrderController extends Controller
         // 1. Protection CSRF stricte
         $this->validateCsrf();
 
+        // 1b. Protection anti-double soumission (cooldown de 2 secondes)
+        $now = microtime(true);
+        $lastSubmit = (float)($_SESSION['_last_checkout_timestamp'] ?? 0);
+        if (($now - $lastSubmit) < 2.0) {
+            Session::setFlash('warning', 'Votre commande est déjà en cours de traitement. Veuillez patienter.');
+            $this->redirect('/checkout');
+        }
+        $_SESSION['_last_checkout_timestamp'] = $now;
+
+        // Régénération immédiate du jeton CSRF pour invalider toute resoumission
+        Session::regenerateCsrfToken();
+
         // 2. Vérification que le panier n'est pas vide
         if ($this->cartModel->isEmpty()) {
+            $_SESSION['_last_checkout_timestamp'] = 0;
             Session::setFlash('error', 'Votre panier est vide.');
             $this->redirect('/cart');
         }
 
         $items = $this->cartModel->getItems();
         if (empty($items)) {
+            $_SESSION['_last_checkout_timestamp'] = 0;
             Session::setFlash('error', 'Aucun article disponible dans votre panier.');
             $this->redirect('/cart');
         }
@@ -151,6 +165,7 @@ class OrderController extends Controller
 
         // Si erreurs de validation, recharger le formulaire avec messages
         if (!empty($errors)) {
+            $_SESSION['_last_checkout_timestamp'] = 0;
             $_SESSION['_checkout_old']    = $_POST;
             $_SESSION['_checkout_errors'] = $errors;
             Session::setFlash('error', 'Veuillez corriger les erreurs signalées dans le formulaire.');
@@ -176,12 +191,14 @@ class OrderController extends Controller
 
             // 6. Succès de la transaction : vidage du panier et mémorisation du jeton invité
             $this->cartModel->clear();
+            unset($_SESSION['_last_checkout_timestamp']);
             $_SESSION['last_order_reference'] = $orderResult['reference'];
 
             Session::setFlash('success', "Votre commande #{$orderResult['reference']} a été enregistrée avec succès !");
             $this->redirect('/order/confirmation?ref=' . urlencode($orderResult['reference']));
 
         } catch (Throwable $e) {
+            $_SESSION['_last_checkout_timestamp'] = 0;
             // Le panier est préservé grâce au rollback dans createOrder()
             error_log('Erreur lors du traitement de la commande : ' . $e->getMessage());
 
