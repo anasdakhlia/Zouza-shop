@@ -1,245 +1,680 @@
-/* ZOUZA SHOP - Design System & Styles Généraux Responsive */
+/* ==========================================================================
+   SWEET ZOUZZA — BY SIRINE
+   Feuille de Styles Front Office : Univers Gourmand, Chaleureux & Élégant
+   ========================================================================== */
+
+/* --- 1. Variables de Design & Palette Gourmande --- */
 :root {
-    --zouza-primary: #b86b35;
-    --zouza-primary-hover: #965324;
-    --zouza-primary-light: #fdf5ed;
-    --zouza-bg: #faf7f2;
-    --zouza-text: #3d2f24;
-    --zouza-muted: #736458;
-    --zouza-border: #ebd9c8;
-    --zouza-card-bg: #ffffff;
+    /* Palette Principale */
+    --zouza-cream: #FAF7F2;          /* Fond de page général chaleureux */
+    --zouza-white: #FFFFFF;          /* Cartes, conteneurs et surfaces pures */
+    --zouza-cream-subtle: #F3ECE2;   /* Fonds secondaires, badges doux, alertes */
+    --zouza-choco-dark: #2B1E16;     /* Textes principaux, titres profonds, contrastes */
+    --zouza-choco-medium: #4A3728;   /* Sous-titres, libellés de formulaires, icônes */
+    --zouza-choco-muted: #7D6B5D;    /* Textes secondaires, descriptions, métadonnées */
+    --zouza-caramel: #C87D32;        /* Boutons découverte, accents chaleureux, hover */
+    --zouza-terracotta: #B8532F;     /* Boutons d'action principaux, badges forts, prix */
+    --zouza-gold: #E5A853;           /* Accents dorés, étoiles, liserés nobles */
+    --zouza-border: #EAE1D6;         /* Bordures délicates et séparateurs */
+
+    /* Ombres et Effets de Profondeur */
+    --zouza-shadow-sm: 0 2px 8px rgba(43, 30, 22, 0.04);
+    --zouza-shadow-md: 0 6px 20px rgba(43, 30, 22, 0.07);
+    --zouza-shadow-lg: 0 12px 35px rgba(43, 30, 22, 0.10);
+    --zouza-shadow-warm: 0 10px 30px rgba(184, 83, 47, 0.12);
+
+    /* Typographies */
+    --zouza-font-brand: 'Italianno', cursive, 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --zouza-font-title: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --zouza-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Utilitaires de couleurs et typographie de marque */
+.text-zouza {
+    color: var(--zouza-terracotta) !important;
+}
+
+.text-caramel {
+    color: var(--zouza-caramel) !important;
+}
+
+.bg-zouza {
+    background-color: var(--zouza-terracotta) !important;
+    color: #ffffff !important;
+}
+
+.bg-caramel {
+    background-color: var(--zouza-caramel) !important;
+    color: #ffffff !important;
+}
+
+.border-zouza {
+    border-color: var(--zouza-border) !important;
+}
+
+.text-xs {
+    font-size: 0.78rem;
+}
+
+/* --- 2. Règles Fondamentales & Typographie --- */
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    background-color: var(--zouza-bg);
-    color: var(--zouza-text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--zouza-cream);
+    color: var(--zouza-choco-dark);
+    font-family: var(--zouza-font-body);
+    font-weight: 400;
+    line-height: 1.6;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================================
-   Boutons Zouza Artisanaux
-   ============================================================ */
-.btn-zouza {
-    background-color: var(--zouza-primary);
-    color: #ffffff;
-    border: 1px solid var(--zouza-primary);
-    font-weight: 600;
-    padding: 0.55rem 1.25rem;
-    border-radius: 8px;
-    transition: all 0.2s ease-in-out;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+h1, h2, h3, h4, .font-serif {
+    font-family: var(--zouza-font-title);
+    color: var(--zouza-choco-dark);
+    letter-spacing: -0.02em;
 }
 
-.btn-zouza:hover,
-.btn-zouza:focus {
-    background-color: var(--zouza-primary-hover);
-    border-color: var(--zouza-primary-hover);
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(184, 107, 53, 0.25);
+/* Signature & Titre Manuscrit Italien */
+.font-italianno {
+    font-family: var(--zouza-font-brand);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1;
 }
 
-.btn-zouza:active {
-    transform: translateY(1px);
-}
-
-.btn-zouza-outline {
-    background-color: transparent;
-    color: var(--zouza-primary);
-    border: 1.5px solid var(--zouza-primary);
-    font-weight: 600;
-    padding: 0.5rem 1.2rem;
-    border-radius: 8px;
-    transition: all 0.2s ease-in-out;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-}
-
-.btn-zouza-outline:hover,
-.btn-zouza-outline:focus {
-    background-color: var(--zouza-primary);
-    color: #ffffff;
-    border-color: var(--zouza-primary);
-    box-shadow: 0 4px 12px rgba(184, 107, 53, 0.2);
-}
-
-.btn-zouza-sm {
-    background-color: var(--zouza-primary);
-    color: #ffffff;
-    border: 1px solid var(--zouza-primary);
-    padding: 0.4rem 0.95rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    transition: all 0.2s ease-in-out;
-}
-
-.btn-zouza-sm:hover,
-.btn-zouza-sm:focus {
-    background-color: var(--zouza-primary-hover);
-    border-color: var(--zouza-primary-hover);
-    color: #ffffff;
-}
-
-/* ============================================================
-   Navigation & En-tête
-   ============================================================ */
+/* --- 3. Barre de Navigation (Header) --- */
 .navbar-zouza {
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--zouza-border);
+    transition: all 0.3s ease;
 }
 
-.navbar-zouza .navbar-brand {
-    font-weight: 800;
-    color: var(--zouza-primary);
-    letter-spacing: -0.3px;
-    font-size: 1.35rem;
+.brand-navbar {
+    text-decoration: none;
+    line-height: 1.1;
 }
 
-.navbar-zouza .navbar-brand:hover {
-    color: var(--zouza-primary-hover);
+.brand-navbar-title {
+    font-family: var(--zouza-font-brand);
+    font-size: 2.2rem;
+    color: var(--zouza-choco-dark);
+    display: block;
+    line-height: 0.9;
+    transition: color 0.2s ease;
+}
+
+.brand-navbar:hover .brand-navbar-title {
+    color: var(--zouza-terracotta);
+}
+
+.brand-navbar-subtitle {
+    font-family: var(--zouza-font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--zouza-caramel);
+    display: block;
+    margin-top: 1px;
 }
 
 .navbar-zouza .nav-link {
-    color: var(--zouza-text);
-    font-weight: 500;
-    padding: 0.5rem 0.85rem;
-    border-radius: 6px;
-    transition: all 0.15s ease-in-out;
+    color: var(--zouza-choco-medium);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
 }
 
 .navbar-zouza .nav-link:hover,
 .navbar-zouza .nav-link.active {
-    color: var(--zouza-primary);
-    background-color: var(--zouza-primary-light);
+    color: var(--zouza-terracotta);
+    background-color: var(--zouza-cream-subtle);
 }
 
-.navbar-toggler:focus {
-    box-shadow: 0 0 0 0.2rem rgba(184, 107, 53, 0.25);
+.btn-cart-nav {
+    border: 1.5px solid var(--zouza-border);
+    background-color: var(--zouza-white);
+    color: var(--zouza-choco-dark);
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.4rem 1rem;
+    transition: all 0.2s ease;
 }
 
-/* ============================================================
-   Formulaires & Entrées
-   ============================================================ */
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--zouza-primary);
-    box-shadow: 0 0 0 0.25rem rgba(184, 107, 53, 0.2);
+.btn-cart-nav:hover {
+    background-color: var(--zouza-cream-subtle);
+    border-color: var(--zouza-caramel);
+    color: var(--zouza-terracotta);
 }
 
-.form-label {
-    color: var(--zouza-text);
-    margin-bottom: 0.35rem;
+/* --- 4. Boutons Gourmands & Actions --- */
+.btn-zouza {
+    background-color: var(--zouza-terracotta);
+    color: #ffffff;
+    border: 1px solid var(--zouza-terracotta);
+    font-family: var(--zouza-font-body);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 50rem;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    box-shadow: 0 4px 14px rgba(184, 83, 47, 0.25);
 }
 
-/* ============================================================
-   Cartes & Conteneurs
-   ============================================================ */
-.card-zouza {
-    background-color: var(--zouza-card-bg);
+.btn-zouza:hover,
+.btn-zouza:focus {
+    background-color: #9f4424;
+    border-color: #9f4424;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(184, 83, 47, 0.35);
+    transform: translateY(-1px);
+}
+
+.btn-zouza-caramel {
+    background-color: var(--zouza-caramel);
+    color: #ffffff;
+    border: 1px solid var(--zouza-caramel);
+    font-family: var(--zouza-font-body);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 50rem;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    box-shadow: 0 4px 14px rgba(200, 125, 50, 0.22);
+}
+
+.btn-zouza-caramel:hover {
+    background-color: #b06b27;
+    border-color: #b06b27;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(200, 125, 50, 0.32);
+    transform: translateY(-1px);
+}
+
+.btn-zouza-outline {
+    background-color: transparent;
+    color: var(--zouza-choco-dark);
+    border: 1.5px solid var(--zouza-choco-medium);
+    font-weight: 600;
+    padding: 0.55rem 1.35rem;
+    border-radius: 50rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.btn-zouza-outline:hover {
+    background-color: var(--zouza-choco-dark);
+    color: var(--zouza-cream);
+    border-color: var(--zouza-choco-dark);
+    transform: translateY(-1px);
+}
+
+.btn-zouza-sm {
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 50rem;
+}
+
+/* --- 5. Hero Central & Signature Sweet Zouzza --- */
+.hero-signature-wrapper {
+    position: relative;
+    background: radial-gradient(circle at center, #ffffff 0%, var(--zouza-cream) 100%);
     border: 1px solid var(--zouza-border);
-    border-radius: 14px;
-    box-shadow: 0 4px 16px rgba(61, 47, 36, 0.04);
+    border-radius: 28px;
+    padding: 3.5rem 2rem;
+    box-shadow: var(--zouza-shadow-md);
+    overflow: hidden;
 }
 
-.card-hover {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Filigrane discret */
+.watermark-signature {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-5deg);
+    font-family: var(--zouza-font-brand);
+    font-size: clamp(5rem, 15vw, 13rem);
+    color: rgba(74, 55, 40, 0.035);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .card-hover:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 24px rgba(61, 47, 36, 0.08) !important;
-    }
+.hero-content {
+    position: relative;
+    z-index: 1;
 }
 
-/* ============================================================
-   Badges & Utilitaires
-   ============================================================ */
+/* Titre principal Hero : Sweet Zouzza */
+.brand-hero-title {
+    font-family: var(--zouza-font-brand);
+    font-size: clamp(3.4rem, 8vw, 5.8rem);
+    color: var(--zouza-choco-dark);
+    margin-bottom: 0;
+    line-height: 0.95;
+    text-shadow: 0 2px 12px rgba(43, 30, 22, 0.06);
+}
+
+/* Sous-titre Hero : By Sirine */
+.brand-hero-subtitle {
+    font-family: var(--zouza-font-body);
+    font-size: clamp(0.95rem, 2.5vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--zouza-caramel);
+    margin-top: 0.35rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    display: inline-block;
+}
+
+.brand-hero-subtitle::before,
+.brand-hero-subtitle::after {
+    content: "—";
+    color: var(--zouza-gold);
+    margin: 0 0.6rem;
+    font-weight: 300;
+}
+
+/* --- 6. Cartes & Surfaces Gourmandes --- */
+.card-zouza {
+    background-color: var(--zouza-white);
+    border: 1px solid var(--zouza-border);
+    border-radius: 20px;
+    box-shadow: var(--zouza-shadow-sm);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--zouza-shadow-lg) !important;
+    border-color: #dfd2c4;
+}
+
+.product-image-container {
+    background-color: var(--zouza-cream);
+    overflow: hidden;
+    position: relative;
+}
+
+.product-image-container img {
+    transition: transform 0.4s ease;
+}
+
+.card-hover:hover .product-image-container img {
+    transform: scale(1.05);
+}
+
+/* --- 7. Badges & Pastilles de Saveurs --- */
 .badge-zouza {
-    background-color: var(--zouza-primary);
+    background-color: var(--zouza-terracotta);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.35rem 0.8rem;
+}
+
+.badge-caramel {
+    background-color: var(--zouza-cream-subtle);
+    color: var(--zouza-choco-medium);
+    border: 1px solid var(--zouza-border);
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.35rem 0.85rem;
+}
+
+.badge-gold {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+    font-weight: 600;
+    border-radius: 50rem;
+}
+
+/* Prix Gourmands */
+.price-tag {
+    color: var(--zouza-terracotta);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* --- 8. Configurateur de Coffrets Sur-Mesure --- */
+.flavor-card {
+    border: 1px solid var(--zouza-border);
+    border-radius: 18px;
+    background-color: var(--zouza-white);
+    transition: all 0.2s ease;
+}
+
+.flavor-card:hover {
+    border-color: var(--zouza-caramel);
+    box-shadow: var(--zouza-shadow-sm);
+}
+
+.flavor-card.active-selected {
+    border-color: var(--zouza-terracotta);
+    background-color: #fffaf7;
+}
+
+/* Boutons Quantité +/- */
+.btn-qty-minus,
+.btn-qty-plus {
+    width: 38px;
+    height: 38px;
+    border-radius: 50% !important;
+    border: 1.5px solid var(--zouza-border);
+    background-color: var(--zouza-white);
+    color: var(--zouza-choco-dark);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all 0.15s ease;
+}
+
+.btn-qty-minus:hover:not(:disabled),
+.btn-qty-plus:hover:not(:disabled) {
+    background-color: var(--zouza-caramel);
+    border-color: var(--zouza-caramel);
     color: #ffffff;
 }
 
-.text-zouza {
-    color: var(--zouza-primary) !important;
+.btn-qty-minus:disabled,
+.btn-qty-plus:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background-color: var(--zouza-cream-subtle);
+    border-color: var(--zouza-border);
+    color: var(--zouza-choco-muted);
+    box-shadow: none !important;
 }
 
-.bg-zouza {
-    background-color: var(--zouza-primary) !important;
-}
-
-.bg-zouza-light {
-    background-color: var(--zouza-primary-light) !important;
-}
-
-/* ============================================================
-   Alertes Polies
-   ============================================================ */
-.alert {
-    border-radius: 10px;
+.flavor-qty-input {
     border: none;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    background-color: transparent;
+    font-weight: 800;
+    color: var(--zouza-choco-dark);
+    font-size: 1.15rem;
 }
 
-/* ============================================================
-   Pied de page
-   ============================================================ */
-footer {
-    background-color: #2b2118;
-    color: #d8c8b8;
+/* Jauge de progression */
+.progress-zouza {
+    height: 12px;
+    background-color: var(--zouza-cream-subtle);
+    border-radius: 50rem;
+    overflow: hidden;
+    border: 1px solid var(--zouza-border);
+}
+
+.progress-bar-zouza {
+    background: linear-gradient(90deg, var(--zouza-caramel) 0%, var(--zouza-terracotta) 100%);
+    border-radius: 50rem;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- 9. Formulaires Raffinés --- */
+.form-control,
+.form-select {
+    border: 1.5px solid var(--zouza-border);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    color: var(--zouza-choco-dark);
+    background-color: var(--zouza-white);
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--zouza-caramel);
+    box-shadow: 0 0 0 0.25rem rgba(200, 125, 50, 0.18);
+    background-color: #ffffff;
+}
+
+.form-label {
+    color: var(--zouza-choco-medium);
+    font-weight: 600;
     font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+}
+
+/* --- 10. Pied de Page (Footer) --- */
+.footer-zouza {
+    background-color: var(--zouza-choco-dark);
+    color: #D1C3B7;
+    border-top: 2px solid var(--zouza-caramel);
+    padding-top: 3.5rem;
+    padding-bottom: 2.5rem;
     margin-top: auto;
 }
 
-/* ============================================================
-   Améliorations Mobiles (< 768px)
-   ============================================================ */
+.footer-brand-title {
+    font-family: var(--zouza-font-brand);
+    font-size: 2.6rem;
+    color: #FAF7F2;
+    line-height: 0.9;
+    margin-bottom: 0;
+}
+
+.footer-brand-subtitle {
+    font-family: var(--zouza-font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--zouza-gold);
+}
+
+.footer-zouza a {
+    color: #D1C3B7;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-zouza a:hover {
+    color: var(--zouza-gold);
+}
+
+/* --- 11. Badges de Statuts Uniformisés (Harmonisation Front & Back) --- */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 50rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+/* En attente : Amber */
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border-color: #FDE68A;
+}
+
+/* Confirmée : Bleu */
+.status-confirmed {
+    background-color: #E0F2FE;
+    color: #0369A1;
+    border-color: #BAE6FD;
+}
+
+/* En préparation : Violet */
+.status-preparing {
+    background-color: #EDE9FE;
+    color: #6D28D9;
+    border-color: #DDD6FE;
+}
+
+/* Prête : Vert Émeraude */
+.status-ready {
+    background-color: #ECFDF5;
+    color: #047857;
+    border-color: #A7F3D0;
+}
+
+/* Livrée : Vert */
+.status-delivered {
+    background-color: #D1FAE5;
+    color: #065F46;
+    border-color: #6EE7B7;
+}
+
+/* Annulée : Rouge */
+.status-cancelled {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FECACA;
+}
+
+.price-highlight {
+    color: #b86b35;
+    font-weight: 700;
+}
+
+/* --- 12. Page d'Authentification (Connexion Harmonieuse) --- */
+.auth-page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--zouza-cream);
+    background-image: radial-gradient(circle at 10% 20%, rgba(200, 125, 50, 0.05) 0%, transparent 40%),
+                      radial-gradient(circle at 90% 80%, rgba(184, 83, 47, 0.05) 0%, transparent 40%);
+    padding: 2rem 1rem;
+}
+
+.auth-card {
+    background: #ffffff;
+    border: 1px solid var(--zouza-border);
+    border-radius: 24px;
+    box-shadow: var(--zouza-shadow-lg);
+    max-width: 460px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--zouza-caramel), var(--zouza-terracotta));
+}
+
+.auth-brand-signature {
+    text-align: center;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px dashed var(--zouza-border);
+}
+
+.auth-brand-title {
+    font-family: var(--zouza-font-brand);
+    font-size: 3.4rem;
+    color: var(--zouza-choco-dark);
+    line-height: 0.85;
+    margin-bottom: 0.2rem;
+    text-shadow: 0 1px 2px rgba(43, 30, 22, 0.06);
+}
+
+.auth-brand-subtitle {
+    font-family: var(--zouza-font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--zouza-caramel);
+}
+
+/* --- 13. Alertes & Messages Harmonisés --- */
+.alert-zouza {
+    border-radius: 12px;
+    border: 1px solid var(--zouza-border);
+    padding: 0.85rem 1.15rem;
+    font-size: 0.9rem;
+}
+
+.alert-danger {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
+}
+
+.alert-success {
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+    color: #166534;
+}
+
+.alert-info {
+    background-color: #F0F9FF;
+    border-color: #BAE6FD;
+    color: #075985;
+}
+
+/* --- 14. Adaptations Mobiles (< 768px) --- */
 @media (max-width: 767.98px) {
-    .navbar-zouza .navbar-collapse {
-        background-color: #ffffff;
-        padding: 1rem 0;
-        border-top: 1px solid var(--zouza-border);
-        margin-top: 0.75rem;
+    .brand-navbar-title {
+        font-size: 1.8rem;
     }
 
-    .btn-mobile-block {
+    .brand-navbar-subtitle {
+        font-size: 0.65rem;
+    }
+
+    .hero-signature-wrapper {
+        padding: 2.5rem 1.25rem;
+        border-radius: 20px;
+    }
+
+    .btn-mobile-full {
         width: 100%;
-        display: block;
+        display: flex;
         margin-bottom: 0.5rem;
     }
 
-    .table-responsive {
-        -webkit-overflow-scrolling: touch;
-    }
-
-    /* Améliorer les cibles tactiles */
-    .btn,
-    .nav-link,
-    .page-link {
-        min-height: 40px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .badge-mobile-stack {
-        display: inline-block;
-        margin-top: 0.25rem;
+    .sticky-summary-mobile {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 -4px 20px rgba(43, 30, 22, 0.12);
+        z-index: 1030;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--zouza-border);
     }
 }

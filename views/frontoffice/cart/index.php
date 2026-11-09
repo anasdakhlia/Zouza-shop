@@ -26,17 +26,25 @@
         <div class="py-4">
             <div class="display-3 mb-3 text-muted">&#128722;</div>
             <h2 class="h4 text-dark mb-2">Votre panier est actuellement vide</h2>
-            <p class="text-muted mb-4">Vous n'avez pas encore sélectionné de délicieuses Zouzas.</p>
-            <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2 fs-6">
-                Découvrir nos créations &rarr;
-            </a>
+            <p class="text-muted mb-4">Découvrez nos coffrets prédéfinis prêts à offrir, composez votre boîte sur-mesure ou parcourez nos délices artisanaux.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2 fs-6">
+                    &#129367; Découvrir nos créations &rarr;
+                </a>
+                <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza-caramel px-4 py-2 fs-6">
+                    &#127873; Coffrets Prédéfinis
+                </a>
+                <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza-outline px-4 py-2 fs-6">
+                    &#127852; Composer un coffret
+                </a>
+            </div>
         </div>
     </div>
 <?php else: ?>
     <div class="row g-4">
         <!-- Tableau des articles -->
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="card card-zouza overflow-hidden bg-white">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
@@ -50,7 +58,90 @@
                         </thead>
                         <tbody>
                             <?php foreach ($items as $item): ?>
-                                <?php if (($item['type'] ?? 'product') === 'custom_box'): ?>
+                                <?php if (($item['type'] ?? 'product') === 'predefined_box'): ?>
+                                    <!-- Ligne Coffret Prédéfini Signature -->
+                                    <tr class="align-middle">
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <?php if (!empty($item['image'])): ?>
+                                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['image']) ?>"
+                                                         alt="<?= e($item['nom']) ?>"
+                                                         class="rounded-3 border"
+                                                         style="width: 58px; height: 58px; object-fit: cover;">
+                                                <?php else: ?>
+                                                    <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                                         style="width: 58px; height: 58px; font-size: 1.6rem;">
+                                                        &#127873;
+                                                    </div>
+                                                <?php endif; ?>
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="fw-bold text-dark fs-6"><?= e($item['nom']) ?></span>
+                                                        <span class="badge badge-zouza small px-2 py-1 rounded-pill">
+                                                            &#127873; <?= (int)$item['box_capacite'] ?> pièces
+                                                        </span>
+                                                        <span class="badge bg-secondary-subtle text-secondary border small px-2 py-1 rounded-pill">
+                                                            Signature (Format : <?= e($item['box_nom']) ?>)
+                                                        </span>
+                                                    </div>
+                                                    <!-- Détail des pièces composant ce coffret prédéfini -->
+                                                    <div class="mt-2 p-2 bg-light rounded-3 small">
+                                                        <div class="text-muted fw-semibold mb-1" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">Composition incluse :</div>
+                                                        <div class="d-flex flex-wrap gap-1">
+                                                            <?php foreach ($item['items'] as $piece): ?>
+                                                                <span class="badge bg-white text-dark border px-2 py-1">
+                                                                    <strong><?= (int)$piece['quantite'] ?>&times;</strong> <?= e($piece['nom']) ?>
+                                                                    <span class="text-success small ms-1">(<?= Money::format($piece['prix_unitaire']) ?>/pce)</span>
+                                                                </span>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Prix unitaire du coffret -->
+                                        <td class="text-center fw-medium text-dark">
+                                            <?= Money::format($item['unit_price']) ?>
+                                        </td>
+
+                                        <!-- Formulaire de modification de quantité -->
+                                        <td class="text-center">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/update" class="d-inline-flex align-items-center justify-content-center gap-1">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="box_key" value="<?= e($item['item_key']) ?>">
+                                                <input type="number"
+                                                       name="quantity"
+                                                       value="<?= (int)$item['quantity'] ?>"
+                                                       min="1"
+                                                       max="99"
+                                                       class="form-control form-control-sm text-center"
+                                                       style="width: 65px;"
+                                                       required>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mettre à jour la quantité">
+                                                    &#10003;
+                                                </button>
+                                            </form>
+                                        </td>
+
+                                        <!-- Sous-total -->
+                                        <td class="text-end fw-bold" style="color: #b86b35;">
+                                            <?= Money::format($item['subtotal_decimal'] ?? $item['subtotal']) ?>
+                                        </td>
+
+                                        <!-- Bouton de suppression -->
+                                        <td class="text-center pe-4">
+                                            <form method="POST" action="<?= BASE_URL ?>/cart/remove" onsubmit="return confirm('Retirer ce coffret prédéfini du panier ?');" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <input type="hidden" name="box_key" value="<?= e($item['item_key']) ?>">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer ce coffret">
+                                                    &times;
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+
+                                <?php elseif (($item['type'] ?? 'product') === 'custom_box'): ?>
                                     <!-- Ligne Coffret Personnalisé -->
                                     <tr class="align-middle">
                                         <td class="ps-4">
@@ -73,18 +164,18 @@
                                                             <?= (int)$item['box_capacite'] ?> pièces (Sur-mesure)
                                                         </span>
                                                     </div>
-                                                    <!-- Détail des saveurs composant ce coffret -->
+                                                    <!-- Détail des pièces composant ce coffret -->
                                                     <div class="mt-2 p-2 bg-light rounded-3 small">
                                                         <div class="text-muted fw-semibold mb-1" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">Composition du coffret :</div>
                                                         <div class="d-flex flex-wrap gap-1 mb-2">
-                                                            <?php foreach ($item['flavors'] as $f): ?>
+                                                            <?php foreach (($item['pieces'] ?? $item['flavors'] ?? []) as $f): ?>
                                                                 <span class="badge bg-white text-dark border px-2 py-1">
                                                                     <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom']) ?>
                                                                     <span class="text-success small ms-1">(<?= Money::format($f['prix_unitaire']) ?>/pce)</span>
                                                                 </span>
                                                             <?php endforeach; ?>
                                                         </div>
-                                                        <a href="<?= BASE_URL ?>/boxes/configure?id=<?= (int)$item['box_id'] ?>&edit=<?= urlencode($item['box_key']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.75rem;" title="Modifier les saveurs de ce coffret">
+                                                        <a href="<?= BASE_URL ?>/boxes/configure?id=<?= (int)$item['box_id'] ?>&edit=<?= urlencode($item['box_key']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.75rem;" title="Modifier les pièces de ce coffret">
                                                             &#9998; Modifier la composition
                                                         </a>
                                                     </div>
@@ -187,7 +278,7 @@
                                         </td>
 
                                         <!-- Sous-total -->
-                                        <td class="text-end fw-bold" style="color: #b86b35;">
+                                        <td class="text-end fw-bold price-tag">
                                             <?= formatPrice($item['subtotal']) ?>
                                         </td>
 
@@ -220,24 +311,45 @@
         </div>
 
         <!-- Récapitulatif de commande -->
+        <?php
+            $calcSubtotal = $subtotal ?? ($summary['subtotal_decimal'] ?? null);
+            if ($calcSubtotal === null) {
+                $subMillimes = 0;
+                foreach ($items as $it) {
+                    $subMillimes += Money::decimalToMillimes((string)($it['subtotal_decimal'] ?? $it['subtotal'] ?? '0.000'));
+                }
+                $calcSummary = Cart::calculateOrderTotals(Money::millimesToDecimal($subMillimes));
+            } else {
+                $calcSummary = $summary ?? Cart::calculateOrderTotals($calcSubtotal);
+            }
+            $subtotalDisplay    = $calcSummary['subtotal_decimal'];
+            $serviceFeeDisplay  = $calcSummary['service_fee_decimal'];
+            $deliveryFeeDisplay = $calcSummary['delivery_fee_decimal'];
+            $totalDisplay       = $calcSummary['total_decimal'];
+        ?>
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-white card-zouza">
                 <h4 class="h5 fw-bold text-dark mb-3">Récapitulatif</h4>
 
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                     <span class="text-muted">Sous-total articles :</span>
-                    <span class="fw-semibold"><?= formatPrice($total) ?></span>
+                    <span class="fw-semibold"><?= Money::format($subtotalDisplay) ?></span>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span class="text-muted">Estimation livraison :</span>
-                    <span class="text-success small fw-medium">Calculée à la commande</span>
+                    <span class="text-muted">Frais d'utilisation du site :</span>
+                    <span class="fw-semibold"><?= Money::format($serviceFeeDisplay) ?></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span class="text-muted">Frais de livraison :</span>
+                    <span class="fw-semibold"><?= Money::format($deliveryFeeDisplay) ?></span>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center pt-3 mb-4">
-                    <span class="fs-5 fw-bold text-dark">Total :</span>
+                    <span class="fs-5 fw-bold text-dark">Total à payer :</span>
                     <span class="fs-4 fw-bold text-zouza">
-                        <?= formatPrice($total) ?>
+                        <?= Money::format($totalDisplay) ?>
                     </span>
                 </div>
 

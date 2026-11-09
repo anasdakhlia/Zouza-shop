@@ -63,7 +63,7 @@ class ProductController extends Controller
         }
 
         // 5. Récupération et validation du numéro de page
-        $pageParam = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+        $pageParam = isset($_GET['page']) ? filter_var($_GET['page'], FILTER_VALIDATE_INT) : null;
         $currentPage = ($pageParam && $pageParam > 0) ? (int)$pageParam : 1;
 
         // 6. Construction du tableau de filtres pour le modèle
@@ -110,6 +110,8 @@ class ProductController extends Controller
             $canonicalUrl    = BASE_URL . '/products';
         }
 
+        $individualPieces = $this->productModel->getAvailablePieces($filters);
+
         $this->render('frontoffice/products/index', [
             'pageTitle'        => $pageTitle,
             'metaDescription'  => $metaDescription,
@@ -117,6 +119,7 @@ class ProductController extends Controller
             'categories'       => $categories,
             'selectedCategory' => $selectedCategory,
             'products'         => $result['items'],
+            'individualPieces' => $individualPieces,
             'totalItems'       => $result['total'],
             'currentPage'      => $result['page'],
             'totalPages'       => $result['total_pages'],
@@ -133,7 +136,7 @@ class ProductController extends Controller
      */
     public function detail(): void
     {
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $id = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : null;
         $slug = trim($_GET['slug'] ?? '');
 
         $product = null;

@@ -28,19 +28,26 @@
 
         <!-- Informations détaillées -->
         <div class="col-lg-6">
-            <span class="badge rounded-pill bg-light text-dark border px-3 py-2 mb-2">
-                <?= e($product['category_name']) ?>
-            </span>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                    <?= e($product['category_name']) ?>
+                </span>
+                <?php if ((int)($product['is_piece'] ?? 0) === 1): ?>
+                    <span class="badge rounded-pill badge-zouza px-3 py-2">
+                        &#129367; Pièce individuelle pour coffret
+                    </span>
+                <?php endif; ?>
+            </div>
 
             <h1 class="display-6 fw-bold text-dark mb-3">
                 <?= e($product['nom']) ?>
             </h1>
 
             <div class="mb-4">
-                <span class="display-6 fw-bold" style="color: #b86b35;">
+                <span class="display-6 fw-bold price-tag">
                     <?= formatPrice($product['prix']) ?>
                 </span>
-                <span class="text-muted ms-2 small">TTC</span>
+                <span class="text-muted ms-2 small"><?= (int)($product['is_piece'] ?? 0) === 1 ? '/ pièce TTC' : 'TTC' ?></span>
             </div>
 
             <div class="mb-4">
@@ -54,30 +61,52 @@
                 </div>
             </div>
 
-            <!-- Formulaire d'ajout au panier -->
+            <!-- Action d'achat selon la nature du produit -->
             <?php if ((int)$product['disponible'] === 1): ?>
-                <form method="POST" action="<?= BASE_URL ?>/cart/add" class="card p-3 border-0 bg-light rounded-4 mb-4">
-                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                    <input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>">
-                    <div class="row align-items-end g-3">
-                        <div class="col-sm-4">
-                            <label for="quantity" class="form-label fw-semibold small text-dark mb-1">Quantité :</label>
-                            <input type="number"
-                                   id="quantity"
-                                   name="quantity"
-                                   value="1"
-                                   min="1"
-                                   max="99"
-                                   class="form-control text-center fw-bold"
-                                   required>
+                <?php if ((int)($product['is_piece'] ?? 0) === 1): ?>
+                    <div class="card p-4 border bg-light rounded-4 mb-4">
+                        <div class="d-flex align-items-start gap-2 mb-2">
+                            <span class="fs-5">&#127852;</span>
+                            <div>
+                                <strong class="text-dark d-block">Dégustation en coffret uniquement</strong>
+                                <span class="text-muted small">
+                                    Une pièce de Zouza ne peut pas être achetée individuellement. Sélectionnez votre coffret pour y glisser cette création !
+                                </span>
+                            </div>
                         </div>
-                        <div class="col-sm-8">
-                            <button type="submit" class="btn btn-zouza w-100 py-2 fw-semibold">
-                                &#128722; Ajouter au panier
-                            </button>
+                        <div class="d-grid gap-2 mt-2">
+                            <a href="<?= BASE_URL ?>/boxes/configure?preselect_piece=<?= (int)$product['product_id'] ?>" class="btn btn-zouza py-2 fw-semibold shadow-sm">
+                                &#127852; Composer un coffret avec cette pièce &rarr;
+                            </a>
+                            <a href="<?= BASE_URL ?>/boxes?preselect_piece=<?= (int)$product['product_id'] ?>#custom-boxes" class="btn btn-sm btn-outline-secondary">
+                                Choisir d'abord mon format de boîte
+                            </a>
                         </div>
                     </div>
-                </form>
+                <?php else: ?>
+                    <form method="POST" action="<?= BASE_URL ?>/cart/add" class="card p-3 border-0 bg-light rounded-4 mb-4">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>">
+                        <div class="row align-items-end g-3">
+                            <div class="col-sm-4">
+                                <label for="quantity" class="form-label fw-semibold small text-dark mb-1">Quantité :</label>
+                                <input type="number"
+                                       id="quantity"
+                                       name="quantity"
+                                       value="1"
+                                       min="1"
+                                       max="99"
+                                       class="form-control text-center fw-bold"
+                                       required>
+                            </div>
+                            <div class="col-sm-8">
+                                <button type="submit" class="btn btn-zouza w-100 py-2 fw-semibold">
+                                    &#128722; Ajouter au panier
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                <?php endif; ?>
             <?php else: ?>
                 <div class="alert alert-secondary small mb-4">
                     Ce produit est momentanément en rupture de stock.

@@ -1,0 +1,276 @@
+<?php
+/**
+ * ZOUZA SHOP - Modèle Boîte / Coffret Personnalisable (Box)
+ *
+ * Gère l'accès aux données des formats de boîtes configurables.
+ * Utilise strictement des requêtes préparées via PDO.
+ */
+
+require_once __DIR__ . '/../core/Model.php';
+
+class Box extends Model
+{
+    /**
+     * Récupère tous les formats de boîtes enregistrés
+     *
+     * @return array
+     */
+    public function getAll(): array
+    {
+        $sql = "SELECT b.box_id, b.nom, b.slug, b.description, b.capacite,
+                       b.image, b.actif, b.created_at, b.updated_at,
+                       COUNT(oi.order_item_id) AS total_orders_count
+                FROM boxes b
+                LEFT JOIN order_items oi ON b.box_id = oi.box_id
+                GROUP BY b.box_id
+                ORDER BY b.capacite ASC, b.nom ASC";
+
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Récupère tous les formats de boîtes actifs (pour le configurateur client)
+     *
+     * @return array
+     */
+    public function getActive(): array
+    {
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at
+                FROM boxes
+                WHERE actif = 1
+                ORDER BY capacite ASC, nom ASC";
+
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Recherche un format de boîte par son identifiant unique
+     *
+     * @param int $boxId
+     * @return array|null
+     */
+    public function getById(int $boxId): ?array
+    {
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at, updated_at
+                FROM boxes
+                WHERE box_id = :id
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $boxId]);
+
+        $box = $stmt->fetch();
+        return $box ?: null;
+    }
+
+    /**
+     * Recherche une boîte par son slug URL
+     *
+     * @param string $slug
+     * @return array|null
+     */
+    public function getBySlug(string $slug): ?array
+    {
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at, updated_at
+                FROM boxes
+                WHERE slug = :slug
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':slug' => trim($slug)]);
+
+        $box = $stmt->fetch();
+        return $box ?: null;
+    }
+
+    /**
+     * Crée un nouveau format de boîte
+     *
+     * @param array $data ['nom', 'description', 'capacite', 'image', 'actif']
+     * @return int Identifiant de la boîte créée
+     * @throws InvalidArgumentException Si la capacité n'est pas un entier strictement positif
+     */
+    public function create(array $data): int
+    {
+        $nom      = trim($data['nom'] ?? '');
+        $capacite = (int)($data['capacite'] ?? 0);
+
+        if ($capacite <= 0) {
+            throw new InvalidArgumentException("La capacité du coffret doit être un nombre entier strictement positif ({$capacite} reçu).");
+        }
+
+        $slug        = $this->generateSlug($nom);
+        $description = !empty($data['description']) ? trim($data['description']) : null;
+        $image       = !empty($data['image']) ? trim($data['image']) : null;
+        $actif       = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
+
+        $sql = "INSERT INTO boxes (nom, slug, description, capacite, image, actif, created_at, updated_at)
+                VALUES (:nom, :slug, :description, :capacite, :image, :actif, NOW(), NOW())";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':nom'         => $nom,
+            ':slug'        => $slug,
+            ':description' => $description,
+            ':capacite'    => $capacite,
+            ':image'       => $image,
+            ':actif'       => $actif,
+        ]);
+
+        return (int)$this->db->lastInsertId();
+    }
+
+    /**
+     * Met à jour un format de boîte existant
+     *
+     * @param int $boxId
+     * @param array $data ['nom', 'description', 'capacite', 'image', 'actif']
+     * @return bool
+     */
+    public function update(int $boxId, array $data): bool
+    {
+        $nom      = trim($data['nom'] ?? '');
+        $capacite = (int)($data['capacite'] ?? 0);
+
+        if ($capacite <= 0) {
+            throw new InvalidArgumentException("La capacité du coffret doit être un nombre entier strictement positif ({$capacite} reçu).");
+        }
+
+        $slug        = $this->generateSlug($nom, $boxId);
+        $description = !empty($data['description']) ? trim($data['description']) : null;
+        $actif       = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
+        $updateImage = array_key_exists('image', $data);
+
+        $sql = "UPDATE boxes
+                SET nom = :nom,
+                    slug = :slug,
+                    description = :description,
+                    capacite = :capacite,
+                    actif = :actif,
+                    updated_at = NOW()";
+
+        if ($updateImage) {
+            $sql .= ", image = :image";
+        }
+
+        $sql .= " WHERE box_id = :id";
+
+        $params = [
+            ':nom'         => $nom,
+            ':slug'        => $slug,
+            ':description' => $description,
+            ':capacite'    => $capacite,
+            ':actif'       => $actif,
+            ':id'          => $boxId,
+        ];
+
+        if ($updateImage) {
+            $params[':image'] = !empty($data['image']) ? trim($data['image']) : null;
+        }
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($params);
+    }
+
+    /**
+     * Bascule l'état actif / inactif d'une boîte
+     *
+     * @param int $boxId
+     * @return bool
+     */
+    public function toggleActive(int $boxId): bool
+    {
+        $sql = "UPDATE boxes SET actif = 1 - actif, updated_at = NOW() WHERE box_id = :id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $boxId]);
+    }
+
+    /**
+     * Supprime un format de boîte s'il n'est référencé dans aucune commande
+     *
+     * @param int $boxId
+     * @return bool
+     */
+    public function delete(int $boxId): bool
+    {
+        if ($this->hasOrders($boxId)) {
+            return false;
+        }
+
+        $sql = "DELETE FROM boxes WHERE box_id = :id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $boxId]);
+    }
+
+    /**
+     * Vérifie si un format de boîte est référencé dans l'historique des commandes
+     *
+     * @param int $boxId
+     * @return bool
+     */
+    public function hasOrders(int $boxId): bool
+    {
+        $sql = "SELECT COUNT(*) FROM order_items WHERE box_id = :id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $boxId]);
+
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    /**
+     * Génère un slug unique URL-friendly pour une boîte
+     *
+     * @param string $name
+     * @param int|null $excludeId
+     * @return string
+     */
+    public function generateSlug(string $name, ?int $excludeId = null): string
+    {
+        $slug = mb_strtolower(trim($name), 'UTF-8');
+        $translits = [
+            'à'=>'a', 'á'=>'a', 'â'=>'a', 'ã'=>'a', 'ä'=>'a', 'ç'=>'c',
+            'è'=>'e', 'é'=>'e', 'ê'=>'e', 'ë'=>'e', 'ì'=>'i', 'í'=>'i',
+            'î'=>'i', 'ï'=>'i', 'ñ'=>'n', 'ò'=>'o', 'ó'=>'o', 'ô'=>'o',
+            'õ'=>'o', 'ö'=>'o', 'ù'=>'u', 'ú'=>'u', 'û'=>'u', 'ü'=>'u',
+            'ý'=>'y', 'ÿ'=>'y',
+        ];
+        $slug = strtr($slug, $translits);
+        $slug = preg_replace('/[^a-z0-9\-]/', '-', $slug);
+        $slug = preg_replace('/-+/', '-', $slug);
+        $slug = trim($slug, '-');
+
+        if (empty($slug)) {
+            $slug = 'coffret-' . bin2hex(random_bytes(3));
+        }
+
+        $baseSlug = $slug;
+        $counter = 1;
+
+        while (true) {
+            $sql = "SELECT box_id FROM boxes WHERE slug = :slug";
+            if ($excludeId !== null) {
+                $sql .= " AND box_id != :exclude_id";
+            }
+            $sql .= " LIMIT 1";
+
+            $stmt = $this->db->prepare($sql);
+            $params = [':slug' => $slug];
+            if ($excludeId !== null) {
+                $params[':exclude_id'] = $excludeId;
+            }
+            $stmt->execute($params);
+
+            if (!$stmt->fetch()) {
+                break;
+            }
+
+            $counter++;
+            $slug = $baseSlug . '-' . $counter;
+        }
+
+        return $slug;
+    }
+}
+

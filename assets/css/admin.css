@@ -1,0 +1,568 @@
+/* ==========================================================================
+   SWEET ZOUZZA — BACK OFFICE & ADMINISTRATION
+   Feuille de Styles SaaS Moderne, Claire & Ergonomique
+   ========================================================================== */
+
+/* --- 1. Variables de Design System SaaS --- */
+:root {
+    /* Palette Principale */
+    --admin-bg: #F8FAFC;                 /* Fond d'écran général clair et reposant */
+    --admin-surface: #FFFFFF;            /* Surfaces des cartes, tableaux et panneaux */
+    --admin-border: #E2E8F0;            /* Bordures subtiles et séparateurs de cartes */
+    --admin-border-subtle: #F1F5F9;     /* Séparateurs internes de lignes */
+
+    /* Navigation & Sidebar (Bleu Ardoise Sombre Professionnel) */
+    --admin-sidebar-bg: #1E293B;        /* Fond de la sidebar */
+    --admin-sidebar-hover: #334155;     /* Survol des liens de navigation */
+    --admin-sidebar-active: #3B82F6;    /* Accent actif (bleu vif moderne) */
+    --admin-sidebar-active-bg: rgba(59, 130, 246, 0.15); /* Fond de l'onglet actif */
+    --admin-sidebar-text: #94A3B8;      /* Texte inactif */
+    --admin-sidebar-text-active: #FFFFFF; /* Texte actif */
+    --admin-sidebar-border: #334155;    /* Séparateurs dans la sidebar */
+    --admin-sidebar-width: 260px;       /* Largeur fixe desktop */
+
+    /* Typographie & Textes */
+    --admin-text-primary: #0F172A;      /* Titres et textes à fort contraste */
+    --admin-text-secondary: #64748B;    /* Descriptions, labels, métadonnées */
+    --admin-text-muted: #94A3B8;        /* Textes d'aide et placeholders */
+    --admin-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+    /* Ombres Subtiles */
+    --admin-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+    --admin-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+    --admin-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+
+    /* Bouton d'action phare */
+    --admin-primary: #3B82F6;
+    --admin-primary-hover: #2563EB;
+}
+
+/* --- 2. Règles Fondamentales & Typographie --- */
+html, body {
+    height: 100%;
+}
+
+body {
+    background-color: var(--admin-bg);
+    color: var(--admin-text-primary);
+    font-family: var(--admin-font);
+    font-size: 0.925rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--admin-text-primary);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+/* --- 3. Architecture du Layout (Sidebar + Topbar + Contenu) --- */
+.admin-layout-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Fixe à Gauche */
+.admin-sidebar {
+    width: var(--admin-sidebar-width);
+    background-color: var(--admin-sidebar-bg);
+    color: var(--admin-sidebar-text);
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.admin-sidebar-brand {
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1px solid var(--admin-sidebar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+}
+
+.admin-sidebar-brand-title {
+    font-family: 'Italianno', cursive, serif;
+    font-size: 2.2rem;
+    color: #FAF7F2;
+    line-height: 0.9;
+    display: block;
+}
+
+.admin-sidebar-brand-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #E5A853;
+    display: block;
+    margin-top: 2px;
+}
+
+.admin-sidebar-nav {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 1rem 0.75rem;
+}
+
+.admin-sidebar-heading {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748B;
+    padding: 0.75rem 0.75rem 0.35rem;
+    margin-top: 0.5rem;
+}
+
+.admin-sidebar .nav-link,
+.admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    color: var(--admin-sidebar-text);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    margin-bottom: 0.2rem;
+    transition: all 0.18s ease-in-out;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-nav-item:hover {
+    color: #FFFFFF;
+    background-color: var(--admin-sidebar-hover);
+}
+
+.admin-sidebar .nav-link.active,
+.admin-nav-item.active {
+    color: #FFFFFF;
+    background-color: var(--admin-sidebar-active-bg);
+    border-left: 3px solid var(--admin-sidebar-active);
+    font-weight: 600;
+}
+
+.admin-nav-icon {
+    font-size: 1.15rem;
+    width: 22px;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.admin-sidebar-footer {
+    padding: 1rem 0.85rem;
+    border-top: 1px solid var(--admin-sidebar-border);
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+/* Zone Principale de Travail */
+.admin-main-content {
+    flex-grow: 1;
+    margin-left: var(--admin-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--admin-bg);
+    transition: margin-left 0.3s ease;
+}
+
+/* Topbar d'Administration */
+.admin-topbar {
+    background-color: var(--admin-surface);
+    border-bottom: 1px solid var(--admin-border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.admin-topbar-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--admin-text-primary);
+    margin-bottom: 0;
+}
+
+.admin-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.75rem;
+    background-color: #F1F5F9;
+    border-radius: 50rem;
+    font-size: 0.825rem;
+    color: var(--admin-text-primary);
+    font-weight: 600;
+}
+
+.admin-status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10B981;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* --- 4. Cartes & Conteneurs Épurés (SaaS) --- */
+.admin-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    box-shadow: var(--admin-shadow-sm);
+    transition: all 0.2s ease;
+}
+
+.admin-card:hover {
+    box-shadow: var(--admin-shadow-md);
+}
+
+/* Cartes Statistiques KPI */
+.kpi-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: var(--admin-shadow-sm);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--admin-shadow-md);
+}
+
+.kpi-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.2rem;
+    letter-spacing: -0.02em;
+}
+
+.kpi-icon-bubble {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+}
+
+.bubble-blue { background-color: #EFF6FF; color: #3B82F6; }
+.bubble-green { background-color: #ECFDF5; color: #10B981; }
+.bubble-amber { background-color: #FEF3C7; color: #D97706; }
+.bubble-purple { background-color: #F5F3FF; color: #8B5CF6; }
+.bubble-slate { background-color: #F1F5F9; color: #475569; }
+
+/* --- 5. Tableaux de Données Professionnels --- */
+.table-admin {
+    margin-bottom: 0;
+    font-size: 0.885rem;
+}
+
+.table-admin thead th {
+    background-color: #F8FAFC;
+    color: var(--admin-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--admin-border);
+    white-space: nowrap;
+}
+
+.table-admin tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--admin-border-subtle);
+    color: var(--admin-text-primary);
+}
+
+.table-admin tbody tr:hover td {
+    background-color: #F8FAFC;
+}
+
+/* --- 6. Badges de Statuts Doux & Contrastés (Charte demandée) --- */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+/* En attente */
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border-color: #FDE68A;
+}
+
+/* Confirmée */
+.status-confirmed {
+    background-color: #E0F2FE;
+    color: #0369A1;
+    border-color: #BAE6FD;
+}
+
+/* En préparation */
+.status-preparing {
+    background-color: #EDE9FE;
+    color: #6D28D9;
+    border-color: #DDD6FE;
+}
+
+/* Prête */
+.status-ready {
+    background-color: #ECFDF5;
+    color: #047857;
+    border-color: #A7F3D0;
+}
+
+/* Livrée */
+.status-delivered {
+    background-color: #D1FAE5;
+    color: #065F46;
+    border-color: #6EE7B7;
+}
+
+/* Annulée */
+.status-cancelled {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FECACA;
+}
+
+/* Badges Coffrets & Utilitaires */
+.badge-gold {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+    font-weight: 600;
+    border-radius: 50rem;
+}
+
+.badge-caramel {
+    background-color: #F3ECE2;
+    color: #4A3728;
+    border: 1px solid #EAE1D6;
+    font-weight: 600;
+    border-radius: 50rem;
+}
+
+.text-xs {
+    font-size: 0.76rem;
+}
+
+.transition-hover {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.transition-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--admin-shadow-sm);
+    border-color: #CBD5E1 !important;
+}
+
+/* --- 7. Boutons d'Administration & Formulaires --- */
+.btn-zouza,
+.btn-admin-primary {
+    background-color: #C87D32;
+    color: #FFFFFF;
+    border: 1px solid #C87D32;
+    font-weight: 600;
+    padding: 0.45rem 1.15rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-zouza:hover,
+.btn-admin-primary:hover {
+    background-color: #b06b27;
+    border-color: #b06b27;
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(200, 125, 50, 0.25);
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+    color: var(--admin-text-primary);
+    background-color: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--admin-sidebar-active);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    font-size: 0.85rem;
+    margin-bottom: 0.35rem;
+}
+
+.form-text {
+    font-size: 0.78rem;
+    color: var(--admin-text-secondary);
+}
+
+/* --- 8. Éléments Spécifiques Commandes & Alertes --- */
+.order-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border-radius: 50rem;
+    text-decoration: none;
+    border: 1px solid var(--admin-border);
+    background-color: #FFFFFF;
+    color: var(--admin-text-secondary);
+    transition: all 0.15s ease;
+}
+
+.order-filter-pill:hover {
+    background-color: #F1F5F9;
+    color: var(--admin-text-primary);
+    border-color: #CBD5E1;
+}
+
+.order-filter-pill.active {
+    background-color: #1E293B;
+    color: #FFFFFF;
+    border-color: #1E293B;
+    font-weight: 600;
+}
+
+.order-filter-pill .badge {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 50rem;
+}
+
+.price-highlight {
+    color: #b86b35;
+    font-weight: 700;
+}
+
+.flavor-breakdown-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+}
+
+.flavor-item-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #FFFFFF;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.78rem;
+    color: var(--admin-text-primary);
+}
+
+/* Alertes Harmonisées */
+.alert {
+    border-radius: 10px;
+    padding: 0.85rem 1.15rem;
+    font-size: 0.875rem;
+}
+
+.alert-danger {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
+}
+
+.alert-success {
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+    color: #166534;
+}
+
+.alert-info {
+    background-color: #F0F9FF;
+    border-color: #BAE6FD;
+    color: #075985;
+}
+
+/* --- 9. Adaptations Mobiles (< 992px) --- */
+.admin-mobile-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .admin-main-content {
+        margin-left: 0;
+    }
+
+    .admin-mobile-backdrop.show {
+        display: block;
+    }
+}

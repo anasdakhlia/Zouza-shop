@@ -189,15 +189,17 @@
                     <?php
                         $recentOrders = array_slice($orders, 0, 4);
                         foreach ($recentOrders as $ord):
-                            $statusBadge = match($ord['statut']) {
-                                'pending'   => '<span class="badge bg-warning text-dark">En attente</span>',
-                                'confirmed' => '<span class="badge bg-info text-dark">Confirmée</span>',
-                                'preparing' => '<span class="badge bg-primary">En préparation</span>',
-                                'ready'     => '<span class="badge text-white" style="background-color: #20c997;">Prête</span>',
-                                'delivered' => '<span class="badge bg-success">Livrée</span>',
-                                'cancelled' => '<span class="badge bg-danger">Annulée</span>',
-                                default     => '<span class="badge bg-secondary">' . e($ord['statut']) . '</span>',
+                            $st = $ord['statut'];
+                            $stLabel = match($st) {
+                                'pending'   => 'En attente',
+                                'confirmed' => 'Confirmée',
+                                'preparing' => 'En préparation',
+                                'ready'     => 'Prête',
+                                'delivered' => 'Livrée',
+                                'cancelled' => 'Annulée',
+                                default     => ucfirst($st),
                             };
+                            $statusBadge = '<span class="status-badge status-' . e($st) . '" style="font-size: 0.72rem; padding: 0.2rem 0.55rem;">' . e($stLabel) . '</span>';
                     ?>
                         <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
                             <div>

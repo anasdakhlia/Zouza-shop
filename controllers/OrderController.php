@@ -46,14 +46,10 @@ class OrderController extends Controller
             $this->redirect('/cart');
         }
 
-        $total = $this->cartModel->getTotal();
+        $summary = $this->cartModel->getSummary();
 
-        // 2. Pré-remplissage des coordonnées si l'utilisateur est connecté
+        // 2. Commande sans compte client (mode invité par défaut)
         $userData = null;
-        if (Session::isLoggedIn()) {
-            $currentUser = Session::user();
-            $userData = $this->userModel->findById((int)$currentUser['user_id']);
-        }
 
         // 3. Récupération des données précédentes en cas d'erreur de validation
         $oldInputs = $_SESSION['_checkout_old'] ?? [];
@@ -61,12 +57,16 @@ class OrderController extends Controller
         unset($_SESSION['_checkout_old'], $_SESSION['_checkout_errors']);
 
         $this->render('frontoffice/orders/checkout', [
-            'pageTitle' => 'Valider ma commande | ' . APP_NAME,
-            'items'     => $items,
-            'total'     => $total,
-            'userData'  => $userData,
-            'old'       => $oldInputs,
-            'errors'    => $errors,
+            'pageTitle'   => 'Valider ma commande | ' . APP_NAME,
+            'items'       => $items,
+            'subtotal'    => $summary['subtotal_decimal'],
+            'serviceFee'  => $summary['service_fee_decimal'],
+            'deliveryFee' => $summary['delivery_fee_decimal'],
+            'total'       => $summary['total_decimal'],
+            'summary'     => $summary,
+            'userData'    => $userData,
+            'old'         => $oldInputs,
+            'errors'      => $errors,
         ], 'front');
     }
 
@@ -172,9 +172,9 @@ class OrderController extends Controller
             $this->redirect('/checkout');
         }
 
-        // 5. Création de la commande dans une transaction PDO
+        // 5. Création de la commande sans compte client (user_id = NULL) dans une transaction PDO
         try {
-            $userId = Session::isLoggedIn() ? (int)Session::user()['user_id'] : null;
+            $userId = null;
 
             $customerData = [
                 'prenom_client'  => $prenom,
@@ -189,13 +189,19 @@ class OrderController extends Controller
 
             $orderResult = $this->orderModel->createOrder($customerData, $items, $userId);
 
-            // 6. Succès de la transaction : vidage du panier et mémorisation du jeton invité
+            // 6. Succès de la transaction : vidage du panier et génération du jeton de consultation invité
             $this->cartModel->clear();
             unset($_SESSION['_last_checkout_timestamp']);
+
+            $confirmToken = bin2hex(random_bytes(16));
             $_SESSION['last_order_reference'] = $orderResult['reference'];
+            if (!isset($_SESSION['guest_order_tokens']) || !is_array($_SESSION['guest_order_tokens'])) {
+                $_SESSION['guest_order_tokens'] = [];
+            }
+            $_SESSION['guest_order_tokens'][$orderResult['reference']] = $confirmToken;
 
             Session::setFlash('success', "Votre commande #{$orderResult['reference']} a été enregistrée avec succès !");
-            $this->redirect('/order/confirmation?ref=' . urlencode($orderResult['reference']));
+            $this->redirect('/order/confirmation?ref=' . urlencode($orderResult['reference']) . '&token=' . urlencode($confirmToken));
 
         } catch (Throwable $e) {
             $_SESSION['_last_checkout_timestamp'] = 0;
@@ -211,6 +217,39 @@ class OrderController extends Controller
             $_SESSION['_checkout_old'] = $_POST;
             $this->redirect('/checkout');
         }
+    }
+
+    /**
+     * Vérifie si le visiteur courant est autorisé à consulter une commande donnée (anti-IDOR)
+     *
+     * @param array $order
+     * @return bool
+     */
+    private function isAuthorizedToViewOrder(array $order): bool
+    {
+        $reference = (string)($order['reference'] ?? '');
+        if ($reference === '') {
+            return false;
+        }
+
+        // 1. Administrateur authentifié
+        if (Session::isAdmin()) {
+            return true;
+        }
+
+        // 2. Invité ayant passé cette commande dans sa session active (avec ou sans jeton URL)
+        $isLastOrder = !empty($_SESSION['last_order_reference'])
+                       && hash_equals((string)$_SESSION['last_order_reference'], $reference);
+
+        $hasGuestToken = !empty($_SESSION['guest_order_tokens'][$reference]);
+        $urlToken      = trim($_GET['token'] ?? '');
+        if ($hasGuestToken && $urlToken !== '') {
+            if (!hash_equals((string)$_SESSION['guest_order_tokens'][$reference], $urlToken)) {
+                return false;
+            }
+        }
+
+        return $isLastOrder || $hasGuestToken;
     }
 
     /**
@@ -232,20 +271,7 @@ class OrderController extends Controller
             return;
         }
 
-        // Contrôle d'autorisation anti-IDOR :
-        // 1. Soit c'est l'invité qui vient tout juste de passer cette commande dans la session en cours
-        $isSessionOwner = !empty($_SESSION['last_order_reference'])
-                          && hash_equals($_SESSION['last_order_reference'], $reference);
-
-        // 2. Soit c'est le client authentifié propriétaire de la commande
-        $isAccountOwner = Session::isLoggedIn()
-                          && !empty($order['user_id'])
-                          && (int)Session::user()['user_id'] === (int)$order['user_id'];
-
-        // 3. Soit c'est un administrateur
-        $isAdmin = Session::isAdmin();
-
-        if (!$isSessionOwner && !$isAccountOwner && !$isAdmin) {
+        if (!$this->isAuthorizedToViewOrder($order)) {
             ErrorHandler::renderForbidden("Vous n'êtes pas autorisé à consulter cette commande.");
             return;
         }
@@ -257,11 +283,11 @@ class OrderController extends Controller
     }
 
     /**
-     * Affiche l'historique des commandes d'un client connecté ("Mes Commandes")
+     * Affiche l'historique des commandes (réservé à l'administration)
      */
     public function myOrders(): void
     {
-        $this->requireAuth();
+        $this->requireAdmin();
 
         $userId = (int)Session::user()['user_id'];
         $orders = $this->orderModel->getByUserId($userId);
@@ -278,12 +304,12 @@ class OrderController extends Controller
      */
     public function detail(): void
     {
-        $orderId   = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $orderId   = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : null;
         $reference = trim($_GET['ref'] ?? '');
 
         $order = null;
-        if ($orderId) {
-            $order = $this->orderModel->findWithItemsById($orderId);
+        if ($orderId && $orderId > 0) {
+            $order = $this->orderModel->findWithItemsById((int)$orderId);
         } elseif ($reference !== '') {
             $order = $this->orderModel->findWithItemsByReference($reference);
         }
@@ -293,17 +319,7 @@ class OrderController extends Controller
             return;
         }
 
-        // Contrôle d'autorisation anti-IDOR
-        $isSessionOwner = !empty($_SESSION['last_order_reference'])
-                          && hash_equals($_SESSION['last_order_reference'], $order['reference']);
-
-        $isAccountOwner = Session::isLoggedIn()
-                          && !empty($order['user_id'])
-                          && (int)Session::user()['user_id'] === (int)$order['user_id'];
-
-        $isAdmin = Session::isAdmin();
-
-        if (!$isSessionOwner && !$isAccountOwner && !$isAdmin) {
+        if (!$this->isAuthorizedToViewOrder($order)) {
             ErrorHandler::renderForbidden("Vous n'êtes pas autorisé à consulter cette commande.");
             return;
         }

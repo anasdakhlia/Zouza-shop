@@ -70,6 +70,7 @@ class AdminProductController extends Controller
         $prixRaw     = trim($_POST['prix'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $disponible  = isset($_POST['disponible']) ? 1 : 0;
+        $isPiece     = isset($_POST['is_piece']) ? 1 : 0;
 
         // 1. Validations métier
         if ($nom === '') {
@@ -112,6 +113,7 @@ class AdminProductController extends Controller
                 'prix'        => $prix,
                 'image'       => $imageFilename,
                 'disponible'  => $disponible,
+                'is_piece'    => $isPiece,
             ]);
 
             Session::setFlash('success', "Le produit '{$nom}' a été ajouté avec succès.");
@@ -176,6 +178,7 @@ class AdminProductController extends Controller
         $prixRaw     = trim($_POST['prix'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $disponible  = isset($_POST['disponible']) ? 1 : 0;
+        $isPiece     = isset($_POST['is_piece']) ? 1 : 0;
 
         if ($nom === '') {
             Session::setFlash('error', 'Le nom du produit est obligatoire.');
@@ -204,6 +207,7 @@ class AdminProductController extends Controller
             'description' => $description,
             'prix'        => $prix,
             'disponible'  => $disponible,
+            'is_piece'    => $isPiece,
         ];
 
         // Téléversement d'une nouvelle image si fournie

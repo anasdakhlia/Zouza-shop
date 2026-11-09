@@ -10,6 +10,7 @@
 require_once __DIR__ . '/../core/Controller.php';
 require_once __DIR__ . '/../models/Cart.php';
 require_once __DIR__ . '/../models/Product.php';
+require_once __DIR__ . '/../models/PredefinedBox.php';
 
 class CartController extends Controller
 {
@@ -27,14 +28,18 @@ class CartController extends Controller
      */
     public function index(): void
     {
-        $items = $this->cartModel->getItems();
-        $total = $this->cartModel->getTotal();
+        $items   = $this->cartModel->getItems();
+        $summary = $this->cartModel->getSummary();
 
         $this->render('frontoffice/cart/index', [
-            'pageTitle' => 'Mon Panier Gourmand | ' . APP_NAME,
-            'items'     => $items,
-            'total'     => $total,
-            'itemCount' => $this->cartModel->count(),
+            'pageTitle'   => 'Mon Panier Gourmand | ' . APP_NAME,
+            'items'       => $items,
+            'subtotal'    => $summary['subtotal_decimal'],
+            'serviceFee'  => $summary['service_fee_decimal'],
+            'deliveryFee' => $summary['delivery_fee_decimal'],
+            'total'       => $summary['total_decimal'],
+            'summary'     => $summary,
+            'itemCount'   => $this->cartModel->count(),
         ], 'front');
     }
 
@@ -70,6 +75,12 @@ class CartController extends Controller
             $this->redirect('/products');
         }
 
+        // Interdiction d'acheter une pièce individuelle hors d'un coffret
+        if ((int)($product['is_piece'] ?? 0) === 1) {
+            Session::setFlash('error', 'Une pièce de Zouza ne peut pas être achetée individuellement. Composez votre coffret sur-mesure !');
+            $this->redirect('/boxes/configure?preselect_piece=' . (int)$product['product_id']);
+        }
+
         $success = $this->cartModel->add($productId, $quantity);
 
         if ($success) {
@@ -88,9 +99,9 @@ class CartController extends Controller
     {
         $this->validateCsrf();
 
-        $boxId    = filter_input(INPUT_POST, 'box_id', FILTER_VALIDATE_INT);
-        $rawFlavors = $_POST['flavors'] ?? [];
-        $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT) ?? 1;
+        $boxId      = filter_input(INPUT_POST, 'box_id', FILTER_VALIDATE_INT);
+        $rawFlavors = $_POST['pieces'] ?? ($_POST['flavors'] ?? []);
+        $quantity   = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT) ?? 1;
 
         // Si non transmis directement en POST, on tente de récupérer la composition en session (Étape 4)
         if (!$boxId || empty($rawFlavors)) {
@@ -99,7 +110,10 @@ class CartController extends Controller
                 $boxId = (int)$pending['box_id'];
                 $rawFlavors = [];
                 foreach ($pending['flavors'] as $f) {
-                    $rawFlavors[(int)$f['flavor_id']] = (int)$f['quantite'];
+                    $pieceId = (int)($f['product_id'] ?? ($f['flavor_id'] ?? 0));
+                    if ($pieceId > 0) {
+                        $rawFlavors[$pieceId] = (int)$f['quantite'];
+                    }
                 }
             }
         }
@@ -142,6 +156,59 @@ class CartController extends Controller
     }
 
     /**
+     * Ajoute un coffret prédéfini au panier
+     */
+    public function addPredefinedBox(): void
+    {
+        $this->validateCsrf();
+
+        $predefinedBoxId = filter_input(INPUT_POST, 'predefined_box_id', FILTER_VALIDATE_INT);
+        $quantity        = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT) ?? 1;
+
+        if (!$predefinedBoxId || $predefinedBoxId <= 0) {
+            Session::setFlash('error', 'Coffret prédéfini invalide ou inexistant.');
+            $this->redirect('/boxes');
+        }
+
+        if (!$quantity || $quantity <= 0) {
+            Session::setFlash('error', 'Veuillez indiquer une quantité valide (au moins 1).');
+            $this->redirect('/boxes');
+        }
+
+        if ($quantity > Cart::MAX_QUANTITY_PER_ITEM) {
+            Session::setFlash('error', 'La quantité maximale par article est de ' . Cart::MAX_QUANTITY_PER_ITEM . '.');
+            $this->redirect('/boxes');
+        }
+
+        $predefinedBoxModel = new PredefinedBox();
+        $box = $predefinedBoxModel->getById($predefinedBoxId);
+        if (!$box || (int)$box['actif'] !== 1) {
+            Session::setFlash('error', 'Ce coffret prédéfini n\'est actuellement plus disponible.');
+            $this->redirect('/boxes');
+        }
+
+        if ((int)$box['box_actif'] !== 1) {
+            Session::setFlash('error', 'Le format de ce coffret n\'est actuellement plus disponible.');
+            $this->redirect('/boxes');
+        }
+
+        if (empty($box['is_available'])) {
+            Session::setFlash('error', 'Certaines douceurs de ce coffret sont temporairement indisponibles.');
+            $this->redirect('/boxes');
+        }
+
+        $success = $this->cartModel->addPredefinedBox($predefinedBoxId, $quantity);
+
+        if ($success) {
+            Session::setFlash('success', "Le coffret '{$box['nom']}' a été ajouté à votre panier !");
+        } else {
+            Session::setFlash('error', 'Impossible d\'ajouter ce coffret au panier : vérifiez sa disponibilité.');
+        }
+
+        $this->redirect('/cart');
+    }
+
+    /**
      * Met à jour la quantité d'un article dans le panier (produit classique ou coffret)
      */
     public function update(): void
@@ -161,7 +228,23 @@ class CartController extends Controller
             $this->redirect('/cart');
         }
 
-        // Cas 1 : Mise à jour d'un coffret personnalisé
+        // Cas 1 : Mise à jour d'un coffret prédéfini
+        if (!empty($boxKey) && (str_starts_with($boxKey, 'predefined_') || isset($_SESSION['cart_predefined_boxes'][$boxKey]))) {
+            if ($quantity === 0) {
+                $this->cartModel->removePredefinedBox($boxKey);
+                Session::setFlash('info', 'Le coffret prédéfini a été retiré de votre panier.');
+            } else {
+                $updated = $this->cartModel->updatePredefinedBoxQuantity($boxKey, $quantity);
+                if ($updated) {
+                    Session::setFlash('success', 'La quantité du coffret prédéfini a été mise à jour.');
+                } else {
+                    Session::setFlash('error', 'Impossible de mettre à jour ce coffret (certaines pièces ne sont plus disponibles).');
+                }
+            }
+            $this->redirect('/cart');
+        }
+
+        // Cas 2 : Mise à jour d'un coffret personnalisé
         if (!empty($boxKey)) {
             if ($quantity === 0) {
                 $this->cartModel->removeBox($boxKey);
@@ -173,7 +256,7 @@ class CartController extends Controller
             $this->redirect('/cart');
         }
 
-        // Cas 2 : Mise à jour d'un produit classique
+        // Cas 3 : Mise à jour d'un produit classique
         $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
         if (!$productId || $productId <= 0) {
             Session::setFlash('error', 'Identifiant de produit invalide.');
@@ -200,6 +283,12 @@ class CartController extends Controller
 
         $boxKey = trim($_POST['box_key'] ?? ($_POST['item_key'] ?? ''));
         if (!empty($boxKey)) {
+            if (str_starts_with($boxKey, 'predefined_') || isset($_SESSION['cart_predefined_boxes'][$boxKey])) {
+                $this->cartModel->removePredefinedBox($boxKey);
+                Session::setFlash('info', 'Le coffret prédéfini a été retiré de votre panier.');
+                $this->redirect('/cart');
+            }
+
             $this->cartModel->removeBox($boxKey);
             Session::setFlash('info', 'Le coffret personnalisé a été retiré de votre panier.');
             $this->redirect('/cart');

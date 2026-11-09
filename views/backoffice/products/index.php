@@ -23,6 +23,7 @@
                             <th class="ps-4" style="width: 70px;">Visuel</th>
                             <th>Nom du produit</th>
                             <th>Catégorie</th>
+                            <th>Nature</th>
                             <th>Prix</th>
                             <th class="text-center">Statut</th>
                             <th class="text-end pe-4" style="width: 170px;">Actions</th>
@@ -52,6 +53,17 @@
                                     <span class="badge bg-light text-dark border">
                                         <?= e($prod['category_name']) ?>
                                     </span>
+                                </td>
+                                <td>
+                                    <?php if ((int)($prod['is_piece'] ?? 0) === 1): ?>
+                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
+                                            &#129367; Pièce individuelle
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge bg-light text-secondary border">
+                                            Offre / Pack standard
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="fw-bold text-nowrap">
                                     <?= formatPrice($prod['prix']) ?>

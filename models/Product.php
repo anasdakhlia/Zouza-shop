@@ -18,7 +18,7 @@ class Product extends Model
     public function getAll(): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.created_at, p.updated_at,
+                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -36,7 +36,7 @@ class Product extends Model
     public function getAvailable(): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.created_at,
+                       p.prix, p.image, p.disponible, p.is_piece, p.created_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -57,7 +57,7 @@ class Product extends Model
     public function getByCategory(int $categoryId, bool $onlyAvailable = true): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.created_at,
+                       p.prix, p.image, p.disponible, p.is_piece, p.created_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -84,7 +84,7 @@ class Product extends Model
     public function getById(int $productId): ?array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.created_at, p.updated_at,
+                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -107,7 +107,7 @@ class Product extends Model
     public function getBySlug(string $slug): ?array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.created_at, p.updated_at,
+                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -124,7 +124,7 @@ class Product extends Model
     /**
      * Crée un nouveau produit
      *
-     * @param array $data ['category_id', 'nom', 'description', 'prix', 'image', 'disponible']
+     * @param array $data ['category_id', 'nom', 'description', 'prix', 'image', 'disponible', 'is_piece']
      * @return int Identifiant du produit créé
      */
     public function create(array $data): int
@@ -136,10 +136,11 @@ class Product extends Model
             : null;
         $image = !empty($data['image']) ? trim($data['image']) : null;
         $disponible = isset($data['disponible']) ? (int)$data['disponible'] : 1;
+        $isPiece = isset($data['is_piece']) && (int)$data['is_piece'] === 1 ? 1 : 0;
         $prix = (float)($data['prix'] ?? 0);
 
-        $sql = "INSERT INTO products (category_id, nom, slug, description, prix, image, disponible, created_at, updated_at)
-                VALUES (:category_id, :nom, :slug, :description, :prix, :image, :disponible, NOW(), NOW())";
+        $sql = "INSERT INTO products (category_id, nom, slug, description, prix, image, disponible, is_piece, created_at, updated_at)
+                VALUES (:category_id, :nom, :slug, :description, :prix, :image, :disponible, :is_piece, NOW(), NOW())";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -150,6 +151,7 @@ class Product extends Model
             ':prix'        => $prix,
             ':image'       => $image,
             ':disponible'  => $disponible,
+            ':is_piece'    => $isPiece,
         ]);
 
         return (int)$this->db->lastInsertId();
@@ -173,7 +175,8 @@ class Product extends Model
         $prix = (float)($data['prix'] ?? 0);
 
         // Si une nouvelle image est spécifiée, on la met à jour, sinon on garde l'existante
-        $updateImage = array_key_exists('image', $data);
+        $updateImage   = array_key_exists('image', $data);
+        $updateIsPiece = array_key_exists('is_piece', $data);
 
         $sql = "UPDATE products
                 SET category_id = :category_id,
@@ -186,6 +189,10 @@ class Product extends Model
 
         if ($updateImage) {
             $sql .= ", image = :image";
+        }
+
+        if ($updateIsPiece) {
+            $sql .= ", is_piece = :is_piece";
         }
 
         $sql .= " WHERE product_id = :id";
@@ -202,6 +209,10 @@ class Product extends Model
 
         if ($updateImage) {
             $params[':image'] = !empty($data['image']) ? trim($data['image']) : null;
+        }
+
+        if ($updateIsPiece) {
+            $params[':is_piece'] = (int)$data['is_piece'] === 1 ? 1 : 0;
         }
 
         $stmt = $this->db->prepare($sql);
@@ -368,6 +379,13 @@ class Product extends Model
             $where[] = "p.disponible = 1";
         }
 
+        // 3b. Filtrage optionnel par qualification pièce individuelle
+        if (isset($filters['is_piece']) && ($filters['is_piece'] === 1 || $filters['is_piece'] === '1')) {
+            $where[] = "p.is_piece = 1";
+        } elseif (isset($filters['is_piece']) && ($filters['is_piece'] === 0 || $filters['is_piece'] === '0')) {
+            $where[] = "p.is_piece = 0";
+        }
+
         $whereSql = !empty($where) ? ' WHERE ' . implode(' AND ', $where) : '';
 
         // 4. Calcul du nombre total d'enregistrements correspondants
@@ -402,7 +420,7 @@ class Product extends Model
 
         // 6. Récupération des données paginées
         $dataSql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                           p.prix, p.image, p.disponible, p.created_at, p.updated_at,
+                           p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
                            c.nom AS category_name, c.slug AS category_slug
                     FROM products p
                     INNER JOIN categories c ON p.category_id = c.category_id
@@ -427,5 +445,90 @@ class Product extends Model
             'per_page'    => $perPage,
             'total_pages' => $totalPages,
         ];
+    }
+
+    /**
+     * Récupère les véritables pièces individuelles de Zouza (is_piece = 1)
+     * destinées aux compositions de coffrets, avec prise en compte optionnelle
+     * des filtres actifs du catalogue (catégorie, recherche, disponibilité, tri).
+     * Sans filtre ($filters = []), retourne toutes les pièces disponibles (disponible = 1).
+     *
+     * @param array $filters Filtres optionnels ['category_id', 'category_slug', 'search', 'availability', 'sort']
+     * @return array Liste des pièces correspondantes avec nom et slug de catégorie
+     */
+    public function getAvailablePieces(array $filters = []): array
+    {
+        $where = ["p.is_piece = 1"];
+        $params = [];
+
+        // 1. Recherche textuelle multi-champs (Nom, Description, Catégorie)
+        $search = trim($filters['search'] ?? ($filters['q'] ?? ''));
+        if ($search !== '') {
+            $where[] = "(p.nom LIKE :s1 OR p.description LIKE :s2 OR c.nom LIKE :s3)";
+            $searchVal = '%' . $search . '%';
+            $params[':s1'] = $searchVal;
+            $params[':s2'] = $searchVal;
+            $params[':s3'] = $searchVal;
+        }
+
+        // 2. Filtrage par catégorie (par identifiant category_id ou par slug)
+        if (!empty($filters['category_id']) && (int)$filters['category_id'] > 0) {
+            $where[] = "p.category_id = :cat_id";
+            $params[':cat_id'] = (int)$filters['category_id'];
+        } elseif (!empty($filters['category_slug'])) {
+            $where[] = "c.slug = :cat_slug";
+            $params[':cat_slug'] = trim($filters['category_slug']);
+        }
+
+        // 3. Filtrage par disponibilité (par défaut : uniquement disponible = 1)
+        $availability = $filters['availability'] ?? 'available';
+        if ($availability === '0' || $availability === 'out_of_stock') {
+            $where[] = "p.disponible = 0";
+        } elseif ($availability === 'all') {
+            // Aucun filtre de disponibilité : affiche disponibles et en rupture
+        } else {
+            $where[] = "p.disponible = 1";
+        }
+
+        $whereSql = ' WHERE ' . implode(' AND ', $where);
+
+        // 4. Tri validé par liste blanche stricte
+        $allowedSorts = [
+            'newest'     => 'p.product_id DESC',
+            'price_asc'  => 'p.prix ASC, p.product_id DESC',
+            'price_desc' => 'p.prix DESC, p.product_id DESC',
+            'name_asc'   => 'p.nom ASC, p.product_id DESC',
+            'name_desc'  => 'p.nom DESC, p.product_id DESC',
+            'default'    => 'c.nom ASC, p.nom ASC',
+        ];
+        $sortKey = $filters['sort'] ?? 'default';
+        $orderClause = $allowedSorts[$sortKey] ?? $allowedSorts['default'];
+
+        $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+                       p.prix, p.image, p.disponible, p.is_piece,
+                       c.nom AS category_name, c.slug AS category_slug
+                FROM products p
+                INNER JOIN categories c ON p.category_id = c.category_id
+                {$whereSql}
+                ORDER BY {$orderClause}";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Vérifie si un produit est qualifié comme une véritable pièce individuelle
+     *
+     * @param int $productId
+     * @return bool
+     */
+    public function isIndividualPiece(int $productId): bool
+    {
+        if ($productId <= 0) {
+            return false;
+        }
+        $product = $this->getById($productId);
+        return $product !== null && (int)($product['is_piece'] ?? 0) === 1;
     }
 }

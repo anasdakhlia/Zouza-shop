@@ -19,34 +19,36 @@ class AuthController extends Controller
     }
 
     /**
-     * Affiche le formulaire de connexion
+     * Affiche le formulaire de connexion réservé à l'administration
      */
     public function showLogin(): void
     {
-        // Si déjà connecté, rediriger selon le rôle
+        // Si déjà connecté en tant qu'administrateur, rediriger vers le Back Office
         if (Session::isLoggedIn()) {
             if (Session::isAdmin()) {
                 $this->redirect('/admin');
             }
-            $this->redirect('/');
+            // Tout compte non-admin est déconnecté car la connexion est réservée à l'administration
+            Session::logout();
+            Session::start();
         }
 
         $this->render('auth/login', [
-            'pageTitle' => 'Connexion | ' . APP_NAME,
+            'pageTitle' => 'Administration — Connexion | ' . APP_NAME,
         ], null); // Rendu autonome sans layout englobant
     }
 
     /**
-     * Traite la soumission du formulaire de connexion
+     * Traite la soumission du formulaire de connexion administrateur
      */
     public function login(): void
     {
-        // Si déjà connecté, rediriger selon le rôle
         if (Session::isLoggedIn()) {
             if (Session::isAdmin()) {
                 $this->redirect('/admin');
             }
-            $this->redirect('/');
+            Session::logout();
+            Session::start();
         }
 
         // 1. Validation de la protection CSRF
@@ -79,16 +81,17 @@ class AuthController extends Controller
                 $this->redirect('/login');
             }
 
-            // 7. Connexion réussie : régénération de session
-            Session::login($user);
-
-            // 8. Redirection selon le rôle
-            if ($user['role'] === 'admin') {
-                $this->redirect('/admin');
+            // 7. Contrôle strict du rôle : la connexion est exclusivement réservée à l'administrateur
+            if (($user['role'] ?? '') !== 'admin') {
+                Session::setFlash('error', 'Accès refusé : cet espace est strictement réservé à l\'administration.');
+                $this->redirect('/login');
             }
 
-            Session::setFlash('success', 'Bienvenue, ' . htmlspecialchars($user['prenom'], ENT_QUOTES, 'UTF-8') . ' !');
-            $this->redirect('/');
+            // 8. Connexion administrateur réussie : régénération de session
+            Session::login($user);
+
+            // 9. Redirection vers le tableau de bord Back Office
+            $this->redirect('/admin');
 
         } catch (Throwable $e) {
             // Journalisation de l'erreur technique sans fuite d'informations

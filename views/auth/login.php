@@ -4,45 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= htmlspecialchars($pageTitle ?? 'Connexion', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? 'Connexion | Sweet Zouzza — By Sirine', ENT_QUOTES, 'UTF-8') ?></title>
+    
+    <!-- Polices Typographiques Gourmandes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Italianno&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets Centralisés (Bootstrap & Front CSS) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/front.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #faf7f2;
-            color: #3d2f24;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .login-card {
-            background: #ffffff;
-            border: 1px solid #ebd9c8;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(139, 90, 43, 0.08);
-            max-width: 440px;
-            width: 100%;
-        }
-    </style>
 </head>
-<body>
-    <div class="container py-4">
-        <div class="login-card mx-auto p-4 p-md-5 card-zouza">
-            <div class="text-center mb-4">
-                <h1 class="h3 brand-title mb-1"><?= APP_NAME ?></h1>
-                <p class="text-muted small">Espace de Connexion</p>
+<body class="auth-page-wrapper">
+    <div class="container d-flex justify-content-center">
+        <div class="auth-card p-4 p-sm-5">
+            <div class="auth-brand-signature">
+                <a href="<?= BASE_URL ?>/" class="text-decoration-none d-inline-block" title="Retour à l'accueil Sweet Zouzza">
+                    <div class="auth-brand-title">Sweet Zouzza</div>
+                    <div class="auth-brand-subtitle">By Sirine</div>
+                </a>
+                <p class="text-muted small mt-2 mb-0">&#128274; Accès réservé à l'administration &bull; <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></p>
             </div>
 
             <?php if (!empty($flashError)): ?>
-                <div class="alert alert-danger py-2 small mb-3" role="alert">
-                    <?= htmlspecialchars($flashError, ENT_QUOTES, 'UTF-8') ?>
+                <div class="alert alert-danger py-2 px-3 small mb-3 d-flex align-items-center gap-2" role="alert">
+                    <span>&#9888;</span>
+                    <div><?= htmlspecialchars($flashError, ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($flashSuccess)): ?>
-                <div class="alert alert-success py-2 small mb-3" role="alert">
-                    <?= htmlspecialchars($flashSuccess, ENT_QUOTES, 'UTF-8') ?>
+                <div class="alert alert-success py-2 px-3 small mb-3 d-flex align-items-center gap-2" role="alert">
+                    <span>&#10004;</span>
+                    <div><?= htmlspecialchars($flashSuccess, ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             <?php endif; ?>
 
@@ -51,22 +45,35 @@
 
                 <div class="mb-3">
                     <label for="email" class="form-label small fw-semibold">Adresse Email</label>
-                    <input type="email" class="form-control" id="email" name="email" required autocomplete="email" autofocus>
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email"
+                           placeholder="nom@exemple.com"
+                           required
+                           autocomplete="email"
+                           autofocus>
                 </div>
 
                 <div class="mb-4">
                     <label for="password" class="form-label small fw-semibold">Mot de passe</label>
-                    <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                    <input type="password"
+                           class="form-control"
+                           id="password"
+                           name="password"
+                           placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                           required
+                           autocomplete="current-password">
                 </div>
 
-                <button type="submit" class="btn btn-zouza">
+                <button type="submit" class="btn btn-zouza w-100 py-2 fs-6 shadow-sm">
                     Se connecter
                 </button>
             </form>
 
-            <div class="text-center mt-4">
-                <a href="<?= BASE_URL ?>/" class="text-decoration-none text-muted small">
-                    &larr; Retour à l'accueil
+            <div class="text-center mt-4 pt-3 border-top">
+                <a href="<?= BASE_URL ?>/" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+                    <span>&larr;</span> <span>Retour à la boutique</span>
                 </a>
             </div>
         </div>

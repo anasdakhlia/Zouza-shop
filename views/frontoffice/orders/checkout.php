@@ -20,6 +20,21 @@ $valTypeLivraison = $old['type_livraison'] ?? 'livraison';
 $valAdresse       = $old['adresse'] ?? '';
 $valVille         = $old['ville'] ?? 'Tunis';
 $valNotes         = $old['notes'] ?? '';
+
+$calcSubtotal = $subtotal ?? ($summary['subtotal_decimal'] ?? null);
+if ($calcSubtotal === null) {
+    $subMillimes = 0;
+    foreach (($items ?? []) as $it) {
+        $subMillimes += Money::decimalToMillimes((string)($it['subtotal_decimal'] ?? $it['subtotal'] ?? '0.000'));
+    }
+    $calcSummary = Cart::calculateOrderTotals(Money::millimesToDecimal($subMillimes));
+} else {
+    $calcSummary = $summary ?? Cart::calculateOrderTotals($calcSubtotal);
+}
+$subtotalDisplay    = $calcSummary['subtotal_decimal'];
+$serviceFeeDisplay  = $calcSummary['service_fee_decimal'];
+$deliveryFeeDisplay = $calcSummary['delivery_fee_decimal'];
+$totalDisplay       = $calcSummary['total_decimal'];
 ?>
 
 <div class="row g-4">
@@ -193,7 +208,7 @@ $valNotes         = $old['notes'] ?? '';
             <!-- Bouton de confirmation -->
             <div class="d-grid mb-4">
                 <button type="submit" class="btn btn-zouza btn-lg fw-bold py-3 rounded-3 shadow-sm">
-                    &#10004; Confirmer et enregistrer ma commande (<?= formatPrice($total) ?>)
+                    &#10004; Confirmer et enregistrer ma commande (<?= Money::format($totalDisplay) ?>)
                 </button>
             </div>
         </form>
@@ -209,7 +224,55 @@ $valNotes         = $old['notes'] ?? '';
 
             <div class="list-group list-group-flush mb-3">
                 <?php foreach ($items as $item): ?>
-                    <?php if (($item['type'] ?? 'product') === 'custom_box'): ?>
+                    <?php $itemType = $item['type'] ?? $item['item_type'] ?? 'product'; ?>
+                    <?php if ($itemType === 'predefined_box'): ?>
+                        <?php $pb = $item['predefined_box'] ?? []; ?>
+                        <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                            <?php if (!empty($pb['image'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($pb['image']) ?>"
+                                     alt="<?= e($item['predefined_box_nom']) ?>"
+                                     class="rounded-3 border"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                            <?php elseif (!empty($pb['box_image'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($pb['box_image']) ?>"
+                                     alt="<?= e($item['predefined_box_nom']) ?>"
+                                     class="rounded-3 border"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                            <?php else: ?>
+                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                     style="width: 50px; height: 50px; font-size: 1.3rem;">
+                                    &#127873;
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                                    <span class="fw-semibold text-dark small mb-0"><?= e($item['predefined_box_nom']) ?></span>
+                                    <span class="badge badge-gold rounded-pill" style="font-size: 0.65rem;">
+                                        &#127873; Prédéfini
+                                    </span>
+                                    <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">
+                                        <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pcs)
+                                    </span>
+                                </div>
+                                <div class="small text-muted mb-1">
+                                    <?php foreach (($item['items'] ?? []) as $piece): ?>
+                                        <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
+                                            <strong><?= (int)$piece['quantite'] ?>&times;</strong> <?= e($piece['nom']) ?>
+                                            <span class="text-success ms-1"><?= Money::format($piece['prix_unitaire']) ?></span>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                                <span class="text-muted small">
+                                    <?= (int)$item['quantity'] ?> &times; <?= Money::format($item['unit_price']) ?>
+                                </span>
+                            </div>
+
+                            <div class="text-end fw-bold" style="color: #b86b35;">
+                                <?= Money::format($item['subtotal_decimal'] ?? $item['subtotal']) ?>
+                            </div>
+                        </div>
+                    <?php elseif ($itemType === 'custom_box'): ?>
                         <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                             <?php if (!empty($item['box']['image'])): ?>
                                 <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box']['image']) ?>"
@@ -227,11 +290,11 @@ $valNotes         = $old['notes'] ?? '';
                                 <div class="d-flex align-items-center gap-1 mb-1">
                                     <span class="fw-semibold text-dark small mb-0"><?= e($item['box_nom']) ?></span>
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                                        <?= (int)$item['box_capacite'] ?> pcs
+                                        <?= (int)$item['box_capacite'] ?> pcs (Sur-mesure)
                                     </span>
                                 </div>
                                 <div class="small text-muted mb-1">
-                                    <?php foreach ($item['flavors'] as $f): ?>
+                                    <?php foreach (($item['pieces'] ?? $item['flavors'] ?? []) as $f): ?>
                                         <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
                                             <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom']) ?>
                                             <span class="text-success ms-1"><?= Money::format($f['prix_unitaire']) ?></span>
@@ -279,17 +342,21 @@ $valNotes         = $old['notes'] ?? '';
 
             <div class="border-top pt-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Total articles :</span>
-                    <span class="fw-semibold"><?= formatPrice($total) ?></span>
+                    <span class="text-muted">Sous-total articles :</span>
+                    <span class="fw-semibold"><?= Money::format($subtotalDisplay) ?></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Frais d'utilisation du site :</span>
+                    <span class="fw-semibold"><?= Money::format($serviceFeeDisplay) ?></span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted">Frais de livraison :</span>
-                    <span class="text-success fw-medium small">À régler sur place / offert</span>
+                    <span class="fw-semibold"><?= Money::format($deliveryFeeDisplay) ?></span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                    <span class="fs-5 fw-bold text-dark">Total à régler :</span>
+                    <span class="fs-5 fw-bold text-dark">Total à payer :</span>
                     <span class="fs-4 fw-bold" style="color: #b86b35;">
-                        <?= formatPrice($total) ?>
+                        <?= Money::format($totalDisplay) ?>
                     </span>
                 </div>
             </div>

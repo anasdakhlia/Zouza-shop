@@ -87,11 +87,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             if (qty > 0) {
+                card.classList.add('active-selected');
                 selectedItems.push({
                     name: flavorName,
                     qty: qty,
                     subtotal: formatMillimesToPrice(lineMillimes)
                 });
+            } else {
+                card.classList.remove('active-selected');
             }
         });
 
@@ -119,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (totalPieces > capacity) {
                 progressBar.className = 'progress-bar bg-danger';
             } else {
-                progressBar.className = 'progress-bar bg-zouza';
+                progressBar.className = 'progress-bar progress-bar-zouza';
             }
         }
 
@@ -133,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (btnAddToCart) btnAddToCart.disabled = true;
             } else if (totalPieces === capacity) {
                 statusAlertBox.className = 'alert alert-success py-2 px-3 small rounded-3 mb-3';
-                statusAlertBox.innerHTML = '<strong>&#10003; Coffret complet (' + capacity + ' pièces) !</strong> Vous pouvez valider votre composition.';
+                statusAlertBox.innerHTML = '<strong>&#10003; Coffret complet (' + capacity + ' pièces) !</strong> Vous pouvez valider votre coffret.<div class="mt-1 small" style="font-size: 0.76rem; opacity: 0.85;">Pour augmenter une saveur (+), diminuez d\'abord une autre saveur (&minus;).</div>';
                 if (btnSubmit) btnSubmit.disabled = false;
                 if (btnAddToCart) btnAddToCart.disabled = false;
             } else {

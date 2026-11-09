@@ -17,6 +17,7 @@
 require_once __DIR__ . '/Product.php';
 require_once __DIR__ . '/Box.php';
 require_once __DIR__ . '/Flavor.php';
+require_once __DIR__ . '/PredefinedBox.php';
 require_once __DIR__ . '/../core/Session.php';
 require_once __DIR__ . '/../core/Money.php';
 
@@ -25,15 +26,27 @@ class Cart
     private Product $productModel;
     private Box $boxModel;
     private Flavor $flavorModel;
+    private PredefinedBox $predefinedBoxModel;
 
     public const MAX_QUANTITY_PER_ITEM = 99;
+
+    /**
+     * Frais fixes par commande en millimes entiers (1 DT = 1000 millimes)
+     * - Frais d'utilisation du site : 100 millimes (0.100 DT)
+     * - Frais de livraison : 7000 millimes (7.000 DT)
+     */
+    public const SERVICE_FEE_MILLIMES  = 100;
+    public const DELIVERY_FEE_MILLIMES = 7000;
+    public const SERVICE_FEE_DECIMAL   = '0.100';
+    public const DELIVERY_FEE_DECIMAL  = '7.000';
 
     public function __construct()
     {
         Session::start();
-        $this->productModel = new Product();
-        $this->boxModel     = new Box();
-        $this->flavorModel  = new Flavor();
+        $this->productModel       = new Product();
+        $this->boxModel           = new Box();
+        $this->flavorModel        = new Flavor();
+        $this->predefinedBoxModel = new PredefinedBox();
 
         if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
             $_SESSION['cart'] = [];
@@ -41,6 +54,10 @@ class Cart
 
         if (!isset($_SESSION['cart_boxes']) || !is_array($_SESSION['cart_boxes'])) {
             $_SESSION['cart_boxes'] = [];
+        }
+
+        if (!isset($_SESSION['cart_predefined_boxes']) || !is_array($_SESSION['cart_predefined_boxes'])) {
+            $_SESSION['cart_predefined_boxes'] = [];
         }
     }
 
@@ -68,6 +85,29 @@ class Cart
     }
 
     /**
+     * Génère une clé d'identification canonique et stable pour un coffret prédéfini
+     * Tri déterministe des produits pour garantir que l'ordre n'affecte pas la clé.
+     *
+     * @param int $predefinedBoxId
+     * @param array $items Composition du coffret
+     * @return string Clé stable (ex: 'predefined_1_a3f4e2...')
+     */
+    public static function generatePredefinedBoxKey(int $predefinedBoxId, array $items = []): string
+    {
+        $normalized = [];
+        foreach ($items as $item) {
+            $pId = (int)($item['product_id'] ?? 0);
+            $qty = (int)($item['quantite'] ?? 0);
+            if ($pId > 0 && $qty > 0) {
+                $normalized[$pId] = $qty;
+            }
+        }
+        ksort($normalized, SORT_NUMERIC);
+
+        return 'predefined_' . $predefinedBoxId . '_' . md5(json_encode($normalized));
+    }
+
+    /**
      * Retourne tous les articles du panier (produits classiques et coffrets personnalisés)
      * enrichis des données réelles de la base de données.
      *
@@ -88,9 +128,9 @@ class Cart
                 continue;
             }
 
-            // Rechargement en temps réel depuis la base
+            // Rechargement en temps réel depuis la base (exclut les pièces individuelles qui ne peuvent être achetées isolément)
             $product = $this->productModel->getById($productId);
-            if (!$product || (int)$product['disponible'] !== 1) {
+            if (!$product || (int)$product['disponible'] !== 1 || (int)($product['is_piece'] ?? 0) === 1) {
                 unset($_SESSION['cart'][$productId]);
                 continue;
             }
@@ -113,12 +153,12 @@ class Cart
             ];
         }
 
-        // 2. Traitement des coffrets de Zouza personnalisables
+        // 2. Traitement des coffrets de Zouza personnalisables (composés de pièces individuelles)
         $cartBoxes = $_SESSION['cart_boxes'] ?? [];
         foreach ($cartBoxes as $boxKey => $boxData) {
             $boxId    = (int)($boxData['box_id'] ?? 0);
             $quantity = (int)($boxData['quantity'] ?? 0);
-            $flavors  = $boxData['flavors'] ?? [];
+            $flavors  = $boxData['pieces'] ?? ($boxData['flavors'] ?? []);
 
             if ($boxId <= 0 || $quantity <= 0 || empty($flavors) || !is_array($flavors)) {
                 unset($_SESSION['cart_boxes'][$boxKey]);
@@ -148,31 +188,33 @@ class Cart
 
                 $totalPieces += $fQty;
 
-                // Rechargement en temps réel de la saveur depuis la BDD
-                $flavor = $this->flavorModel->getById($fId);
-                if (!$flavor || (int)$flavor['disponible'] !== 1) {
+                // Rechargement en temps réel de la pièce individuelle depuis la BDD
+                $piece = $this->productModel->getById($fId);
+                if (!$piece || (int)$piece['disponible'] !== 1 || (int)($piece['is_piece'] ?? 0) !== 1) {
                     $hasUnavailableFlavor = true;
                     break;
                 }
 
                 // Calcul monétaire de haute précision en millimes entiers via Money
-                $flavorPriceDecimal  = (string)$flavor['prix_unitaire'];
-                $flavorPriceMillimes = Money::decimalToMillimes($flavorPriceDecimal);
-                $flavorLineMillimes  = $flavorPriceMillimes * $fQty;
-                $boxSinglePriceMillimes += $flavorLineMillimes;
+                $piecePriceDecimal  = (string)$piece['prix'];
+                $piecePriceMillimes = Money::decimalToMillimes($piecePriceDecimal);
+                $pieceLineMillimes  = $piecePriceMillimes * $fQty;
+                $boxSinglePriceMillimes += $pieceLineMillimes;
 
                 $detailedFlavors[] = [
-                    'flavor_id'     => $fId,
-                    'nom'           => $flavor['nom'],
-                    'slug'          => $flavor['slug'],
-                    'image'         => $flavor['image'],
-                    'prix_unitaire' => $flavorPriceDecimal,
+                    'product_id'    => $fId,
+                    'flavor_id'     => null,
+                    'nom'           => $piece['nom'],
+                    'slug'          => $piece['slug'],
+                    'image'         => $piece['image'],
+                    'category_name' => $piece['category_name'] ?? '',
+                    'prix_unitaire' => $piecePriceDecimal,
                     'quantite'      => $fQty,
-                    'sous_total'    => Money::millimesToDecimal($flavorLineMillimes),
+                    'sous_total'    => Money::millimesToDecimal($pieceLineMillimes),
                 ];
             }
 
-            // Si une saveur est indisponible ou si la capacité ne correspond plus, on retire le coffret
+            // Si une pièce est indisponible ou si la capacité ne correspond plus, on retire le coffret
             if ($hasUnavailableFlavor || $totalPieces !== $requiredCapacity) {
                 unset($_SESSION['cart_boxes'][$boxKey]);
                 continue;
@@ -191,13 +233,118 @@ class Cart
                 'box'              => $box,
                 'box_nom'          => $box['nom'],
                 'box_capacite'     => $requiredCapacity,
+                'pieces'           => $detailedFlavors,
                 'flavors'          => $detailedFlavors,
                 'total_pieces'     => $totalPieces,
                 'quantity'         => $quantity,
                 'unit_price'       => $boxSingleDecimal,
+                'unit_price_millimes' => $boxSinglePriceMillimes,
                 'subtotal'         => (float)$boxTotalDecimal, // Compatibilité ascendante
                 'subtotal_decimal' => $boxTotalDecimal,
+                'subtotal_millimes'=> $boxTotalMillimes,
                 'subtotal_format'  => Money::format($boxTotalDecimal),
+            ];
+        }
+
+        // 3. Traitement des coffrets de Zouza prédéfinis
+        $cartPredefined = $_SESSION['cart_predefined_boxes'] ?? [];
+        foreach ($cartPredefined as $boxKey => $boxData) {
+            $predefinedBoxId = (int)($boxData['predefined_box_id'] ?? 0);
+            $quantity        = (int)($boxData['quantity'] ?? 0);
+
+            if ($predefinedBoxId <= 0 || $quantity <= 0) {
+                unset($_SESSION['cart_predefined_boxes'][$boxKey]);
+                continue;
+            }
+
+            // Rechargement en temps réel depuis la base de données
+            $box = $this->predefinedBoxModel->getById($predefinedBoxId);
+            if (!$box || (int)$box['actif'] !== 1) {
+                unset($_SESSION['cart_predefined_boxes'][$boxKey]);
+                continue;
+            }
+
+            if ((int)$box['box_actif'] !== 1) {
+                unset($_SESSION['cart_predefined_boxes'][$boxKey]);
+                continue;
+            }
+
+            $requiredCapacity = (int)$box['box_capacite'];
+            $itemsComposition = $box['items'] ?? [];
+            if (empty($itemsComposition)) {
+                unset($_SESSION['cart_predefined_boxes'][$boxKey]);
+                continue;
+            }
+
+            $totalPieces = 0;
+            $boxSinglePriceMillimes = 0;
+            $detailedItems = [];
+            $hasUnavailablePiece = false;
+
+            foreach ($itemsComposition as $it) {
+                $pId    = (int)($it['product_id'] ?? 0);
+                $pQty   = (int)($it['quantite'] ?? 0);
+                $pDispo = (int)($it['product_disponible'] ?? 0);
+
+                if ($pId <= 0 || $pQty <= 0) {
+                    continue;
+                }
+
+                if ($pDispo !== 1) {
+                    $hasUnavailablePiece = true;
+                    break;
+                }
+
+                $totalPieces += $pQty;
+
+                // Calcul monétaire de haute précision en millimes entiers via Money
+                $piecePriceDecimal  = (string)$it['product_prix'];
+                $piecePriceMillimes = Money::decimalToMillimes($piecePriceDecimal);
+                $pieceLineMillimes  = $piecePriceMillimes * $pQty;
+                $boxSinglePriceMillimes += $pieceLineMillimes;
+
+                $detailedItems[] = [
+                    'product_id'     => $pId,
+                    'nom'            => $it['product_nom'],
+                    'slug'           => $it['product_slug'] ?? '',
+                    'image'          => $it['product_image'] ?? null,
+                    'prix_unitaire'  => $piecePriceDecimal,
+                    'quantite'       => $pQty,
+                    'sous_total'     => Money::millimesToDecimal($pieceLineMillimes),
+                ];
+            }
+
+            // Si une pièce est indisponible ou si la somme des pièces ne correspond plus à la capacité
+            if ($hasUnavailablePiece || $totalPieces !== $requiredCapacity) {
+                unset($_SESSION['cart_predefined_boxes'][$boxKey]);
+                continue;
+            }
+
+            $boxTotalMillimes = $boxSinglePriceMillimes * $quantity;
+            $boxSingleDecimal = Money::millimesToDecimal($boxSinglePriceMillimes);
+            $boxTotalDecimal  = Money::millimesToDecimal($boxTotalMillimes);
+
+            $items[] = [
+                'type'                 => 'predefined_box',
+                'item_key'             => $boxKey,
+                'box_key'              => $boxKey,
+                'predefined_box_id'    => $predefinedBoxId,
+                'predefined_box'       => $box,
+                'nom'                  => $box['nom'],
+                'image'                => !empty($box['image']) ? $box['image'] : ($box['box_image'] ?? null),
+                'box_id'               => (int)$box['box_id'],
+                'box_nom'              => $box['box_nom'],
+                'box_capacite'         => $requiredCapacity,
+                'items'                => $detailedItems,
+                'composition'          => $detailedItems,
+                'total_pieces'         => $totalPieces,
+                'quantity'             => $quantity,
+                'unit_price'           => $boxSingleDecimal,
+                'unit_price_millimes'  => $boxSinglePriceMillimes,
+                'subtotal'             => (float)$boxTotalDecimal, // Compatibilité ascendante
+                'subtotal_decimal'     => $boxTotalDecimal,
+                'subtotal_millimes'    => $boxTotalMillimes,
+                'subtotal_format'      => Money::format($boxTotalDecimal),
             ];
         }
 
@@ -205,31 +352,186 @@ class Cart
     }
 
     /**
-     * Calcule le montant total du panier en dinars (float pour compatibilité ascendante)
+     * Calcule le sous-total des articles (hors frais) en millimes entiers
+     *
+     * @return int
+     */
+    public function getSubtotalMillimes(): int
+    {
+        $items = $this->getItems();
+        $subtotalMillimes = 0;
+
+        foreach ($items as $item) {
+            $dec = (string)($item['subtotal_decimal'] ?? $item['subtotal']);
+            $subtotalMillimes += Money::decimalToMillimes($dec);
+        }
+
+        return $subtotalMillimes;
+    }
+
+    /**
+     * Calcule le sous-total des articles (hors frais) sous forme de chaîne décimale exacte via Money
+     *
+     * @return string
+     */
+    public function getSubtotalDecimal(): string
+    {
+        return Money::millimesToDecimal($this->getSubtotalMillimes());
+    }
+
+    /**
+     * Calcule le sous-total des articles (float pour compatibilité ascendante)
+     *
+     * @return float
+     */
+    public function getSubtotal(): float
+    {
+        return (float)$this->getSubtotalDecimal();
+    }
+
+    /**
+     * Retourne les frais fixes d'utilisation du site en millimes (100 millimes si panier non vide, 0 sinon)
+     *
+     * @return int
+     */
+    public function getServiceFeeMillimes(): int
+    {
+        return $this->getSubtotalMillimes() > 0 ? self::SERVICE_FEE_MILLIMES : 0;
+    }
+
+    /**
+     * Retourne les frais fixes d'utilisation du site sous forme décimale ('0.100' si panier non vide, '0.000' sinon)
+     *
+     * @return string
+     */
+    public function getServiceFeeDecimal(): string
+    {
+        return Money::millimesToDecimal($this->getServiceFeeMillimes());
+    }
+
+    /**
+     * Retourne les frais fixes de livraison en millimes (7000 millimes si panier non vide, 0 sinon)
+     *
+     * @return int
+     */
+    public function getDeliveryFeeMillimes(): int
+    {
+        return $this->getSubtotalMillimes() > 0 ? self::DELIVERY_FEE_MILLIMES : 0;
+    }
+
+    /**
+     * Retourne les frais fixes de livraison sous forme décimale ('7.000' si panier non vide, '0.000' sinon)
+     *
+     * @return string
+     */
+    public function getDeliveryFeeDecimal(): string
+    {
+        return Money::millimesToDecimal($this->getDeliveryFeeMillimes());
+    }
+
+    /**
+     * Calcule la ventilation complète (sous-total, frais d'utilisation, frais de livraison, total à payer)
+     * à partir d'un sous-total d'articles (en décimal ou millimes), exclusivement via Money et millimes entiers.
+     *
+     * @param string|int $subtotalDecimal Sous-total des articles (ex: '288.000')
+     * @return array
+     */
+    public static function calculateOrderTotals(string|int $subtotalDecimal): array
+    {
+        $subtotalMillimes = Money::decimalToMillimes($subtotalDecimal);
+
+        if ($subtotalMillimes <= 0) {
+            return [
+                'subtotal_millimes'     => 0,
+                'subtotal_decimal'      => '0.000',
+                'subtotal_format'       => Money::format('0.000'),
+                'service_fee_millimes'  => 0,
+                'service_fee_decimal'   => '0.000',
+                'service_fee_format'    => Money::format('0.000'),
+                'delivery_fee_millimes' => 0,
+                'delivery_fee_decimal'  => '0.000',
+                'delivery_fee_format'   => Money::format('0.000'),
+                'total_millimes'        => 0,
+                'total_decimal'         => '0.000',
+                'total_format'          => Money::format('0.000'),
+            ];
+        }
+
+        $serviceFeeMillimes  = self::SERVICE_FEE_MILLIMES;
+        $deliveryFeeMillimes = self::DELIVERY_FEE_MILLIMES;
+        $totalMillimes       = $subtotalMillimes + $serviceFeeMillimes + $deliveryFeeMillimes;
+
+        $subDec  = Money::millimesToDecimal($subtotalMillimes);
+        $srvDec  = Money::millimesToDecimal($serviceFeeMillimes);
+        $dlvDec  = Money::millimesToDecimal($deliveryFeeMillimes);
+        $totDec  = Money::millimesToDecimal($totalMillimes);
+
+        return [
+            'subtotal_millimes'     => $subtotalMillimes,
+            'subtotal_decimal'      => $subDec,
+            'subtotal_format'       => Money::format($subDec),
+            'service_fee_millimes'  => $serviceFeeMillimes,
+            'service_fee_decimal'   => $srvDec,
+            'service_fee_format'    => Money::format($srvDec),
+            'delivery_fee_millimes' => $deliveryFeeMillimes,
+            'delivery_fee_decimal'  => $dlvDec,
+            'delivery_fee_format'   => Money::format($dlvDec),
+            'total_millimes'        => $totalMillimes,
+            'total_decimal'         => $totDec,
+            'total_format'          => Money::format($totDec),
+        ];
+    }
+
+    /**
+     * Retourne le récapitulatif financier complet du panier actuel (en millimes et décimales via Money)
+     *
+     * @return array
+     */
+    public function getSummary(): array
+    {
+        return self::calculateOrderTotals($this->getSubtotalDecimal());
+    }
+
+    /**
+     * Calcule le montant total à payer (sous-total + frais d'utilisation + frais de livraison) en millimes entiers
+     *
+     * @return int
+     */
+    public function getTotalMillimes(): int
+    {
+        $summary = $this->getSummary();
+        return (int)$summary['total_millimes'];
+    }
+
+    /**
+     * Calcule le montant total à payer (sous-total + frais) sous forme de chaîne décimale exacte via Money
+     *
+     * @return string
+     */
+    public function getTotalWithFeesDecimal(): string
+    {
+        $summary = $this->getSummary();
+        return (string)$summary['total_decimal'];
+    }
+
+    /**
+     * Calcule le montant total à payer du panier sous forme de chaîne décimale exacte via Money
+     *
+     * @return string
+     */
+    public function getTotalDecimal(): string
+    {
+        return $this->getTotalWithFeesDecimal();
+    }
+
+    /**
+     * Calcule le montant total à payer du panier en dinars (float pour compatibilité ascendante)
      *
      * @return float
      */
     public function getTotal(): float
     {
         return (float)$this->getTotalDecimal();
-    }
-
-    /**
-     * Calcule le montant total du panier sous forme de chaîne décimale exacte via Money
-     *
-     * @return string
-     */
-    public function getTotalDecimal(): string
-    {
-        $items = $this->getItems();
-        $totalMillimes = 0;
-
-        foreach ($items as $item) {
-            $dec = (string)($item['subtotal_decimal'] ?? $item['subtotal']);
-            $totalMillimes += Money::decimalToMillimes($dec);
-        }
-
-        return Money::millimesToDecimal($totalMillimes);
     }
 
     /**
@@ -248,6 +550,10 @@ class Cart
         }
 
         foreach ($_SESSION['cart_boxes'] ?? [] as $boxData) {
+            $total += (int)($boxData['quantity'] ?? 0);
+        }
+
+        foreach ($_SESSION['cart_predefined_boxes'] ?? [] as $boxData) {
             $total += (int)($boxData['quantity'] ?? 0);
         }
 
@@ -272,6 +578,10 @@ class Cart
             $total += (int)($boxData['quantity'] ?? 0);
         }
 
+        foreach ($_SESSION['cart_predefined_boxes'] ?? [] as $boxData) {
+            $total += (int)($boxData['quantity'] ?? 0);
+        }
+
         return $total;
     }
 
@@ -289,7 +599,8 @@ class Cart
         }
 
         $product = $this->productModel->getById($productId);
-        if (!$product || (int)$product['disponible'] !== 1) {
+        // Une pièce individuelle (is_piece = 1) ne peut jamais être achetée isolément hors d'un coffret
+        if (!$product || (int)$product['disponible'] !== 1 || (int)($product['is_piece'] ?? 0) === 1) {
             return false;
         }
 
@@ -304,7 +615,7 @@ class Cart
      * Ajoute un coffret personnalisé au panier ou incrémente sa quantité s'il est identique
      *
      * @param int $boxId
-     * @param array $flavors [flavor_id => quantity]
+     * @param array $flavors [product_id => quantity] (pièces individuelles sélectionnées)
      * @param int $quantity
      * @return bool
      */
@@ -324,9 +635,14 @@ class Cart
         $cleanFlavors = [];
         $totalPieces = 0;
 
-        // 2. Assainissement et vérification des saveurs
+        // 2. Assainissement et vérification stricte des pièces individuelles
         foreach ($flavors as $fId => $qty) {
             $fId = (int)$fId;
+
+            // Refuser les valeurs non entières ou négatives
+            if (!is_int($qty) && !(is_string($qty) && preg_match('/^\d+$/', trim($qty)))) {
+                return false;
+            }
             $qty = (int)$qty;
 
             if ($fId <= 0 || $qty < 0) {
@@ -334,8 +650,8 @@ class Cart
             }
 
             if ($qty > 0) {
-                $flavor = $this->flavorModel->getById($fId);
-                if (!$flavor || (int)$flavor['disponible'] !== 1) {
+                $piece = $this->productModel->getById($fId);
+                if (!$piece || (int)$piece['disponible'] !== 1 || (int)($piece['is_piece'] ?? 0) !== 1) {
                     return false;
                 }
 
@@ -358,6 +674,7 @@ class Cart
         } else {
             $_SESSION['cart_boxes'][$boxKey] = [
                 'box_id'   => $boxId,
+                'pieces'   => $cleanFlavors,
                 'flavors'  => $cleanFlavors,
                 'quantity' => min(self::MAX_QUANTITY_PER_ITEM, $quantity),
             ];
@@ -384,7 +701,7 @@ class Cart
         }
 
         $product = $this->productModel->getById($productId);
-        if (!$product || (int)$product['disponible'] !== 1) {
+        if (!$product || (int)$product['disponible'] !== 1 || (int)($product['is_piece'] ?? 0) === 1) {
             $this->remove($productId);
             return false;
         }
@@ -452,12 +769,140 @@ class Cart
     }
 
     /**
-     * Vide intégralement le panier (produits et coffrets)
+     * Ajoute un coffret prédéfini au panier ou incrémente sa quantité s'il est déjà présent
+     *
+     * @param int $predefinedBoxId
+     * @param int $quantity
+     * @return bool
+     */
+    public function addPredefinedBox(int $predefinedBoxId, int $quantity = 1): bool
+    {
+        if ($predefinedBoxId <= 0 || $quantity <= 0) {
+            return false;
+        }
+
+        // 1. Vérification du coffret prédéfini en BDD
+        $box = $this->predefinedBoxModel->getById($predefinedBoxId);
+        if (!$box || (int)$box['actif'] !== 1) {
+            return false;
+        }
+
+        // 2. Vérification que le format associé est actif
+        if ((int)$box['box_actif'] !== 1) {
+            return false;
+        }
+
+        // 3. Vérification de la composition et de la disponibilité des pièces
+        $items = $box['items'] ?? [];
+        if (empty($items)) {
+            return false;
+        }
+
+        $requiredCapacity = (int)$box['box_capacite'];
+        $totalPieces = 0;
+        $compositionSnapshot = [];
+
+        foreach ($items as $it) {
+            $pId    = (int)($it['product_id'] ?? 0);
+            $pQty   = (int)($it['quantite'] ?? 0);
+            $pDispo = (int)($it['product_disponible'] ?? 0);
+
+            if ($pId <= 0 || $pQty <= 0 || $pDispo !== 1) {
+                return false;
+            }
+
+            $totalPieces += $pQty;
+            $compositionSnapshot[] = [
+                'product_id'    => $pId,
+                'nom'           => $it['product_nom'],
+                'prix_unitaire' => (string)$it['product_prix'],
+                'quantite'      => $pQty,
+            ];
+        }
+
+        // 4. Contrôle strict de la capacité du format
+        if ($totalPieces !== $requiredCapacity) {
+            return false;
+        }
+
+        // 5. Clé stable et gestion des doublons / regroupement
+        $boxKey = self::generatePredefinedBoxKey($predefinedBoxId, $items);
+
+        if (isset($_SESSION['cart_predefined_boxes'][$boxKey])) {
+            $currentQty = (int)$_SESSION['cart_predefined_boxes'][$boxKey]['quantity'];
+            $_SESSION['cart_predefined_boxes'][$boxKey]['quantity'] = min(self::MAX_QUANTITY_PER_ITEM, $currentQty + $quantity);
+        } else {
+            $_SESSION['cart_predefined_boxes'][$boxKey] = [
+                'type'              => 'predefined_box',
+                'predefined_box_id' => $predefinedBoxId,
+                'nom'               => $box['nom'],
+                'box_id'            => (int)$box['box_id'],
+                'box_nom'           => $box['box_nom'],
+                'box_capacite'      => $requiredCapacity,
+                'composition'       => $compositionSnapshot,
+                'quantity'          => min(self::MAX_QUANTITY_PER_ITEM, $quantity),
+            ];
+        }
+
+        return true;
+    }
+
+    /**
+     * Met à jour la quantité d'un coffret prédéfini dans le panier
+     *
+     * @param string $itemKey
+     * @param int $quantity
+     * @return bool
+     */
+    public function updatePredefinedBoxQuantity(string $itemKey, int $quantity): bool
+    {
+        if (empty($itemKey)) {
+            return false;
+        }
+
+        if ($quantity <= 0) {
+            return $this->removePredefinedBox($itemKey);
+        }
+
+        if (isset($_SESSION['cart_predefined_boxes'][$itemKey])) {
+            $pId = (int)($_SESSION['cart_predefined_boxes'][$itemKey]['predefined_box_id'] ?? 0);
+            $box = $this->predefinedBoxModel->getById($pId);
+            if (!$box || (int)$box['actif'] !== 1 || (int)$box['box_actif'] !== 1 || empty($box['is_available'])) {
+                $this->removePredefinedBox($itemKey);
+                return false;
+            }
+
+            $_SESSION['cart_predefined_boxes'][$itemKey]['quantity'] = min(self::MAX_QUANTITY_PER_ITEM, $quantity);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Retire un coffret prédéfini du panier
+     *
+     * @param string $itemKey
+     * @return bool
+     */
+    public function removePredefinedBox(string $itemKey): bool
+    {
+        if (isset($_SESSION['cart_predefined_boxes'][$itemKey])) {
+            unset($_SESSION['cart_predefined_boxes'][$itemKey]);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Vide intégralement le panier (produits, coffrets sur-mesure et prédéfinis)
      */
     public function clear(): void
     {
         $_SESSION['cart'] = [];
         $_SESSION['cart_boxes'] = [];
+        $_SESSION['cart_predefined_boxes'] = [];
     }
 
     /**
@@ -467,10 +912,11 @@ class Cart
      */
     public function isEmpty(): bool
     {
-        $hasProducts = !empty($_SESSION['cart']);
-        $hasBoxes    = !empty($_SESSION['cart_boxes']);
+        $hasProducts   = !empty($_SESSION['cart']);
+        $hasBoxes      = !empty($_SESSION['cart_boxes']);
+        $hasPredefined = !empty($_SESSION['cart_predefined_boxes']);
 
-        return !$hasProducts && !$hasBoxes;
+        return !$hasProducts && !$hasBoxes && !$hasPredefined;
     }
 }
 

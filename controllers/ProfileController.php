@@ -19,8 +19,8 @@ class ProfileController extends Controller
 
     public function __construct()
     {
-        // 1. Exige impérativement une authentification active
-        $this->requireAuth();
+        // 1. La connexion publique est réservée à l'administrateur
+        $this->requireAdmin();
 
         $this->userModel  = new User();
         $this->orderModel = new Order();

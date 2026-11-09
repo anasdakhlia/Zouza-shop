@@ -1,15 +1,38 @@
+<?php
+$pieces = $pieces ?? $flavors ?? [];
+$allBoxes = $allBoxes ?? [];
+$preselectPiece = $preselectPiece ?? null;
+?>
 <div class="container py-2" id="boxConfiguratorApp" data-box-id="<?= (int)$box['box_id'] ?>" data-capacity="<?= (int)$box['capacite'] ?>">
-    <!-- Fil d'Ariane & Navigation retour -->
-    <div class="mb-4">
-        <a href="<?= BASE_URL ?>/boxes" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            &larr; Choisir un autre format de coffret
+    <!-- Fil d'Ariane & Sélecteur rapide de format -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <a href="<?= BASE_URL ?>/boxes#custom-boxes" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            &larr; Tous nos coffrets
         </a>
+        <?php if (count($allBoxes) > 1 && empty($editBoxKey)): ?>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small text-muted fw-medium">Format de boîte :</span>
+                <?php foreach ($allBoxes as $bOpt): ?>
+                    <?php
+                    $isCurrentBox = ((int)$bOpt['box_id'] === (int)$box['box_id']);
+                    $switchUrl = BASE_URL . '/boxes/configure?id=' . (int)$bOpt['box_id'];
+                    if (!empty($preselectPiece['product_id'])) {
+                        $switchUrl .= '&preselect_piece=' . (int)$preselectPiece['product_id'];
+                    }
+                    ?>
+                    <a href="<?= $switchUrl ?>"
+                       class="btn btn-sm rounded-pill px-3 <?= $isCurrentBox ? 'btn-zouza fw-semibold' : 'btn-outline-secondary' ?>">
+                        <?= e($bOpt['nom']) ?> (<?= (int)$bOpt['capacite'] ?> pcs)
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Bannière récapitulative du coffret sélectionné -->
-    <div class="card shadow-sm border-0 rounded-4 mb-4 overflow-hidden bg-white">
+    <div class="card card-zouza mb-4 overflow-hidden bg-white">
         <div class="row g-0 align-items-center">
-            <div class="col-md-3 bg-light text-center p-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
+            <div class="col-md-3 product-image-container text-center p-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
                 <?php if (!empty($box['image'])): ?>
                     <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?>" class="img-fluid rounded-3" style="max-height: 140px; object-fit: cover;">
                 <?php else: ?>
@@ -19,7 +42,7 @@
             <div class="col-md-9 p-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                     <h1 class="h3 fw-bold text-dark mb-0"><?= e($box['nom']) ?></h1>
-                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                    <span class="badge badge-zouza fs-6 px-3 py-2 rounded-pill">
                         Capacité : <span id="boxCapacityBadge"><?= (int)$box['capacite'] ?></span> pièces
                     </span>
                 </div>
@@ -88,53 +111,71 @@
         <?php endif; ?>
 
         <div class="row g-4">
-            <!-- Colonne gauche : Grille des saveurs sélectionnables -->
+            <!-- Colonne gauche : Grille des pièces individuelles sélectionnables -->
             <div class="col-lg-8">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h2 class="h5 fw-bold text-dark mb-0">&#127851; Choisissez vos saveurs de Zouza</h2>
-                    <small class="text-muted"><?= count($flavors) ?> saveur(s) disponible(s)</small>
+                    <h2 class="h5 fw-bold text-dark mb-0">&#127851; Choisissez vos pièces de Zouza</h2>
+                    <small class="text-muted"><?= count($pieces) ?> pièce(s) disponible(s)</small>
                 </div>
 
+                <?php if (!empty($preselectPiece) && empty($currentComposition)): ?>
+                    <div class="alert alert-info border-0 shadow-sm rounded-4 mb-3 py-2 px-3 small d-flex align-items-center gap-2">
+                        <span>&#127852;</span>
+                        <span>La pièce <strong><?= e($preselectPiece['nom']) ?></strong> a été présélectionnée dans votre coffret. Complétez les pièces restantes selon vos envies !</span>
+                    </div>
+                <?php endif; ?>
+
                 <div class="row g-3" id="flavorsGrid">
-                    <?php foreach ($flavors as $flavor): ?>
+                    <?php foreach ($pieces as $piece): ?>
                         <?php
-                        // Pré-remplissage éventuel depuis la session ou le panier
+                        $pId = (int)($piece['product_id'] ?? $piece['flavor_id'] ?? 0);
+                        $unitPrice = (string)($piece['prix'] ?? $piece['prix_unitaire'] ?? '0.000');
+
+                        // Pré-remplissage éventuel depuis la session, le panier ou la présélection
                         $prefilledQty = 0;
-                        if (!empty($currentComposition['flavors'])) {
-                            $fId = (int)$flavor['flavor_id'];
-                            if (isset($currentComposition['flavors'][$fId])) {
-                                $prefilledQty = (int)$currentComposition['flavors'][$fId];
+                        $compList = $currentComposition['pieces'] ?? $currentComposition['flavors'] ?? [];
+                        if (!empty($compList)) {
+                            if (isset($compList[$pId]) && !is_array($compList[$pId])) {
+                                $prefilledQty = (int)$compList[$pId];
                             } else {
-                                foreach ($currentComposition['flavors'] as $fComp) {
-                                    if (is_array($fComp) && (int)($fComp['flavor_id'] ?? 0) === $fId) {
+                                foreach ($compList as $fComp) {
+                                    $compId = (int)($fComp['product_id'] ?? $fComp['flavor_id'] ?? 0);
+                                    if (is_array($fComp) && $compId === $pId) {
                                         $prefilledQty = (int)($fComp['quantite'] ?? 0);
                                         break;
                                     }
                                 }
                             }
+                        } elseif (!empty($preselectPiece) && (int)($preselectPiece['product_id'] ?? 0) === $pId) {
+                            $prefilledQty = 1;
                         }
                         ?>
                         <div class="col-md-6">
-                            <div class="card h-100 shadow-sm border-0 rounded-4 p-3 bg-white flavor-card" data-flavor-id="<?= (int)$flavor['flavor_id'] ?>" data-unit-price="<?= e($flavor['prix_unitaire']) ?>">
+                            <div class="card h-100 shadow-sm border-0 rounded-4 p-3 bg-white flavor-card" data-flavor-id="<?= $pId ?>" data-piece-id="<?= $pId ?>" data-unit-price="<?= e($unitPrice) ?>">
                                 <div class="d-flex gap-3 align-items-center">
                                     <!-- Visuel miniature -->
                                     <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-muted" style="width: 64px; height: 64px; min-width: 64px; overflow: hidden;">
-                                        <?php if (!empty($flavor['image'])): ?>
-                                            <img src="<?= BASE_URL ?>/uploads/flavors/<?= e($flavor['image']) ?>" alt="Saveur Zouza <?= e($flavor['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                        <?php if (!empty($piece['image'])): ?>
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($piece['image']) ?>" alt="Pièce Zouza <?= e($piece['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
                                         <?php else: ?>
                                             <span style="font-size: 1.8rem;" aria-hidden="true">&#127851;</span>
                                         <?php endif; ?>
                                     </div>
 
-                                    <!-- Infos saveur -->
+                                    <!-- Infos pièce individuelle -->
                                     <div class="flex-grow-1">
-                                        <h3 class="h6 fw-bold text-dark mb-1"><?= e($flavor['nom']) ?></h3>
+                                        <?php if (!empty($piece['category_name'])): ?>
+                                            <span class="badge badge-caramel rounded-pill px-2 py-1 mb-1" style="font-size: 0.68rem;">
+                                                <?= e($piece['category_name']) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <h3 class="h6 fw-bold text-dark mb-1"><?= e($piece['nom']) ?></h3>
                                         <div class="text-success fw-bold small mb-1">
-                                            <?= Money::format($flavor['prix_unitaire']) ?> <span class="text-muted fw-normal">/ pièce</span>
+                                            <?= Money::format($unitPrice) ?> <span class="text-muted fw-normal">/ pièce</span>
                                         </div>
-                                        <?php if (!empty($flavor['description'])): ?>
-                                            <p class="text-muted small mb-0 text-truncate" style="max-width: 220px;" title="<?= e($flavor['description']) ?>">
-                                                <?= e($flavor['description']) ?>
+                                        <?php if (!empty($piece['description'])): ?>
+                                            <p class="text-muted small mb-0 text-truncate" style="max-width: 220px;" title="<?= e($piece['description']) ?>">
+                                                <?= e($piece['description']) ?>
                                             </p>
                                         <?php endif; ?>
                                     </div>
@@ -142,19 +183,20 @@
 
                                 <!-- Sélecteur numérique incrémental (+ / -) -->
                                 <div class="mt-3 pt-3 border-top d-flex align-items-center justify-content-between">
-                                    <span class="small text-muted">Quantité :</span>
-                                    <div class="input-group input-group-sm" style="width: 130px;">
-                                        <button class="btn btn-outline-secondary btn-qty-minus" type="button" aria-label="Diminuer la quantité de <?= e($flavor['nom']) ?>">-</button>
+                                    <span class="small text-muted fw-medium">Quantité :</span>
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        <button class="btn btn-qty-minus shadow-sm" type="button" aria-label="Diminuer la quantité de <?= e($piece['nom']) ?>">&minus;</button>
                                         <input type="number"
-                                               class="form-control text-center fw-bold flavor-qty-input"
-                                               name="flavors[<?= (int)$flavor['flavor_id'] ?>]"
+                                               class="form-control text-center fw-bold flavor-qty-input shadow-none"
+                                               name="pieces[<?= $pId ?>]"
                                                value="<?= $prefilledQty ?>"
                                                min="0"
                                                max="<?= (int)$box['capacite'] ?>"
                                                step="1"
-                                               aria-label="Quantité de Zouza <?= e($flavor['nom']) ?>"
+                                               style="width: 52px; padding: 0.25rem; font-size: 1.15rem; background-color: var(--zouza-cream);"
+                                               aria-label="Quantité de Zouza <?= e($piece['nom']) ?>"
                                                readonly>
-                                        <button class="btn btn-outline-secondary btn-qty-plus" type="button" aria-label="Augmenter la quantité de <?= e($flavor['nom']) ?>">+</button>
+                                        <button class="btn btn-qty-plus shadow-sm" type="button" aria-label="Augmenter la quantité de <?= e($piece['nom']) ?>">+</button>
                                     </div>
                                 </div>
                             </div>
@@ -165,7 +207,7 @@
 
             <!-- Colonne droite : Panneau récapitulatif flottant (Sticky) -->
             <div class="col-lg-4">
-                <div class="card shadow-sm border-0 rounded-4 p-4 bg-white sticky-top" style="top: 20px;">
+                <div class="card card-zouza p-4 bg-white sticky-top" style="top: 20px;">
                     <h3 class="h5 fw-bold text-dark mb-3">Récapitulatif du Coffret</h3>
 
                     <!-- Jauge de progression visuelle -->
@@ -174,8 +216,8 @@
                             <span>Remplissage</span>
                             <span class="fw-bold text-dark"><span id="summaryPieces" aria-live="polite">0</span> / <?= (int)$box['capacite'] ?> pièces</span>
                         </div>
-                        <div class="progress" style="height: 10px; border-radius: 5px;">
-                            <div class="progress-bar bg-zouza" id="capacityProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="<?= (int)$box['capacite'] ?>"></div>
+                        <div class="progress progress-zouza">
+                            <div class="progress-bar progress-bar-zouza" id="capacityProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="<?= (int)$box['capacite'] ?>"></div>
                         </div>
                     </div>
 
@@ -195,7 +237,7 @@
                     <div class="d-flex align-items-baseline justify-content-between mb-4">
                         <span class="text-muted fw-semibold">Prix total :</span>
                         <div class="text-end">
-                            <span class="h3 fw-bold text-success mb-0" id="liveTotalPrice" aria-live="polite">0.000 DT</span>
+                            <span class="h3 fw-bold price-tag mb-0" id="liveTotalPrice" aria-live="polite">0.000 DT</span>
                             <small class="text-muted d-block" style="font-size: 0.75rem;">(Sans frais de packaging)</small>
                         </div>
                     </div>

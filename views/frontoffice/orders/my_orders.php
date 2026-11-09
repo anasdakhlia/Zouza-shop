@@ -44,15 +44,17 @@
                 <tbody>
                     <?php foreach ($orders as $ord): ?>
                         <?php
-                            $statusBadge = match($ord['statut']) {
-                                'pending'   => '<span class="badge bg-warning text-dark">En attente</span>',
-                                'confirmed' => '<span class="badge bg-info text-dark">Confirmée</span>',
-                                'preparing' => '<span class="badge bg-primary">En préparation</span>',
-                                'ready'     => '<span class="badge bg-teal text-white" style="background-color: #20c997;">Prête</span>',
-                                'delivered' => '<span class="badge bg-success">Livrée</span>',
-                                'cancelled' => '<span class="badge bg-danger">Annulée</span>',
-                                default     => '<span class="badge bg-secondary">' . e($ord['statut']) . '</span>',
+                            $st = $ord['statut'];
+                            $stLabel = match($st) {
+                                'pending'   => 'En attente',
+                                'confirmed' => 'Confirmée',
+                                'preparing' => 'En préparation',
+                                'ready'     => 'Prête',
+                                'delivered' => 'Livrée',
+                                'cancelled' => 'Annulée',
+                                default     => ucfirst($st),
                             };
+                            $statusBadge = '<span class="status-badge status-' . e($st) . '">' . e($stLabel) . '</span>';
 
                             $deliveryLabel = ($ord['type_livraison'] === 'a_emporter')
                                 ? '<span class="badge bg-light text-dark border">&#127978; Retrait</span>'
@@ -60,17 +62,23 @@
                         ?>
                         <?php
                             $customBoxesCount = (int)($ord['custom_boxes_count'] ?? 0);
+                            $predefinedBoxesCount = (int)($ord['predefined_boxes_count'] ?? 0);
+                            $totalBoxesCount = $customBoxesCount + $predefinedBoxesCount;
                             $productsCount = (int)($ord['products_count'] ?? 0);
                         ?>
                         <tr>
                             <td class="ps-4">
                                 <div class="d-flex align-items-center gap-2">
                                     <strong class="text-dark"><?= e($ord['reference']) ?></strong>
-                                    <?php if ($customBoxesCount > 0 && $productsCount > 0): ?>
+                                    <?php if ($totalBoxesCount > 0 && $productsCount > 0): ?>
                                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
                                             &#127852; Mixte
                                         </span>
-                                    <?php elseif ($customBoxesCount > 0): ?>
+                                    <?php elseif ($predefinedBoxesCount > 0 && $customBoxesCount === 0): ?>
+                                        <span class="badge badge-gold rounded-pill" style="font-size: 0.68rem;">
+                                            &#127873; Coffret Prédéfini
+                                        </span>
+                                    <?php elseif ($totalBoxesCount > 0): ?>
                                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
                                             &#127852; Coffret
                                         </span>
@@ -87,14 +95,21 @@
                                 <span class="badge rounded-pill bg-light text-dark border">
                                     <?= (int)$ord['items_count'] ?> ligne(s)
                                 </span>
-                                <?php if ($customBoxesCount > 0): ?>
+                                <?php if ($totalBoxesCount > 0): ?>
                                     <small class="d-block text-muted" style="font-size: 0.70rem;">
-                                        dont <?= $customBoxesCount ?> coffret(s)
+                                        dont <?= $totalBoxesCount ?> coffret(s)
                                     </small>
                                 <?php endif; ?>
                             </td>
-                            <td class="fw-bold" style="color: #b86b35;">
-                                <?= formatPrice($ord['total']) ?>
+                            <td>
+                                <span class="price-highlight d-block">
+                                    <?= Money::format($ord['total']) ?>
+                                </span>
+                                <?php if (isset($ord['sous_total'])): ?>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">
+                                        Articles : <?= Money::format($ord['sous_total']) ?> &bull; Service : <?= Money::format($ord['frais_service'] ?? '0.000') ?> &bull; Livraison : <?= Money::format($ord['frais_livraison'] ?? '0.000') ?>
+                                    </small>
+                                <?php endif; ?>
                             </td>
                             <td class="text-center">
                                 <?= $statusBadge ?>

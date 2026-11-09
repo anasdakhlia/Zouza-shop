@@ -1,11 +1,12 @@
 <?php
 $currentUri = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
-$isAdminDashboard = str_ends_with(rtrim($currentUri, '/'), '/admin');
-$isCategories     = str_contains($currentUri, '/admin/categories');
-$isProducts       = str_contains($currentUri, '/admin/products');
-$isBoxes          = str_contains($currentUri, '/admin/boxes');
-$isFlavors        = str_contains($currentUri, '/admin/flavors');
-$isOrders         = str_contains($currentUri, '/admin/orders');
+$isAdminDashboard  = str_ends_with(rtrim($currentUri, '/'), '/admin') || str_contains($currentUri, '/admin/dashboard');
+$isCategories      = str_contains($currentUri, '/admin/categories');
+$isProducts        = str_contains($currentUri, '/admin/products');
+$isPredefinedBoxes = str_contains($currentUri, '/admin/predefined-boxes');
+$isBoxes           = str_contains($currentUri, '/admin/boxes') && !$isPredefinedBoxes;
+$isFlavors         = str_contains($currentUri, '/admin/flavors');
+$isOrders          = str_contains($currentUri, '/admin/orders');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,147 +15,169 @@ $isOrders         = str_contains($currentUri, '/admin/orders');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($pageTitle ?? 'Administration') ?> | <?= APP_NAME ?></title>
+
+    <!-- Polices Typographiques Professionnelles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS Bootstrap 5 & Styles d'Administration SaaS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f6f7fb;
-            color: #2c2724;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .admin-navbar {
-            background-color: #2b2118;
-            border-bottom: 2px solid #b86b35;
-        }
-        .admin-navbar .navbar-brand {
-            font-weight: 700;
-            color: #f7d9b9;
-        }
-        .admin-navbar .nav-link {
-            color: #d8c8b8;
-            font-weight: 500;
-            padding: 0.5rem 0.85rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-        .admin-navbar .nav-link:hover,
-        .admin-navbar .nav-link.active {
-            color: #ffffff;
-            background-color: rgba(184, 107, 53, 0.35);
-        }
-        .btn-zouza {
-            background-color: #b86b35;
-            color: #ffffff;
-            border: none;
-        }
-        .btn-zouza:hover {
-            background-color: #965324;
-            color: #ffffff;
-        }
-        .admin-card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-            background: #ffffff;
-        }
-        .table-admin th {
-            background-color: #f8f9fa;
-            color: #555;
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        footer {
-            margin-top: auto;
-            background-color: #ffffff;
-            border-top: 1px solid #e5e7eb;
-            color: #6c757d;
-            font-size: 0.875rem;
-        }
-    </style>
+    <link href="<?= BASE_URL ?>/assets/css/admin.css" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark admin-navbar py-2">
-            <div class="container-fluid px-3 px-lg-4">
-                <a class="navbar-brand me-3 me-lg-4" href="<?= BASE_URL ?>/admin">
-                    <?= APP_NAME ?> <span class="badge bg-warning text-dark fs-6 ms-1">Admin</span>
+    <!-- Voile d'ombrage mobile (Backdrop) -->
+    <div class="admin-mobile-backdrop" id="adminBackdrop"></div>
+
+    <div class="admin-layout-wrapper">
+        <!-- ========================================================
+             1. SIDEBAR PROFESSIONNELLE (Volet Gauche)
+             ======================================================== -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <!-- Entête / Logo de la Boutique -->
+            <a href="<?= BASE_URL ?>/admin" class="admin-sidebar-brand">
+                <div>
+                    <span class="admin-sidebar-brand-title">Sweet Zouzza</span>
+                    <span class="admin-sidebar-brand-sub">By Sirine &bull; <?= APP_NAME ?></span>
+                </div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
+                    Admin
+                </span>
+            </a>
+
+            <!-- Menu de Navigation Organisé par Pôles -->
+            <nav class="admin-sidebar-nav">
+                <div class="admin-sidebar-heading">Vue d'ensemble</div>
+                <a class="nav-link <?= $isAdminDashboard ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin">
+                    <span class="admin-nav-icon">&#128200;</span>
+                    <span>Tableau de bord</span>
                 </a>
-                <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav" aria-expanded="false" aria-label="Menu administration">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="adminNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 py-2 py-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isAdminDashboard ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin">Tableau de bord</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isCategories ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/categories">Catégories</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/products">Produits</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isBoxes ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/boxes">Coffrets</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isFlavors ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/flavors">Saveurs</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isOrders ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/orders">Commandes</a>
-                        </li>
-                    </ul>
-                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 border-top border-secondary border-lg-0">
-                        <a href="<?= BASE_URL ?>/" class="btn btn-sm btn-outline-light" target="_blank" rel="noopener">
-                            Voir le site public &rarr;
-                        </a>
-                        <span class="text-light small d-none d-md-inline ms-1">
-                            <?= e($currentUser['prenom'] ?? 'Admin') ?> (<strong><?= e($currentUser['role'] ?? 'admin') ?></strong>)
-                        </span>
-                        <a href="<?= BASE_URL ?>/logout" class="btn btn-sm btn-danger ms-auto ms-lg-0">
-                            Déconnexion
-                        </a>
-                    </div>
+
+                <div class="admin-sidebar-heading">Gestion du Catalogue</div>
+                <a class="nav-link <?= $isCategories ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/categories">
+                    <span class="admin-nav-icon">&#128193;</span>
+                    <span>Catégories</span>
+                </a>
+                <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/products">
+                    <span class="admin-nav-icon">&#129367;</span>
+                    <span>Produits Zouzas</span>
+                </a>
+                <a class="nav-link <?= $isBoxes ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/boxes">
+                    <span class="admin-nav-icon">&#127852;</span>
+                    <span>Formats de Coffrets</span>
+                </a>
+                <a class="nav-link <?= $isPredefinedBoxes ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/predefined-boxes">
+                    <span class="admin-nav-icon">&#127873;</span>
+                    <span>Coffrets prédéfinis</span>
+                </a>
+                <a class="nav-link <?= $isFlavors ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/flavors">
+                    <span class="admin-nav-icon">&#127851;</span>
+                    <span>Saveurs & Parfums</span>
+                </a>
+
+                <div class="admin-sidebar-heading">Ventes & Commandes</div>
+                <a class="nav-link <?= $isOrders ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/orders">
+                    <span class="admin-nav-icon">&#128220;</span>
+                    <span>Commandes</span>
+                </a>
+            </nav>
+
+            <!-- Pied de la Sidebar (Actions Utilisateur & Raccourcis) -->
+            <div class="admin-sidebar-footer">
+                <div class="d-flex flex-column gap-2">
+                    <a href="<?= BASE_URL ?>/" class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center gap-2 w-100" target="_blank" rel="noopener">
+                        <span>&#128065;</span> Voir la boutique &rarr;
+                    </a>
+                    <a href="<?= BASE_URL ?>/logout" class="btn btn-sm btn-danger d-flex align-items-center justify-content-center gap-2 w-100">
+                        <span>&#128682;</span> Déconnexion
+                    </a>
                 </div>
             </div>
-        </nav>
-    </header>
+        </aside>
 
-    <main class="py-4 flex-grow-1">
-        <div class="container-fluid px-4">
-            <?php if (!empty($flashSuccess)): ?>
-                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                    <?= e($flashSuccess) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <!-- ========================================================
+             2. ZONE PRINCIPALE DE GESTION (Contenu Droite)
+             ======================================================== -->
+        <div class="admin-main-content">
+            <!-- Topbar Supérieure -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Bouton menu burger sur mobile -->
+                    <button class="navbar-toggler btn btn-sm btn-outline-secondary d-lg-none" type="button" id="sidebarToggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="Ouvrir le menu latéral">
+                        &#9776;
+                    </button>
+                    <div>
+                        <h2 class="admin-topbar-title"><?= e($pageTitle ?? 'Administration') ?></h2>
+                    </div>
                 </div>
-            <?php endif; ?>
 
-            <?php if (!empty($flashError)): ?>
-                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                    <?= e($flashError) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <!-- Profil Administrateur Actif -->
+                <div class="d-flex align-items-center gap-3">
+                    <div class="admin-user-pill d-none d-sm-inline-flex">
+                        <span class="admin-status-dot" title="Session active"></span>
+                        <span><?= e($currentUser['prenom'] ?? 'Administrateur') ?></span>
+                        <span class="badge bg-secondary text-white" style="font-size: 0.68rem;"><?= e($currentUser['role'] ?? 'admin') ?></span>
+                    </div>
                 </div>
-            <?php endif; ?>
+            </header>
 
-            <?php if (!empty($flashInfo)): ?>
-                <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
-                    <?= e($flashInfo) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
+            <!-- Contenu Dynamique de la Vue -->
+            <main class="p-3 p-md-4 flex-grow-1">
+                <?php if (!empty($flashSuccess)): ?>
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                        <span>&#10003;</span>
+                        <div class="flex-grow-1"><?= e($flashSuccess) ?></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <?php endif; ?>
 
-            <?= $content ?>
+                <?php if (!empty($flashError)): ?>
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                        <span>&#9888;</span>
+                        <div class="flex-grow-1"><?= e($flashError) ?></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($flashInfo)): ?>
+                    <div class="alert alert-info alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                        <span>&#8505;</span>
+                        <div class="flex-grow-1"><?= e($flashInfo) ?></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <?php endif; ?>
+
+                <?= $content ?>
+            </main>
+
+            <!-- Pied de page discret -->
+            <footer class="py-3 px-4 border-top bg-white text-muted small text-center text-md-start d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>&copy; <?= date('Y') ?> Sweet Zouzza — By Sirine (<?= APP_NAME ?>). Console d'administration sécurisée.</div>
+                <div>Version SaaS v2.0</div>
+            </footer>
         </div>
-    </main>
+    </div>
 
-    <footer class="py-3 text-center">
-        <div class="container-fluid">
-            &copy; <?= date('Y') ?> <?= APP_NAME ?> — Espace d'administration sécurisé
-        </div>
-    </footer>
-
+    <!-- Script Bootstrap & Gestion de la Sidebar Mobile -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const backdrop = document.getElementById('adminBackdrop');
+
+            if (toggle && sidebar && backdrop) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('show');
+                    backdrop.classList.toggle('show');
+                });
+
+                backdrop.addEventListener('click', function () {
+                    sidebar.classList.remove('show');
+                    backdrop.classList.remove('show');
+                });
+            }
+        });
+    </script>
 </body>
 </html>

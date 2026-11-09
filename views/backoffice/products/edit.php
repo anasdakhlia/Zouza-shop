@@ -95,7 +95,7 @@
                               rows="4"><?= e($product['description'] ?? '') ?></textarea>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <div class="form-check form-switch">
                         <input class="form-check-input"
                                type="checkbox"
@@ -107,6 +107,24 @@
                         <label class="form-check-label fw-semibold" for="disponible">
                             Produit disponible à la vente (affiché dans le catalogue)
                         </label>
+                    </div>
+                </div>
+
+                <div class="mb-4 p-3 bg-light rounded border">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               role="switch"
+                               id="is_piece"
+                               name="is_piece"
+                               value="1"
+                               <?= ((int)($product['is_piece'] ?? 0) === 1) ? 'checked' : '' ?>>
+                        <label class="form-check-label fw-semibold text-dark" for="is_piece">
+                            &#129367; Qualifier comme véritable pièce individuelle pour coffrets
+                        </label>
+                        <div class="form-text text-muted small mt-1">
+                            Lorsque activé, ce produit représente une pièce de Zouza à l'unité. Il est éligible dans le configurateur de coffrets sur-mesure et les coffrets prédéfinis, et ne peut pas être acheté isolément hors coffret.
+                        </div>
                     </div>
                 </div>
 

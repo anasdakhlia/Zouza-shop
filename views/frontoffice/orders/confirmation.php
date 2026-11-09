@@ -23,7 +23,7 @@
 <div class="row g-4">
     <!-- Détails de la commande et du client -->
     <div class="col-lg-7">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="card card-zouza p-4 bg-white mb-4">
             <h2 class="h5 fw-bold text-dark mb-3 border-bottom pb-2">Informations de livraison</h2>
 
             <div class="row g-3">
@@ -79,17 +79,74 @@
 
     <!-- Récapitulatif des articles commandés -->
     <div class="col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="card card-zouza p-4 bg-white">
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                 <h2 class="h5 fw-bold text-dark mb-0">Articles commandés</h2>
-                <span class="badge bg-warning text-dark">
-                    <?= e($order['statut']) === 'pending' ? 'En attente' : e($order['statut']) ?>
-                </span>
+                <?php
+                    $st = $order['statut'];
+                    $stLabel = match($st) {
+                        'pending'   => 'En attente',
+                        'confirmed' => 'Confirmée',
+                        'preparing' => 'En préparation',
+                        'ready'     => 'Prête',
+                        'delivered' => 'Livrée',
+                        'cancelled' => 'Annulée',
+                        default     => ucfirst($st),
+                    };
+                ?>
+                <span class="status-badge status-<?= e($st) ?>"><?= e($stLabel) ?></span>
             </div>
 
             <div class="list-group list-group-flush mb-3">
                 <?php foreach ($order['items'] as $item): ?>
-                    <?php if (($item['item_type'] ?? 'product') === 'custom_box'): ?>
+                    <?php $itemType = $item['item_type'] ?? 'product'; ?>
+                    <?php if ($itemType === 'predefined_box'): ?>
+                        <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                            <?php if (!empty($item['predefined_box_image'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['predefined_box_image']) ?>"
+                                     alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
+                                     class="rounded-3 border"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                            <?php elseif (!empty($item['box_image'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
+                                     alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
+                                     class="rounded-3 border"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                            <?php else: ?>
+                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                     style="width: 50px; height: 50px; font-size: 1.3rem;">
+                                    &#127873;
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                                    <span class="fw-semibold text-dark small mb-0"><?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?></span>
+                                    <span class="badge badge-gold rounded-pill" style="font-size: 0.65rem;">
+                                        &#127873; Prédéfini
+                                    </span>
+                                    <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">
+                                        Format : <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pcs)
+                                    </span>
+                                </div>
+                                <div class="small text-muted mb-1">
+                                    <?php foreach (($item['flavors'] ?? []) as $f): ?>
+                                        <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
+                                            <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
+                                            <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                                <span class="text-muted small">
+                                    <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
+                                </span>
+                            </div>
+
+                            <div class="text-end fw-bold" style="color: #b86b35;">
+                                <?= formatPrice($item['sous_total']) ?>
+                            </div>
+                        </div>
+                    <?php elseif ($itemType === 'custom_box'): ?>
                         <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                             <?php if (!empty($item['box_image'])): ?>
                                 <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
@@ -148,36 +205,49 @@
                                 </span>
                             </div>
 
-                            <div class="text-end fw-bold" style="color: #b86b35;">
-                                <?= formatPrice($item['sous_total']) ?>
+                            <div class="text-end">
+                                <span class="price-highlight">
+                                    <?= formatPrice($item['sous_total']) ?>
+                                </span>
                             </div>
                         </div>
                     <?php endif; ?>
                 <?php endforeach; ?>
             </div>
 
+            <?php $orderBreakdown = Order::formatOrderBreakdown($order); ?>
             <div class="border-top pt-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted">Date :</span>
                     <span class="small text-dark"><?= date('d/m/Y à H:i', strtotime($order['date_commande'])) ?></span>
                 </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Sous-total articles :</span>
+                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['sous_total']) ?></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Frais d'utilisation du site :</span>
+                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['frais_service']) ?></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Frais de livraison :</span>
+                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['frais_livraison']) ?></span>
+                </div>
                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                    <span class="fs-5 fw-bold text-dark">Total payé/dû :</span>
-                    <span class="fs-4 fw-bold" style="color: #b86b35;">
-                        <?= formatPrice($order['total']) ?>
+                    <span class="fs-5 fw-bold text-dark">Total à payer :</span>
+                    <span class="fs-4 price-highlight">
+                        <?= Money::format($orderBreakdown['total']) ?>
                     </span>
                 </div>
             </div>
 
             <div class="d-grid gap-2 mt-4">
+                <a href="<?= BASE_URL ?>/orders/detail?ref=<?= urlencode((string)$order['reference']) ?><?= !empty($_GET['token']) ? '&token=' . urlencode((string)$_GET['token']) : '' ?>" class="btn btn-zouza py-2">
+                    Consulter le détail de ma commande
+                </a>
                 <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary py-2">
                     &larr; Découvrir d'autres délices
                 </a>
-                <?php if (Session::isLoggedIn()): ?>
-                    <a href="<?= BASE_URL ?>/orders" class="btn btn-zouza py-2">
-                        Consulter mes commandes
-                    </a>
-                <?php endif; ?>
             </div>
         </div>
     </div>

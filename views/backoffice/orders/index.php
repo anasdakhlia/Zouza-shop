@@ -14,8 +14,8 @@
                 $allUrl = BASE_URL . '/admin/orders' . (!empty($search) ? '?search=' . urlencode($search) : '');
             ?>
             <a href="<?= $allUrl ?>"
-               class="btn btn-sm rounded-pill <?= empty($currentStatus) ? 'btn-dark' : 'btn-outline-secondary' ?>">
-                Toutes <span class="badge bg-secondary ms-1"><?= (int)($statusCounts['all'] ?? 0) ?></span>
+               class="order-filter-pill <?= empty($currentStatus) ? 'active' : '' ?>">
+                Toutes <span class="badge <?= empty($currentStatus) ? 'bg-light text-dark' : 'bg-secondary-subtle text-secondary' ?>"><?= (int)($statusCounts['all'] ?? 0) ?></span>
             </a>
 
             <?php foreach ($allowedStatuses as $st): ?>
@@ -24,18 +24,9 @@
                     $url = BASE_URL . '/admin/orders?status=' . urlencode($st) . (!empty($search) ? '&search=' . urlencode($search) : '');
                     $count = (int)($statusCounts[$st] ?? 0);
                     $label = $statusLabels[$st] ?? $st;
-                    $btnClass = match($st) {
-                        'pending'   => $isActive ? 'btn-warning text-dark' : 'btn-outline-warning text-dark',
-                        'confirmed' => $isActive ? 'btn-info text-dark' : 'btn-outline-info text-dark',
-                        'preparing' => $isActive ? 'btn-primary' : 'btn-outline-primary',
-                        'ready'     => $isActive ? 'btn-success' : 'btn-outline-success',
-                        'delivered' => $isActive ? 'btn-success' : 'btn-outline-secondary',
-                        'cancelled' => $isActive ? 'btn-danger' : 'btn-outline-danger',
-                        default     => $isActive ? 'btn-dark' : 'btn-outline-secondary',
-                    };
                 ?>
-                <a href="<?= $url ?>" class="btn btn-sm rounded-pill <?= $btnClass ?>">
-                    <?= e($label) ?> <span class="badge bg-light text-dark ms-1"><?= $count ?></span>
+                <a href="<?= $url ?>" class="order-filter-pill <?= $isActive ? 'active' : '' ?>">
+                    <?= e($label) ?> <span class="badge <?= $isActive ? 'bg-light text-dark' : 'bg-secondary-subtle text-secondary' ?>"><?= $count ?></span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -51,7 +42,7 @@
                        class="form-control"
                        placeholder="Réf, nom, email, tél..."
                        value="<?= e($search) ?>">
-                <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
+                <button class="btn btn-outline-secondary" type="submit">&#128269; Filtrer</button>
             </div>
             <?php if (!empty($search) || !empty($currentStatus)): ?>
                 <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center" title="Réinitialiser les filtres">
@@ -99,15 +90,17 @@
                 <tbody>
                     <?php foreach ($orders as $ord): ?>
                         <?php
-                            $statusBadge = match($ord['statut']) {
-                                'pending'   => '<span class="badge bg-warning text-dark">En attente</span>',
-                                'confirmed' => '<span class="badge bg-info text-dark">Confirmée</span>',
-                                'preparing' => '<span class="badge bg-primary">En préparation</span>',
-                                'ready'     => '<span class="badge text-white" style="background-color: #20c997;">Prête</span>',
-                                'delivered' => '<span class="badge bg-success">Livrée</span>',
-                                'cancelled' => '<span class="badge bg-danger">Annulée</span>',
-                                default     => '<span class="badge bg-secondary">' . e($ord['statut']) . '</span>',
+                            $st = $ord['statut'];
+                            $stLabel = match($st) {
+                                'pending'   => 'En attente',
+                                'confirmed' => 'Confirmée',
+                                'preparing' => 'En préparation',
+                                'ready'     => 'Prête',
+                                'delivered' => 'Livrée',
+                                'cancelled' => 'Annulée',
+                                default     => ucfirst($st),
                             };
+                            $statusBadge = '<span class="status-badge status-' . e($st) . '">' . e($stLabel) . '</span>';
 
                             $deliveryBadge = ($ord['type_livraison'] === 'a_emporter')
                                 ? '<span class="badge bg-light text-dark border">&#127978; Retrait</span>'
@@ -115,6 +108,8 @@
                         ?>
                         <?php
                             $customBoxesCount = (int)($ord['custom_boxes_count'] ?? 0);
+                            $predefinedBoxesCount = (int)($ord['predefined_boxes_count'] ?? 0);
+                            $totalBoxesCount = $customBoxesCount + $predefinedBoxesCount;
                             $productsCount = (int)($ord['products_count'] ?? 0);
                         ?>
                         <tr>
@@ -123,11 +118,15 @@
                                     <a href="<?= BASE_URL ?>/admin/orders/detail?id=<?= (int)$ord['order_id'] ?>" class="fw-bold text-dark text-decoration-none">
                                         <?= e($ord['reference']) ?>
                                     </a>
-                                    <?php if ($customBoxesCount > 0 && $productsCount > 0): ?>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;" title="Commande mixte : produits classiques et coffrets sur-mesure">
+                                    <?php if ($totalBoxesCount > 0 && $productsCount > 0): ?>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;" title="Commande mixte : produits classiques et coffrets">
                                             &#127852; Mixte
                                         </span>
-                                    <?php elseif ($customBoxesCount > 0): ?>
+                                    <?php elseif ($predefinedBoxesCount > 0 && $customBoxesCount === 0): ?>
+                                        <span class="badge badge-gold rounded-pill" style="font-size: 0.68rem;" title="Contient des coffrets prédéfinis">
+                                            &#127873; Prédéfini
+                                        </span>
+                                    <?php elseif ($totalBoxesCount > 0): ?>
                                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;" title="Contient des coffrets sur-mesure">
                                             &#127852; Coffret
                                         </span>
@@ -154,16 +153,21 @@
                                 <span class="badge rounded-pill bg-light text-dark border">
                                     <?= (int)$ord['items_count'] ?> ligne(s)
                                 </span>
-                                <?php if ($customBoxesCount > 0): ?>
+                                <?php if ($totalBoxesCount > 0): ?>
                                     <small class="d-block text-muted" style="font-size: 0.70rem;">
-                                        dont <?= $customBoxesCount ?> coffret(s)
+                                        dont <?= $totalBoxesCount ?> coffret(s)
                                     </small>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <strong style="color: #b86b35;">
-                                    <?= formatPrice($ord['total']) ?>
-                                </strong>
+                                <span class="price-highlight fs-6 d-block">
+                                    <?= Money::format($ord['total']) ?>
+                                </span>
+                                <?php if (isset($ord['sous_total'])): ?>
+                                    <small class="text-muted d-block" style="font-size: 0.70rem;">
+                                        Sous-total : <?= Money::format($ord['sous_total']) ?> | Service : <?= Money::format($ord['frais_service'] ?? '0.000') ?> | Livraison : <?= Money::format($ord['frais_livraison'] ?? '0.000') ?>
+                                    </small>
+                                <?php endif; ?>
                             </td>
                             <td class="text-center">
                                 <?= $statusBadge ?>

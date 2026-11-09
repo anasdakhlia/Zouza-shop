@@ -84,6 +84,75 @@
     </div>
 </div>
 
+<!-- Section Dédiée : Pièces Individuelles pour Coffrets Sur-Mesure -->
+<?php if (!empty($individualPieces)): ?>
+    <section id="individual-pieces" class="mb-5 p-4 rounded-4 bg-white border shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2 border-bottom pb-3">
+            <div>
+                <span class="badge badge-zouza px-3 py-1 rounded-pill mb-2">&#129367; Pièces Individuelles</span>
+                <h2 class="h4 fw-bold text-dark mb-1">Nos Zouzas à la Pièce — Pour Vos Coffrets</h2>
+                <p class="text-muted small mb-0">
+                    Une pièce de Zouza se déguste toujours au sein d'un coffret. Sélectionnez votre douceur favorite pour démarrer la composition de votre boîte !
+                </p>
+            </div>
+            <a href="<?= BASE_URL ?>/boxes#custom-boxes" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                Voir tous les formats de boîtes &rarr;
+            </a>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            <?php foreach ($individualPieces as $piece): ?>
+                <?php
+                $pieceAvailable = (int)($piece['disponible'] ?? 1) === 1;
+                $pieceDetailUrl = !empty($piece['slug'])
+                    ? BASE_URL . '/products/detail?slug=' . urlencode($piece['slug'])
+                    : BASE_URL . '/products/detail?id=' . (int)$piece['product_id'];
+                ?>
+                <div class="col">
+                    <div class="card h-100 border rounded-4 p-3 bg-light-subtle card-hover d-flex flex-column <?= !$pieceAvailable ? 'opacity-75' : '' ?>">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="rounded-3 bg-white border d-flex align-items-center justify-content-center text-muted" style="width: 68px; height: 68px; min-width: 68px; overflow: hidden;">
+                                <?php if (!empty($piece['image'])): ?>
+                                    <img src="<?= BASE_URL ?>/uploads/products/<?= e($piece['image']) ?>" alt="<?= e($piece['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <?php else: ?>
+                                    <span class="fs-2">&#129367;</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="flex-grow-1">
+                                <span class="badge bg-white text-dark border small mb-1"><?= e($piece['category_name']) ?></span>
+                                <h3 class="h6 fw-bold text-dark mb-1">
+                                    <a href="<?= $pieceDetailUrl ?>" class="text-decoration-none text-dark"><?= e($piece['nom']) ?></a>
+                                </h3>
+                                <div class="fw-bold price-tag small">
+                                    <?= formatPrice($piece['prix']) ?> <span class="text-muted fw-normal">/ pièce</span>
+                                </div>
+                            </div>
+                        </div>
+                        <?php if (!empty($piece['description'])): ?>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                <?= e(mb_strimwidth($piece['description'], 0, 90, '...')) ?>
+                            </p>
+                        <?php endif; ?>
+                        <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                            <a href="<?= $pieceDetailUrl ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                Fiche
+                            </a>
+                            <?php if ($pieceAvailable): ?>
+                                <a href="<?= BASE_URL ?>/boxes/configure?preselect_piece=<?= (int)$piece['product_id'] ?>" class="btn btn-sm btn-zouza rounded-pill flex-grow-1 fw-semibold">
+                                    &#127852; Choisir dans un coffret &rarr;
+                                </a>
+                            <?php else: ?>
+                                <button class="btn btn-sm btn-secondary rounded-pill flex-grow-1" disabled>
+                                    Épuisé
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
+
 <!-- Barre d'outils des résultats : Compteur, Disponibilité, Tri et Réinitialisation -->
 <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
     <form method="GET" action="<?= BASE_URL ?>/products" id="filterForm">
@@ -158,9 +227,9 @@
                 : BASE_URL . '/products/detail?id=' . (int)$prod['product_id'];
             ?>
             <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden d-flex flex-column card-hover <?= !$isAvailable ? 'opacity-75' : '' ?>">
+                <div class="card h-100 card-zouza overflow-hidden d-flex flex-column card-hover <?= !$isAvailable ? 'opacity-75' : '' ?>">
                     <!-- Image du produit -->
-                    <div class="position-relative bg-light text-center" style="height: 220px; overflow: hidden;">
+                    <div class="position-relative product-image-container text-center" style="height: 220px; overflow: hidden;">
                         <?php if (!empty($prod['image'])): ?>
                             <img src="<?= BASE_URL ?>/uploads/products/<?= e($prod['image']) ?>"
                                  alt="<?= e($prod['nom']) ?>"
@@ -184,6 +253,10 @@
                             <span class="position-absolute top-0 end-0 m-3 badge bg-secondary text-white shadow-sm rounded-pill px-3 py-2">
                                 Épuisé
                             </span>
+                        <?php elseif ((int)($prod['is_piece'] ?? 0) === 1): ?>
+                            <span class="position-absolute top-0 end-0 m-3 badge badge-zouza shadow-sm rounded-pill px-3 py-2">
+                                &#129367; Pièce Coffret
+                            </span>
                         <?php endif; ?>
                     </div>
 
@@ -201,24 +274,30 @@
 
                         <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                             <div>
-                                <span class="small text-muted d-block">Prix unitaire</span>
-                                <span class="fs-5 fw-bold" style="color: #b86b35;">
+                                <span class="small text-muted d-block"><?= (int)($prod['is_piece'] ?? 0) === 1 ? 'Prix par pièce' : 'Prix unitaire' ?></span>
+                                <span class="fs-5 price-tag">
                                     <?= formatPrice($prod['prix']) ?>
                                 </span>
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="<?= $prodDetailUrl ?>" class="btn btn-sm btn-outline-secondary">
+                                <a href="<?= $prodDetailUrl ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
                                     Détails
                                 </a>
                                 <?php if ($isAvailable): ?>
-                                    <form method="POST" action="<?= BASE_URL ?>/cart/add" style="display:inline;">
-                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                        <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn-zouza-sm border-0" title="Ajouter au panier">
-                                            &#128722; Ajouter
-                                        </button>
-                                    </form>
+                                    <?php if ((int)($prod['is_piece'] ?? 0) === 1): ?>
+                                        <a href="<?= BASE_URL ?>/boxes/configure?preselect_piece=<?= (int)$prod['product_id'] ?>" class="btn btn-zouza btn-sm" title="Composer un coffret avec cette pièce">
+                                            &#127852; En coffret
+                                        </a>
+                                    <?php else: ?>
+                                        <form method="POST" action="<?= BASE_URL ?>/cart/add" style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-zouza btn-sm" title="Ajouter au panier">
+                                                &#128722; Ajouter
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                 <?php else: ?>
                                     <button class="btn btn-sm btn-secondary" disabled title="Temporairement indisponible">
                                         Épuisé
