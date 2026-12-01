@@ -18,7 +18,7 @@ class Box extends Model
     public function getAll(): array
     {
         $sql = "SELECT b.box_id, b.nom, b.slug, b.description, b.capacite,
-                       b.image, b.actif, b.created_at, b.updated_at,
+                       b.image, b.image_2, b.actif, b.created_at, b.updated_at,
                        COUNT(oi.order_item_id) AS total_orders_count
                 FROM boxes b
                 LEFT JOIN order_items oi ON b.box_id = oi.box_id
@@ -36,7 +36,7 @@ class Box extends Model
      */
     public function getActive(): array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at
                 FROM boxes
                 WHERE actif = 1
                 ORDER BY capacite ASC, nom ASC";
@@ -53,7 +53,7 @@ class Box extends Model
      */
     public function getById(int $boxId): ?array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at, updated_at
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at, updated_at
                 FROM boxes
                 WHERE box_id = :id
                 LIMIT 1";
@@ -73,7 +73,7 @@ class Box extends Model
      */
     public function getBySlug(string $slug): ?array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, actif, created_at, updated_at
+        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at, updated_at
                 FROM boxes
                 WHERE slug = :slug
                 LIMIT 1";
@@ -88,7 +88,7 @@ class Box extends Model
     /**
      * Crée un nouveau format de boîte
      *
-     * @param array $data ['nom', 'description', 'capacite', 'image', 'actif']
+     * @param array $data ['nom', 'description', 'capacite', 'image', 'image_2', 'actif']
      * @return int Identifiant de la boîte créée
      * @throws InvalidArgumentException Si la capacité n'est pas un entier strictement positif
      */
@@ -104,10 +104,11 @@ class Box extends Model
         $slug        = $this->generateSlug($nom);
         $description = !empty($data['description']) ? trim($data['description']) : null;
         $image       = !empty($data['image']) ? trim($data['image']) : null;
+        $image2      = !empty($data['image_2']) ? trim($data['image_2']) : null;
         $actif       = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
 
-        $sql = "INSERT INTO boxes (nom, slug, description, capacite, image, actif, created_at, updated_at)
-                VALUES (:nom, :slug, :description, :capacite, :image, :actif, NOW(), NOW())";
+        $sql = "INSERT INTO boxes (nom, slug, description, capacite, image, image_2, actif, created_at, updated_at)
+                VALUES (:nom, :slug, :description, :capacite, :image, :image_2, :actif, NOW(), NOW())";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -116,6 +117,7 @@ class Box extends Model
             ':description' => $description,
             ':capacite'    => $capacite,
             ':image'       => $image,
+            ':image_2'     => $image2,
             ':actif'       => $actif,
         ]);
 
@@ -126,7 +128,7 @@ class Box extends Model
      * Met à jour un format de boîte existant
      *
      * @param int $boxId
-     * @param array $data ['nom', 'description', 'capacite', 'image', 'actif']
+     * @param array $data ['nom', 'description', 'capacite', 'image', 'image_2', 'actif']
      * @return bool
      */
     public function update(int $boxId, array $data): bool
@@ -138,10 +140,11 @@ class Box extends Model
             throw new InvalidArgumentException("La capacité du coffret doit être un nombre entier strictement positif ({$capacite} reçu).");
         }
 
-        $slug        = $this->generateSlug($nom, $boxId);
-        $description = !empty($data['description']) ? trim($data['description']) : null;
-        $actif       = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
-        $updateImage = array_key_exists('image', $data);
+        $slug         = $this->generateSlug($nom, $boxId);
+        $description  = !empty($data['description']) ? trim($data['description']) : null;
+        $actif        = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
+        $updateImage  = array_key_exists('image', $data);
+        $updateImage2 = array_key_exists('image_2', $data);
 
         $sql = "UPDATE boxes
                 SET nom = :nom,
@@ -153,6 +156,9 @@ class Box extends Model
 
         if ($updateImage) {
             $sql .= ", image = :image";
+        }
+        if ($updateImage2) {
+            $sql .= ", image_2 = :image_2";
         }
 
         $sql .= " WHERE box_id = :id";
@@ -168,6 +174,9 @@ class Box extends Model
 
         if ($updateImage) {
             $params[':image'] = !empty($data['image']) ? trim($data['image']) : null;
+        }
+        if ($updateImage2) {
+            $params[':image_2'] = !empty($data['image_2']) ? trim($data['image_2']) : null;
         }
 
         $stmt = $this->db->prepare($sql);

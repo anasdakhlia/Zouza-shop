@@ -181,7 +181,7 @@
                     <div class="fs-2 mb-2">&#128722;</div>
                     Vous n'avez pas encore passé de commande.<br>
                     <a href="<?= BASE_URL ?>/products" class="btn btn-sm btn-outline-secondary mt-2">
-                        Découvrir nos Zouzas
+                        Découvrir nos Zouzzas
                     </a>
                 </div>
             <?php else: ?>

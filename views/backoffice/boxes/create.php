@@ -37,11 +37,26 @@
                         <textarea class="form-control" id="description" name="description" rows="3" placeholder="Présentation du packaging, dimensions, ruban élégant..."></textarea>
                     </div>
 
-                    <!-- Image / Visuel de la boîte -->
+                    <!-- Photos du format de boîte (jusqu'à 2 photos) -->
                     <div class="mb-3">
-                        <label for="image" class="form-label fw-semibold">Image illustrative</label>
-                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                        <div class="form-text">Formats acceptés : JPG, PNG, WEBP. Taille maximale : 2 Mo.</div>
+                        <label class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <label for="image" class="form-label small fw-bold text-dark">Photo 1 (Principale)</label>
+                                    <input type="file" class="form-control form-control-sm" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                                    <div class="form-text small">Ex : boîte fermée / vue d'ensemble.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <label for="image_2" class="form-label small fw-bold text-dark">Photo 2 (Complémentaire)</label>
+                                    <input type="file" class="form-control form-control-sm" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp">
+                                    <div class="form-text small">Ex : boîte ouverte / autre angle.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Formats acceptés : JPG, JPEG, PNG, WEBP. Taille maximale : 5 Mo par photo (recommandé : 800×600 px ou 1200×900 px).</div>
                     </div>
 
                     <!-- Statut d'activation -->

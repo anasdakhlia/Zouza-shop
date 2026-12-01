@@ -85,122 +85,117 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white card-zouza">
             <h2 class="h5 fw-bold text-dark mb-3 border-bottom pb-2">Articles commandés</h2>
 
-            <div class="list-group list-group-flush mb-3">
-                <?php foreach ($order['items'] as $item): ?>
-                    <?php $itemType = $item['item_type'] ?? 'product'; ?>
-                    <?php if ($itemType === 'predefined_box'): ?>
-                        <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
-                            <?php if (!empty($item['predefined_box_image'])): ?>
-                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['predefined_box_image']) ?>"
-                                     alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
-                                     class="rounded-3 border"
-                                     style="width: 50px; height: 50px; object-fit: cover;">
-                            <?php elseif (!empty($item['box_image'])): ?>
-                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
-                                     alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
-                                     class="rounded-3 border"
-                                     style="width: 50px; height: 50px; object-fit: cover;">
-                            <?php else: ?>
-                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
-                                     style="width: 50px; height: 50px; font-size: 1.3rem;">
-                                    &#127873;
+            <div class="checkout-items-scroll mb-3" style="max-height: 290px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                <div class="list-group list-group-flush">
+                    <?php foreach ($order['items'] as $item): ?>
+                        <?php $itemType = $item['item_type'] ?? 'product'; ?>
+                        <?php if ($itemType === 'predefined_box'): ?>
+                            <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                    <?php if (!empty($item['predefined_box_image'])): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['predefined_box_image']) ?>"
+                                             alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
+                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <?php elseif (!empty($item['box_image'])): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
+                                             alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
+                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <?php else: ?>
+                                        <span style="font-size: 1.25rem;">&#127873;</span>
+                                    <?php endif; ?>
                                 </div>
-                            <?php endif; ?>
 
-                            <div class="flex-grow-1">
-                                <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
-                                    <span class="fw-semibold text-dark small mb-0"><?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?></span>
-                                    <span class="badge badge-gold rounded-pill" style="font-size: 0.65rem;">
-                                        &#127873; Prédéfini
-                                    </span>
-                                    <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">
-                                        Format : <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pcs)
-                                    </span>
-                                </div>
-                                <div class="small text-muted mb-1">
-                                    <?php foreach (($item['flavors'] ?? []) as $f): ?>
-                                        <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
-                                            <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
-                                            <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                                        <span class="fw-semibold text-dark small mb-0"><?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?></span>
+                                        <span class="badge badge-gold rounded-pill" style="font-size: 0.65rem;">
+                                            Prédéfini
                                         </span>
-                                    <?php endforeach; ?>
-                                </div>
-                                <span class="text-muted small">
-                                    <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                </span>
-                            </div>
-
-                            <div class="text-end fw-bold" style="color: #b86b35;">
-                                <?= formatPrice($item['sous_total']) ?>
-                            </div>
-                        </div>
-                    <?php elseif ($itemType === 'custom_box'): ?>
-                        <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
-                            <?php if (!empty($item['box_image'])): ?>
-                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
-                                     alt="<?= e($item['box_nom']) ?>"
-                                     class="rounded-3 border"
-                                     style="width: 50px; height: 50px; object-fit: cover;">
-                            <?php else: ?>
-                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
-                                     style="width: 50px; height: 50px; font-size: 1.3rem;">
-                                    &#127852;
-                                </div>
-                            <?php endif; ?>
-
-                            <div class="flex-grow-1">
-                                <div class="d-flex align-items-center gap-1 mb-1">
-                                    <span class="fw-semibold text-dark small mb-0"><?= e($item['box_nom']) ?></span>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                                        <?= (int)$item['box_capacite'] ?> pcs (Sur-mesure)
+                                        <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">
+                                            Format : <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pcs)
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted mb-1">
+                                        <?php foreach (($item['flavors'] ?? []) as $f): ?>
+                                            <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
+                                                <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
+                                                <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <span class="text-muted small">
+                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
                                     </span>
                                 </div>
-                                <div class="small text-muted mb-1">
-                                    <?php foreach ($item['flavors'] as $f): ?>
-                                        <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
-                                            <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
-                                            <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
-                                        </span>
-                                    <?php endforeach; ?>
-                                </div>
-                                <span class="text-muted small">
-                                    <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                </span>
-                            </div>
 
-                            <div class="text-end fw-bold" style="color: #b86b35;">
-                                <?= formatPrice($item['sous_total']) ?>
-                            </div>
-                        </div>
-                    <?php else: ?>
-                        <div class="list-group-item px-0 py-3 d-flex align-items-center gap-3">
-                            <?php if (!empty($item['product_image'])): ?>
-                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['product_image']) ?>"
-                                     alt="<?= e($item['product_nom']) ?>"
-                                     class="rounded-3 border"
-                                     style="width: 50px; height: 50px; object-fit: cover;">
-                            <?php else: ?>
-                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
-                                     style="width: 50px; height: 50px; font-size: 1.3rem;">
-                                    &#129367;
-                                </div>
-                            <?php endif; ?>
-
-                            <div class="flex-grow-1">
-                                <div class="fw-semibold text-dark small mb-0"><?= e($item['product_nom']) ?></div>
-                                <span class="text-muted small">
-                                    <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                </span>
-                            </div>
-
-                            <div class="text-end">
-                                <span class="price-highlight">
+                                <div class="text-end fw-bold flex-shrink-0" style="color: #b86b35;">
                                     <?= formatPrice($item['sous_total']) ?>
-                                </span>
+                                </div>
                             </div>
-                        </div>
-                    <?php endif; ?>
-                <?php endforeach; ?>
+                        <?php elseif ($itemType === 'custom_box'): ?>
+                            <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                    <?php if (!empty($item['box_image'])): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
+                                             alt="<?= e($item['box_nom']) ?>"
+                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <?php else: ?>
+                                        <span style="font-size: 1.25rem;">&#127852;</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="d-flex align-items-center gap-1 mb-1">
+                                        <span class="fw-semibold text-dark small mb-0"><?= e($item['box_nom']) ?></span>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
+                                            <?= (int)$item['box_capacite'] ?> pcs (Sur-mesure)
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted mb-1">
+                                        <?php foreach ($item['flavors'] as $f): ?>
+                                            <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
+                                                <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
+                                                <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <span class="text-muted small">
+                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
+                                    </span>
+                                </div>
+
+                                <div class="text-end fw-bold flex-shrink-0" style="color: #b86b35;">
+                                    <?= formatPrice($item['sous_total']) ?>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="list-group-item px-0 py-3 d-flex align-items-center gap-3">
+                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                    <?php if (!empty($item['product_image'])): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['product_image']) ?>"
+                                             alt="<?= e($item['product_nom']) ?>"
+                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <?php else: ?>
+                                        <span style="font-size: 1.25rem;">&#129367;</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="fw-semibold text-dark small mb-0"><?= e($item['product_nom']) ?></div>
+                                    <span class="text-muted small">
+                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
+                                    </span>
+                                </div>
+
+                                <div class="text-end flex-shrink-0">
+                                    <span class="price-highlight">
+                                        <?= formatPrice($item['sous_total']) ?>
+                                    </span>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
             <?php $orderBreakdown = Order::formatOrderBreakdown($order); ?>

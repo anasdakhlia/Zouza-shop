@@ -1,5 +1,5 @@
 <?php
-$seoDesc = !empty($metaDescription) ? $metaDescription : (APP_NAME . ' — Pâtisserie artisanale tunisienne d’excellence. Découvrez nos Zouzas faites maison aux amandes, noisettes, pistaches et chocolat.');
+$seoDesc = !empty($metaDescription) ? $metaDescription : (APP_NAME . ' — Pâtisserie artisanale tunisienne d’excellence. Découvrez nos Zouzzas faites maison aux amandes, noisettes, pistaches et chocolat.');
 $seoCanonical = !empty($canonicalUrl) ? $canonicalUrl : (BASE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?'));
 $seoRobots = !empty($robotsMeta) ? $robotsMeta : 'index, follow';
 $seoOgType = !empty($ogType) ? $ogType : 'website';
@@ -31,26 +31,33 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Italianno&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<?= BASE_URL ?>/assets/css/front.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/front.css?v=<?= file_exists(dirname(__DIR__, 2) . '/assets/css/front.css') ? filemtime(dirname(__DIR__, 2) . '/assets/css/front.css') : '20261114' ?>" rel="stylesheet">
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-lg navbar-zouza py-2 py-lg-3">
-            <div class="container">
-                <!-- Brand Logo : Sweet Zouzza — By Sirine -->
-                <a class="navbar-brand brand-navbar d-flex flex-column me-3" href="<?= BASE_URL ?>/" title="Sweet Zouzza — By Sirine | <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
-                    <span class="brand-navbar-title">Sweet Zouzza</span>
-                    <span class="brand-navbar-subtitle">By Sirine</span>
-                    <span class="visually-hidden"><?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></span>
+            <div class="container px-3 px-md-4">
+                <!-- Brand Logo : Sweet Zouzza — By Cyrine -->
+                <a class="navbar-brand brand-navbar d-flex align-items-center me-3 ps-2 ps-md-3" href="<?= BASE_URL ?>/" title="Sweet Zouzza — By Cyrine | <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
+                    <img src="<?= BASE_URL ?>/assets/img/logo.webp" alt="Sweet Zouzza Logo" class="brand-logo-img me-3">
+                    <div class="d-flex flex-column justify-content-center">
+                        <span class="brand-navbar-title">Sweet Zouzza</span>
+                        <span class="brand-navbar-subtitle">By Cyrine</span>
+                        <span class="visually-hidden"><?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
                 </a>
                 <span class="navbar-text small text-muted d-none d-xl-inline me-3 border-start ps-3" style="border-color: var(--zouza-border) !important;">
-                    Pâtisserie Artisanale d'Excellence
+                    Une touche de douce et sincère
                 </span>
 
                 <!-- Quick Action on Mobile: Cart Badge + Navbar Toggler -->
                 <div class="d-flex align-items-center gap-2 order-lg-last">
-                    <a href="<?= BASE_URL ?>/cart" class="btn btn-sm btn-cart-nav position-relative me-1" title="Voir mon panier gourmand">
-                        &#128722; <span class="d-none d-sm-inline">Panier</span>
+                    <a href="<?= BASE_URL ?>/cart" class="btn btn-cart-nav position-relative me-1" title="Voir mon panier gourmand" aria-label="Voir mon panier">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cart-icon" aria-hidden="true">
+                            <circle cx="8" cy="21" r="1.5"></circle>
+                            <circle cx="19" cy="21" r="1.5"></circle>
+                            <path d="M2.5 2.5h3l2.4 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6l1.5-7.7H6.5"></path>
+                        </svg>
                         <?php
                             $cartCount = class_exists('Cart') ? Cart::countItems() : 0;
                             if ($cartCount > 0):
@@ -77,17 +84,17 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 py-2 py-lg-0">
                         <li class="nav-item">
                             <a href="<?= BASE_URL ?>/products" class="nav-link <?= $isProductsActive ? 'active fw-bold text-dark' : '' ?>">
-                                &#129367; Nos Zouzas
+                                Nos Zouzzas
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="<?= BASE_URL ?>/predefined-boxes" class="nav-link <?= $isPredefinedActive ? 'active fw-bold text-dark' : '' ?>">
-                                &#127873; Coffrets Prédéfinis
+                                Coffrets Prédéfinis
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="<?= BASE_URL ?>/boxes" class="nav-link <?= $isBoxesActive ? 'active fw-bold text-dark' : '' ?>">
-                                &#127852; Coffrets Personnalisés
+                                Coffrets Personnalisés
                             </a>
                         </li>
                     </ul>
@@ -144,20 +151,23 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
 
     <footer class="footer-zouza text-center mt-auto">
         <div class="container">
-            <div class="mb-3">
+            <div class="mb-4 d-flex flex-column align-items-center">
+                <a href="<?= BASE_URL ?>/" class="d-inline-block text-decoration-none mb-3" title="Sweet Zouzza — By Cyrine">
+                    <img src="<?= BASE_URL ?>/assets/img/logo.webp" alt="Sweet Zouzza Logo" class="footer-logo-img">
+                </a>
                 <div class="footer-brand-title">Sweet Zouzza</div>
-                <div class="footer-brand-subtitle">By Sirine</div>
+                <div class="footer-brand-subtitle">By Cyrine</div>
             </div>
             <nav class="d-flex flex-wrap justify-content-center gap-3 mb-3 small" aria-label="Navigation pied de page">
                 <a href="<?= BASE_URL ?>/">Accueil</a>
-                <a href="<?= BASE_URL ?>/products">Nos Zouzas</a>
+                <a href="<?= BASE_URL ?>/products">Nos Zouzzas</a>
                 <a href="<?= BASE_URL ?>/predefined-boxes">Coffrets Prédéfinis</a>
                 <a href="<?= BASE_URL ?>/boxes">Coffrets Personnalisés</a>
                 <a href="<?= BASE_URL ?>/cart">Mon Panier</a>
                 <a href="<?= BASE_URL ?>/admin">Administration</a>
             </nav>
             <p class="mb-0 small text-white-50">
-                &copy; <?= date('Y') ?> Sweet Zouzza — By Sirine (<?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>). Tous droits réservés. Pâtisserie artisanale tunisienne.
+                &copy; <?= date('Y') ?> Sweet Zouzza — By Cyrine (<?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>). Tous droits réservés. Pâtisserie artisanale tunisienne.
             </p>
         </div>
     </footer>

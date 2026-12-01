@@ -18,6 +18,11 @@ if (!defined('APP_ENV')) {
     define('APP_ENV', 'development');
 }
 
+// 2b. Racine physique du projet sur le serveur
+if (!defined('ROOT_PATH')) {
+    define('ROOT_PATH', dirname(__DIR__));
+}
+
 // 3. Parametres generaux du site
 if (!defined('APP_NAME'))              define('APP_NAME', 'Zouza Shop');
 if (!defined('APP_TAGLINE'))           define('APP_TAGLINE', 'Patisserie Artisanale Tunisienne');

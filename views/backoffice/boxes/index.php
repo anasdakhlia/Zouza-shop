@@ -33,8 +33,19 @@
                         <?php foreach ($boxes as $b): ?>
                             <tr>
                                 <td class="ps-4">
-                                    <?php if (!empty($b['image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($b['image']) ?>" alt="<?= e($b['nom']) ?>" class="rounded" style="width: 48px; height: 48px; object-fit: cover;">
+                                    <?php
+                                    $primaryBoxThumb = !empty($b['image']) ? $b['image'] : ($b['image_2'] ?? '');
+                                    $boxPhotoCount = (!empty($b['image']) ? 1 : 0) + (!empty($b['image_2']) ? 1 : 0);
+                                    ?>
+                                    <?php if ($primaryBoxThumb !== ''): ?>
+                                        <div class="position-relative d-inline-block">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($primaryBoxThumb) ?>" alt="<?= e($b['nom']) ?>" class="rounded border" style="width: 48px; height: 48px; object-fit: cover;">
+                                            <?php if ($boxPhotoCount > 1): ?>
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;" title="2 photos enregistrées">
+                                                    2
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
                                     <?php else: ?>
                                         <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; font-size: 1.2rem;">
                                             &#127852;

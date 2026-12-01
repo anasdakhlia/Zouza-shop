@@ -23,7 +23,7 @@ class AdminPredefinedBoxController extends Controller
     // Configuration des téléversements d'images de coffrets
     private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
     private const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    private const MAX_FILE_SIZE      = 2 * 1024 * 1024; // 2 Mo
+    private const MAX_FILE_SIZE      = 5 * 1024 * 1024; // 5 Mo (adapté aux photos smartphone JPG/PNG/WEBP)
 
     public function __construct()
     {
@@ -121,7 +121,7 @@ class AdminPredefinedBoxController extends Controller
             $this->redirect('/admin/predefined-boxes/create');
         }
 
-        // 3. Téléversement optionnel de l'image
+        // 3. Téléversement optionnel de l'image principale et des photos de galerie
         $imageFilename = null;
         if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
             $uploadResult = $this->handleImageUpload($_FILES['image']);
@@ -133,6 +133,18 @@ class AdminPredefinedBoxController extends Controller
             $imageFilename = $uploadResult['filename'];
         }
 
+        $galleryFilenames = [];
+        if (!empty($_FILES['gallery_images'])) {
+            $galleryResult = $this->handleMultipleGalleryUploads($_FILES['gallery_images']);
+            if (!$galleryResult['success']) {
+                $this->deletePhysicalImage($imageFilename);
+                $_SESSION['_admin_pb_old'] = $_POST;
+                Session::setFlash('error', $galleryResult['error']);
+                $this->redirect('/admin/predefined-boxes/create');
+            }
+            $galleryFilenames = $galleryResult['filenames'];
+        }
+
         // 4. Enregistrement transactionnel via le modèle
         try {
             $this->predefinedBoxModel->create([
@@ -141,16 +153,15 @@ class AdminPredefinedBoxController extends Controller
                 'description' => $description,
                 'image'       => $imageFilename,
                 'actif'       => $actif,
-            ], $compositionItems);
+            ], $compositionItems, $galleryFilenames);
 
             unset($_SESSION['_admin_pb_old']);
             Session::setFlash('success', "Le coffret prédéfini '{$nom}' a été créé avec succès.");
             $this->redirect('/admin/predefined-boxes');
         } catch (Exception $e) {
-            // Nettoyage de l'image orpheline en cas d'échec
-            if ($imageFilename !== null) {
-                $this->deletePhysicalImage($imageFilename);
-            }
+            // Nettoyage des images orphelines en cas d'échec
+            $this->deletePhysicalImage($imageFilename);
+            $this->deletePhysicalImages($galleryFilenames);
 
             $_SESSION['_admin_pb_old'] = $_POST;
             Session::setFlash('error', $e->getMessage());
@@ -279,8 +290,9 @@ class AdminPredefinedBoxController extends Controller
             'actif'       => $actif,
         ];
 
-        // Téléversement optionnel d'une nouvelle image
+        // Téléversement optionnel ou suppression de l'image de couverture
         $newUploadedImage = null;
+        $oldCoverToDelete = null;
         if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
             $uploadResult = $this->handleImageUpload($_FILES['image']);
             if (!$uploadResult['success']) {
@@ -290,23 +302,57 @@ class AdminPredefinedBoxController extends Controller
             }
             $newUploadedImage = $uploadResult['filename'];
             $updateData['image'] = $newUploadedImage;
+            if (!empty($existing['image'])) {
+                $oldCoverToDelete = $existing['image'];
+            }
+        } elseif (!empty($_POST['remove_cover_image'])) {
+            $updateData['image'] = null;
+            if (!empty($existing['image'])) {
+                $oldCoverToDelete = $existing['image'];
+            }
         }
 
-        try {
-            $this->predefinedBoxModel->update($id, $updateData, $compositionItems);
-
-            // Si une nouvelle image a été enregistrée avec succès, supprimer l'ancienne
-            if ($newUploadedImage !== null && !empty($existing['image']) && $existing['image'] !== $newUploadedImage) {
-                $this->deletePhysicalImage($existing['image']);
+        // Téléversement multiple des nouvelles photos de galerie
+        $newGalleryFilenames = [];
+        if (!empty($_FILES['gallery_images'])) {
+            $galleryResult = $this->handleMultipleGalleryUploads($_FILES['gallery_images']);
+            if (!$galleryResult['success']) {
+                $this->deletePhysicalImage($newUploadedImage);
+                $_SESSION['_admin_pb_edit_old_' . $id] = $_POST;
+                Session::setFlash('error', $galleryResult['error']);
+                $this->redirect('/admin/predefined-boxes/edit?id=' . $id);
             }
+            $newGalleryFilenames = $galleryResult['filenames'];
+        }
+
+        // Identification des photos de galerie existantes cochées pour suppression
+        $deleteGalleryIds = [];
+        if (!empty($_POST['delete_gallery_images']) && is_array($_POST['delete_gallery_images'])) {
+            $deleteGalleryIds = array_map('intval', $_POST['delete_gallery_images']);
+        }
+        $galleryFilesToDelete = $this->predefinedBoxModel->getGalleryFilenamesByIds($id, $deleteGalleryIds);
+
+        try {
+            $this->predefinedBoxModel->update(
+                $id,
+                $updateData,
+                $compositionItems,
+                $newGalleryFilenames,
+                $deleteGalleryIds
+            );
+
+            // Nettoyage physique après succès de la transaction BDD
+            if ($oldCoverToDelete !== null && $oldCoverToDelete !== $newUploadedImage) {
+                $this->deletePhysicalImage($oldCoverToDelete);
+            }
+            $this->deletePhysicalImages($galleryFilesToDelete);
 
             unset($_SESSION['_admin_pb_edit_old_' . $id]);
             Session::setFlash('success', "Le coffret prédéfini '{$nom}' a été mis à jour avec succès.");
             $this->redirect('/admin/predefined-boxes');
         } catch (Exception $e) {
-            if ($newUploadedImage !== null) {
-                $this->deletePhysicalImage($newUploadedImage);
-            }
+            $this->deletePhysicalImage($newUploadedImage);
+            $this->deletePhysicalImages($newGalleryFilenames);
 
             $_SESSION['_admin_pb_edit_old_' . $id] = $_POST;
             Session::setFlash('error', $e->getMessage());
@@ -365,8 +411,10 @@ class AdminPredefinedBoxController extends Controller
         try {
             $this->predefinedBoxModel->delete($id);
 
-            if (!empty($box['image'])) {
-                $this->deletePhysicalImage($box['image']);
+            $this->deletePhysicalImage($box['image'] ?? null);
+            if (!empty($box['gallery_images'])) {
+                $galleryNames = array_column($box['gallery_images'], 'image');
+                $this->deletePhysicalImages($galleryNames);
             }
 
             Session::setFlash('success', "Le coffret prédéfini '{$box['nom']}' a été supprimé.");
@@ -380,6 +428,52 @@ class AdminPredefinedBoxController extends Controller
     }
 
     /**
+     * Gère le téléversement multiple de photos pour la galerie d'un coffret prédéfini
+     *
+     * @param array $filesInput Tableau $_FILES['gallery_images']
+     * @return array ['success' => bool, 'filenames' => string[], 'error' => ?string]
+     */
+    private function handleMultipleGalleryUploads(array $filesInput): array
+    {
+        if (!isset($filesInput['name']) || !is_array($filesInput['name'])) {
+            return ['success' => true, 'filenames' => []];
+        }
+
+        $uploadedFilenames = [];
+        $fileCount = count($filesInput['name']);
+
+        for ($i = 0; $i < $fileCount; $i++) {
+            $errorCode = $filesInput['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+            if ($errorCode === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            $singleFile = [
+                'name'     => $filesInput['name'][$i] ?? '',
+                'type'     => $filesInput['type'][$i] ?? '',
+                'tmp_name' => $filesInput['tmp_name'][$i] ?? '',
+                'error'    => $errorCode,
+                'size'     => $filesInput['size'][$i] ?? 0,
+            ];
+
+            $result = $this->handleImageUpload($singleFile);
+            if (!$result['success']) {
+                $this->deletePhysicalImages($uploadedFilenames);
+                $safeName = htmlspecialchars(basename((string)$singleFile['name']), ENT_QUOTES, 'UTF-8');
+                return [
+                    'success'   => false,
+                    'filenames' => [],
+                    'error'     => "Photo « {$safeName} » : " . $result['error'],
+                ];
+            }
+
+            $uploadedFilenames[] = $result['filename'];
+        }
+
+        return ['success' => true, 'filenames' => $uploadedFilenames];
+    }
+
+    /**
      * Gère la validation et le téléversement sécurisé d'une image
      */
     private function handleImageUpload(array $file): array
@@ -389,7 +483,7 @@ class AdminPredefinedBoxController extends Controller
         }
 
         if ($file['size'] > self::MAX_FILE_SIZE) {
-            return ['success' => false, 'error' => 'L\'image dépasse le poids maximal autorisé de 2 Mo.'];
+            return ['success' => false, 'error' => 'L\'image dépasse le poids maximal autorisé de 5 Mo.'];
         }
 
         $originalExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
@@ -420,6 +514,16 @@ class AdminPredefinedBoxController extends Controller
         }
 
         return ['success' => true, 'filename' => $uniqueFilename];
+    }
+
+    /**
+     * Supprime physiquement une liste d'images du dossier uploads/boxes/
+     */
+    private function deletePhysicalImages(array $filenames): void
+    {
+        foreach ($filenames as $filename) {
+            $this->deletePhysicalImage($filename);
+        }
     }
 
     /**

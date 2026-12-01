@@ -17,7 +17,7 @@ class AdminBoxController extends Controller
     // Configuration des téléversements d'images de coffrets
     private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
     private const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    private const MAX_FILE_SIZE      = 2 * 1024 * 1024; // 2 Mo
+    private const MAX_FILE_SIZE      = 5 * 1024 * 1024; // 5 Mo (adapté aux photos smartphone JPG/PNG/WEBP)
 
     public function __construct()
     {
@@ -82,15 +82,20 @@ class AdminBoxController extends Controller
         }
         $capacite = (int)$capaciteRaw;
 
-        // 2. Téléversement sécurisé de l'image (si fournie)
-        $imageFilename = null;
-        if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            $uploadResult = $this->handleImageUpload($_FILES['image']);
-            if (!$uploadResult['success']) {
-                Session::setFlash('error', $uploadResult['error']);
-                $this->redirect('/admin/boxes/create');
+        // 2. Téléversement sécurisé des images (Photo 1 et Photo 2 optionnelles)
+        $uploadedImages = ['image' => null, 'image_2' => null];
+        foreach (['image', 'image_2'] as $field) {
+            if (!empty($_FILES[$field]) && $_FILES[$field]['error'] !== UPLOAD_ERR_NO_FILE) {
+                $uploadResult = $this->handleImageUpload($_FILES[$field]);
+                if (!$uploadResult['success']) {
+                    foreach ($uploadedImages as $cleanFile) {
+                        $this->deletePhysicalImage($cleanFile);
+                    }
+                    Session::setFlash('error', $uploadResult['error']);
+                    $this->redirect('/admin/boxes/create');
+                }
+                $uploadedImages[$field] = $uploadResult['filename'];
             }
-            $imageFilename = $uploadResult['filename'];
         }
 
         try {
@@ -98,13 +103,17 @@ class AdminBoxController extends Controller
                 'nom'         => $nom,
                 'description' => $description,
                 'capacite'    => $capacite,
-                'image'       => $imageFilename,
+                'image'       => $uploadedImages['image'],
+                'image_2'     => $uploadedImages['image_2'],
                 'actif'       => $actif,
             ]);
 
             Session::setFlash('success', "Le format de boîte '{$nom}' ({$capacite} pièces) a été créé avec succès.");
             $this->redirect('/admin/boxes');
         } catch (Throwable $e) {
+            foreach ($uploadedImages as $cleanFile) {
+                $this->deletePhysicalImage($cleanFile);
+            }
             error_log('Erreur création boîte : ' . $e->getMessage());
             Session::setFlash('error', 'Une erreur est survenue lors de l\'enregistrement de la boîte.');
             $this->redirect('/admin/boxes/create');
@@ -184,24 +193,45 @@ class AdminBoxController extends Controller
             'actif'       => $actif,
         ];
 
-        // Téléversement d'une nouvelle image si fournie
-        if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            $uploadResult = $this->handleImageUpload($_FILES['image']);
-            if (!$uploadResult['success']) {
-                Session::setFlash('error', $uploadResult['error']);
-                $this->redirect('/admin/boxes/edit?id=' . $id);
-            }
+        // Gestion uniforme de Photo 1 ('image') et Photo 2 ('image_2') : remplacement ou suppression
+        $newUploadedFiles = [];
+        $oldFilesToDelete = [];
 
-            // Suppression de l'ancienne image si présente
-            $this->deletePhysicalImage($box['image']);
-            $updateData['image'] = $uploadResult['filename'];
+        foreach (['image' => 'remove_image', 'image_2' => 'remove_image_2'] as $field => $removeFlag) {
+            $hasUpload = !empty($_FILES[$field]) && $_FILES[$field]['error'] !== UPLOAD_ERR_NO_FILE;
+            if ($hasUpload) {
+                $uploadResult = $this->handleImageUpload($_FILES[$field]);
+                if (!$uploadResult['success']) {
+                    foreach ($newUploadedFiles as $newFile) {
+                        $this->deletePhysicalImage($newFile);
+                    }
+                    Session::setFlash('error', $uploadResult['error']);
+                    $this->redirect('/admin/boxes/edit?id=' . $id);
+                }
+                $newUploadedFiles[] = $uploadResult['filename'];
+                $updateData[$field] = $uploadResult['filename'];
+                if (!empty($box[$field])) {
+                    $oldFilesToDelete[] = $box[$field];
+                }
+            } elseif (!empty($_POST[$removeFlag])) {
+                $updateData[$field] = null;
+                if (!empty($box[$field])) {
+                    $oldFilesToDelete[] = $box[$field];
+                }
+            }
         }
 
         try {
             $this->boxModel->update($id, $updateData);
+            foreach ($oldFilesToDelete as $oldFile) {
+                $this->deletePhysicalImage($oldFile);
+            }
             Session::setFlash('success', "Le format de boîte '{$nom}' a été mis à jour avec succès.");
             $this->redirect('/admin/boxes');
         } catch (Throwable $e) {
+            foreach ($newUploadedFiles as $newFile) {
+                $this->deletePhysicalImage($newFile);
+            }
             error_log('Erreur modification boîte : ' . $e->getMessage());
             Session::setFlash('error', 'Une erreur est survenue lors de la mise à jour.');
             $this->redirect('/admin/boxes/edit?id=' . $id);
@@ -260,8 +290,9 @@ class AdminBoxController extends Controller
         }
 
         try {
-            $this->deletePhysicalImage($box['image']);
             $this->boxModel->delete($id);
+            $this->deletePhysicalImage($box['image'] ?? null);
+            $this->deletePhysicalImage($box['image_2'] ?? null);
             Session::setFlash('success', "Le format de boîte '{$box['nom']}' a été supprimé.");
         } catch (Throwable $e) {
             error_log('Erreur suppression boîte : ' . $e->getMessage());
@@ -281,7 +312,7 @@ class AdminBoxController extends Controller
         }
 
         if ($file['size'] > self::MAX_FILE_SIZE) {
-            return ['success' => false, 'error' => 'L\'image ne doit pas dépasser 2 Mo.'];
+            return ['success' => false, 'error' => 'L\'image ne doit pas dépasser 5 Mo.'];
         }
 
         $originalExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));

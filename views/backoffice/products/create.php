@@ -67,7 +67,7 @@
                                id="image"
                                name="image"
                                accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">Formats acceptés : JPG, PNG, WEBP (Max 2 Mo).</div>
+                        <div class="form-text">Formats acceptés : JPG, JPEG, PNG, WEBP (Max 5 Mo).</div>
                     </div>
                 </div>
 

@@ -41,7 +41,7 @@
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold">Visuel de la pièce de Zouza</label>
                         <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                        <div class="form-text">Formats : JPG, PNG, WEBP (max 2 Mo). Sera affiché dans la grille du configurateur.</div>
+                        <div class="form-text">Formats : JPG, JPEG, PNG, WEBP (max 5 Mo). Sera affiché dans la grille du configurateur.</div>
                     </div>
 
                     <!-- Disponibilité -->

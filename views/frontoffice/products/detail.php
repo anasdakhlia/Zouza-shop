@@ -1,7 +1,7 @@
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/products" class="text-decoration-none text-zouza">Nos Zouzas</a></li>
+        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/products" class="text-decoration-none text-zouza">Nos Zouzzas</a></li>
         <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/products?category=<?= urlencode($product['category_slug']) ?>" class="text-decoration-none text-zouza"><?= e($product['category_name']) ?></a></li>
         <li class="breadcrumb-item active" aria-current="page"><?= e($product['nom']) ?></li>
     </ol>
@@ -34,7 +34,7 @@
                 </span>
                 <?php if ((int)($product['is_piece'] ?? 0) === 1): ?>
                     <span class="badge rounded-pill badge-zouza px-3 py-2">
-                        &#129367; Pièce individuelle pour coffret
+                        Pièce individuelle pour coffret
                     </span>
                 <?php endif; ?>
             </div>
@@ -70,7 +70,7 @@
                             <div>
                                 <strong class="text-dark d-block">Dégustation en coffret uniquement</strong>
                                 <span class="text-muted small">
-                                    Une pièce de Zouza ne peut pas être achetée individuellement. Sélectionnez votre coffret pour y glisser cette création !
+                                    Une pièce de Zouzza ne peut pas être achetée individuellement. Sélectionnez votre coffret pour y glisser cette création !
                                 </span>
                             </div>
                         </div>
@@ -116,7 +116,7 @@
             <div class="mb-5">
                 <h5 class="fw-semibold text-dark mb-2">Description</h5>
                 <p class="text-muted leading-relaxed mb-0">
-                    <?= !empty($product['description']) ? nl2br(e($product['description'])) : 'Nos Zouzas sont confectionnées à la main dans le respect des traditions tunisiennes, dorées à point et garnies avec générosité.' ?>
+                    <?= !empty($product['description']) ? nl2br(e($product['description'])) : 'Nos Zouzzas sont confectionnées à la main dans le respect des traditions tunisiennes, dorées à point et garnies avec générosité.' ?>
                 </p>
             </div>
 

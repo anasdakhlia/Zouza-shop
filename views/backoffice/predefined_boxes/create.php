@@ -65,11 +65,21 @@ $isActif = !empty($old) ? (!empty($old['actif'])) : true;
                                 <textarea class="form-control" id="description" name="description" rows="3" placeholder="Présentation du coffret, recommandations de dégustation..."><?= e($old['description'] ?? '') ?></textarea>
                             </div>
 
-                            <!-- Image illustrative -->
+                            <!-- Image illustrative principale -->
                             <div class="mb-3">
-                                <label for="image" class="form-label fw-semibold">Photo illustrative du coffret</label>
+                                <label for="image" class="form-label fw-semibold">Photo principale (couverture)</label>
                                 <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                                <div class="form-text">JPG, PNG ou WEBP (max 2 Mo). Si non fournie, l'image du format de boîte sera utilisée.</div>
+                                <div class="form-text">JPG, JPEG, PNG ou WEBP (max 5 Mo). Si non fournie, l'image du format de boîte sera utilisée.</div>
+                            </div>
+
+                            <!-- Galerie de photos supplémentaires -->
+                            <div class="mb-3">
+                                <label for="gallery_images" class="form-label fw-semibold">Photos supplémentaires (galerie client)</label>
+                                <input type="file" class="form-control" id="gallery_images" name="gallery_images[]" accept=".jpg,.jpeg,.png,.webp" multiple data-preview-target="#galleryPreviewContainer">
+                                <div class="form-text">
+                                    Maintenez <kbd>Ctrl</kbd> pour sélectionner plusieurs photos (boîte ouverte, vue de dessus, détail des pièces...). JPG, PNG, WEBP — max 5 Mo par photo.
+                                </div>
+                                <div id="galleryPreviewContainer" class="d-flex flex-wrap gap-2 mt-2"></div>
                             </div>
 
                             <!-- Statut Actif -->

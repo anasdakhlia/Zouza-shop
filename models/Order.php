@@ -531,8 +531,15 @@ class Order extends Model
                        oi.quantite, oi.prix_unitaire, oi.sous_total,
                        p.nom AS product_nom, p.slug AS product_slug,
                        p.image AS product_image, c.nom AS category_name,
-                       b.image AS box_image,
-                       pb.image AS predefined_box_image
+                       COALESCE(b.image, b.image_2) AS box_image,
+                       COALESCE(
+                           pb.image,
+                           (SELECT pbi_img.image
+                            FROM predefined_box_images pbi_img
+                            WHERE pbi_img.predefined_box_id = pb.predefined_box_id
+                            ORDER BY pbi_img.sort_order ASC, pbi_img.predefined_box_image_id ASC
+                            LIMIT 1)
+                       ) AS predefined_box_image
                 FROM order_items oi
                 LEFT JOIN products p ON oi.product_id = p.product_id
                 LEFT JOIN categories c ON p.category_id = c.category_id

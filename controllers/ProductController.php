@@ -110,8 +110,6 @@ class ProductController extends Controller
             $canonicalUrl    = BASE_URL . '/products';
         }
 
-        $individualPieces = $this->productModel->getAvailablePieces($filters);
-
         $this->render('frontoffice/products/index', [
             'pageTitle'        => $pageTitle,
             'metaDescription'  => $metaDescription,
@@ -119,7 +117,6 @@ class ProductController extends Controller
             'categories'       => $categories,
             'selectedCategory' => $selectedCategory,
             'products'         => $result['items'],
-            'individualPieces' => $individualPieces,
             'totalItems'       => $result['total'],
             'currentPage'      => $result['page'],
             'totalPages'       => $result['total_pages'],

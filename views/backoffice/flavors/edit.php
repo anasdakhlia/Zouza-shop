@@ -52,7 +52,7 @@
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold"><?= !empty($flavor['image']) ? 'Remplacer le visuel' : 'Ajouter un visuel' ?></label>
                         <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                        <div class="form-text">Laissez vide pour conserver l'image existante. Formats : JPG, PNG, WEBP (max 2 Mo).</div>
+                        <div class="form-text">Laissez vide pour conserver l'image existante. Formats : JPG, JPEG, PNG, WEBP (max 5 Mo).</div>
                     </div>
 
                     <!-- Disponibilité -->

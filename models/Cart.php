@@ -331,7 +331,7 @@ class Cart
                 'predefined_box_id'    => $predefinedBoxId,
                 'predefined_box'       => $box,
                 'nom'                  => $box['nom'],
-                'image'                => !empty($box['image']) ? $box['image'] : ($box['box_image'] ?? null),
+                'image'                => !empty($box['all_images'][0]) ? $box['all_images'][0] : (!empty($box['image']) ? $box['image'] : ($box['box_image'] ?? null)),
                 'box_id'               => (int)$box['box_id'],
                 'box_nom'              => $box['box_nom'],
                 'box_capacite'         => $requiredCapacity,

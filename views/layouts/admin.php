@@ -38,7 +38,7 @@ $isOrders          = str_contains($currentUri, '/admin/orders');
             <a href="<?= BASE_URL ?>/admin" class="admin-sidebar-brand">
                 <div>
                     <span class="admin-sidebar-brand-title">Sweet Zouzza</span>
-                    <span class="admin-sidebar-brand-sub">By Sirine &bull; <?= APP_NAME ?></span>
+                    <span class="admin-sidebar-brand-sub">By Cyrine &bull; <?= APP_NAME ?></span>
                 </div>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
                     Admin
@@ -60,7 +60,7 @@ $isOrders          = str_contains($currentUri, '/admin/orders');
                 </a>
                 <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/products">
                     <span class="admin-nav-icon">&#129367;</span>
-                    <span>Produits Zouzas</span>
+                    <span>Produits Zouzzas</span>
                 </a>
                 <a class="nav-link <?= $isBoxes ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/boxes">
                     <span class="admin-nav-icon">&#127852;</span>
@@ -152,7 +152,7 @@ $isOrders          = str_contains($currentUri, '/admin/orders');
 
             <!-- Pied de page discret -->
             <footer class="py-3 px-4 border-top bg-white text-muted small text-center text-md-start d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>&copy; <?= date('Y') ?> Sweet Zouzza — By Sirine (<?= APP_NAME ?>). Console d'administration sécurisée.</div>
+                <div>&copy; <?= date('Y') ?> Sweet Zouzza — By Cyrine (<?= APP_NAME ?>). Console d'administration sécurisée.</div>
                 <div>Version SaaS v2.0</div>
             </footer>
         </div>
@@ -177,6 +177,27 @@ $isOrders          = str_contains($currentUri, '/admin/orders');
                     backdrop.classList.remove('show');
                 });
             }
+
+            // Aperçu automatique pour les champs d'upload dotés de data-preview-target
+            document.querySelectorAll('input[type="file"][data-preview-target]').forEach(function (input) {
+                const container = document.querySelector(input.dataset.previewTarget);
+                if (!container) return;
+
+                input.addEventListener('change', function () {
+                    container.innerHTML = '';
+                    Array.from(this.files || []).forEach(function (file) {
+                        if (!file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            const wrap = document.createElement('div');
+                            wrap.className = 'position-relative border rounded p-1 bg-light';
+                            wrap.innerHTML = '<img src="' + ev.target.result + '" alt="Aperçu" style="width: 56px; height: 56px; object-fit: cover; border-radius: 4px;">';
+                            container.appendChild(wrap);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            });
         });
     </script>
 </body>

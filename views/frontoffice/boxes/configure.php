@@ -32,14 +32,20 @@ $preselectPiece = $preselectPiece ?? null;
     <!-- Bannière récapitulative du coffret sélectionné -->
     <div class="card card-zouza mb-4 overflow-hidden bg-white">
         <div class="row g-0 align-items-center">
-            <div class="col-md-3 product-image-container text-center p-3" style="min-height: 160px; display: flex; align-items: center; justify-content: center;">
-                <?php if (!empty($box['image'])): ?>
-                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?>" class="img-fluid rounded-3" style="max-height: 140px; object-fit: cover;">
-                <?php else: ?>
-                    <span style="font-size: 4rem;">&#127852;</span>
-                <?php endif; ?>
+            <div class="col-md-4">
+                <?php
+                $carouselId = 'box-configure-carousel-' . (int)$box['box_id'];
+                $carouselImages = array_values(array_filter([$box['image'] ?? null, $box['image_2'] ?? null]));
+                $carouselAlt = $box['nom'];
+                $carouselTitle = $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces)';
+                $carouselFallbackIcon = '&#127852;';
+                $carouselFallbackLabel = 'Coffret Artisanal';
+                $carouselBadgeHtml = '';
+                $carouselHeight = '185px';
+                include __DIR__ . '/_box_carousel.php';
+                ?>
             </div>
-            <div class="col-md-9 p-4">
+            <div class="col-md-8 p-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                     <h1 class="h3 fw-bold text-dark mb-0"><?= e($box['nom']) ?></h1>
                     <span class="badge badge-zouza fs-6 px-3 py-2 rounded-pill">
@@ -47,7 +53,7 @@ $preselectPiece = $preselectPiece ?? null;
                     </span>
                 </div>
                 <p class="text-muted small mb-0">
-                    <?= !empty($box['description']) ? e($box['description']) : 'Garnissez ce coffret selon vos préférences en répartissant exactement les pièces parmi nos saveurs de Zouza artisanales.' ?>
+                    <?= !empty($box['description']) ? e($box['description']) : 'Garnissez ce coffret selon vos préférences en répartissant exactement les pièces parmi nos saveurs de Zouzza artisanales.' ?>
                 </p>
             </div>
         </div>
@@ -114,7 +120,7 @@ $preselectPiece = $preselectPiece ?? null;
             <!-- Colonne gauche : Grille des pièces individuelles sélectionnables -->
             <div class="col-lg-8">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h2 class="h5 fw-bold text-dark mb-0">&#127851; Choisissez vos pièces de Zouza</h2>
+                    <h2 class="h5 fw-bold text-dark mb-0">&#127851; Choisissez vos pièces de Zouzza</h2>
                     <small class="text-muted"><?= count($pieces) ?> pièce(s) disponible(s)</small>
                 </div>
 
@@ -156,7 +162,7 @@ $preselectPiece = $preselectPiece ?? null;
                                     <!-- Visuel miniature -->
                                     <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-muted" style="width: 64px; height: 64px; min-width: 64px; overflow: hidden;">
                                         <?php if (!empty($piece['image'])): ?>
-                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($piece['image']) ?>" alt="Pièce Zouza <?= e($piece['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($piece['image']) ?>" alt="Pièce Zouzza <?= e($piece['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
                                         <?php else: ?>
                                             <span style="font-size: 1.8rem;" aria-hidden="true">&#127851;</span>
                                         <?php endif; ?>
@@ -194,7 +200,7 @@ $preselectPiece = $preselectPiece ?? null;
                                                max="<?= (int)$box['capacite'] ?>"
                                                step="1"
                                                style="width: 52px; padding: 0.25rem; font-size: 1.15rem; background-color: var(--zouza-cream);"
-                                               aria-label="Quantité de Zouza <?= e($piece['nom']) ?>"
+                                               aria-label="Quantité de Zouzza <?= e($piece['nom']) ?>"
                                                readonly>
                                         <button class="btn btn-qty-plus shadow-sm" type="button" aria-label="Augmenter la quantité de <?= e($piece['nom']) ?>">+</button>
                                     </div>

@@ -38,19 +38,53 @@
                         <textarea class="form-control" id="description" name="description" rows="3"><?= e($box['description'] ?? '') ?></textarea>
                     </div>
 
-                    <!-- Image / Visuel existant -->
-                    <?php if (!empty($box['image'])): ?>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold d-block">Visuel actuel</label>
-                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?>" class="rounded border p-1" style="max-height: 120px; object-fit: cover;">
-                        </div>
-                    <?php endif; ?>
+                    <!-- Photos du format de boîte (jusqu'à 2 photos) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</label>
+                        <div class="row g-3">
+                            <!-- Photo 1 -->
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
+                                    <label for="image" class="form-label small fw-bold text-dark">Photo 1 (Principale)</label>
+                                    <?php if (!empty($box['image'])): ?>
+                                        <div class="mb-2 d-flex align-items-center gap-3 bg-white p-2 rounded border">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?> - Photo 1" class="rounded" style="width: 68px; height: 68px; object-fit: cover;">
+                                            <div class="small">
+                                                <div class="text-muted text-truncate" style="max-width: 150px;" title="<?= e($box['image']) ?>"><?= e($box['image']) ?></div>
+                                                <div class="form-check mt-1">
+                                                    <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
+                                                    <label class="form-check-label text-danger small" for="remove_image">Supprimer cette photo</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+                                    <input type="file" class="form-control form-control-sm mt-auto" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                                    <div class="form-text small"><?= !empty($box['image']) ? 'Choisissez un fichier pour remplacer la photo 1.' : 'Ex : boîte fermée / vue d\'ensemble.' ?></div>
+                                </div>
+                            </div>
 
-                    <!-- Remplacement de l'image -->
-                    <div class="mb-3">
-                        <label for="image" class="form-label fw-semibold"><?= !empty($box['image']) ? 'Remplacer le visuel' : 'Ajouter un visuel' ?></label>
-                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                        <div class="form-text">Laissez vide pour conserver l'image existante. Formats : JPG, PNG, WEBP (max 2 Mo).</div>
+                            <!-- Photo 2 -->
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
+                                    <label for="image_2" class="form-label small fw-bold text-dark">Photo 2 (Complémentaire)</label>
+                                    <?php if (!empty($box['image_2'])): ?>
+                                        <div class="mb-2 d-flex align-items-center gap-3 bg-white p-2 rounded border">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image_2']) ?>" alt="<?= e($box['nom']) ?> - Photo 2" class="rounded" style="width: 68px; height: 68px; object-fit: cover;">
+                                            <div class="small">
+                                                <div class="text-muted text-truncate" style="max-width: 150px;" title="<?= e($box['image_2']) ?>"><?= e($box['image_2']) ?></div>
+                                                <div class="form-check mt-1">
+                                                    <input class="form-check-input" type="checkbox" id="remove_image_2" name="remove_image_2" value="1">
+                                                    <label class="form-check-label text-danger small" for="remove_image_2">Supprimer cette photo</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+                                    <input type="file" class="form-control form-control-sm mt-auto" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp">
+                                    <div class="form-text small"><?= !empty($box['image_2']) ? 'Choisissez un fichier pour remplacer la photo 2.' : 'Ex : boîte ouverte / autre angle.' ?></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Laissez vide pour conserver les photos existantes. Formats : JPG, JPEG, PNG, WEBP (max 5 Mo par photo).</div>
                     </div>
 
                     <!-- Statut d'activation -->

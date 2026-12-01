@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SWEET ZOUZZA — BY SIRINE
+   SWEET ZOUZZA — BY CYRINE
    Feuille de Styles Front Office : Univers Gourmand, Chaleureux & Élégant
    ========================================================================== */
 
@@ -100,6 +100,25 @@ h1, h2, h3, h4, .font-serif {
 .brand-navbar {
     text-decoration: none;
     line-height: 1.1;
+    display: inline-flex;
+    align-items: center;
+}
+
+.brand-logo-img {
+    height: 48px;
+    width: auto;
+    max-height: 52px;
+    border-radius: 9px;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    object-fit: cover;
+    flex-shrink: 0;
+    margin-left: 0.4rem;
+}
+
+.brand-navbar:hover .brand-logo-img {
+    transform: scale(1.04);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
 }
 
 .brand-navbar-title {
@@ -107,8 +126,9 @@ h1, h2, h3, h4, .font-serif {
     font-size: 2.2rem;
     color: var(--zouza-choco-dark);
     display: block;
-    line-height: 0.9;
+    line-height: 0.95;
     transition: color 0.2s ease;
+    margin-bottom: 2px;
 }
 
 .brand-navbar:hover .brand-navbar-title {
@@ -145,16 +165,31 @@ h1, h2, h3, h4, .font-serif {
     border: 1.5px solid var(--zouza-border);
     background-color: var(--zouza-white);
     color: var(--zouza-choco-dark);
-    font-weight: 600;
-    border-radius: 50rem;
-    padding: 0.4rem 1rem;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 .btn-cart-nav:hover {
     background-color: var(--zouza-cream-subtle);
     border-color: var(--zouza-caramel);
     color: var(--zouza-terracotta);
+    transform: scale(1.06);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn-cart-nav .cart-icon {
+    transition: transform 0.2s ease;
+}
+
+.btn-cart-nav:hover .cart-icon {
+    transform: scale(1.1);
 }
 
 /* --- 4. Boutons Gourmands & Actions --- */
@@ -269,6 +304,13 @@ h1, h2, h3, h4, .font-serif {
 }
 
 /* Titre principal Hero : Sweet Zouzza */
+.brand-hero-title-group {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.9rem;
+    padding-right: 1.5rem;
+}
+
 .brand-hero-title {
     font-family: var(--zouza-font-brand);
     font-size: clamp(3.4rem, 8vw, 5.8rem);
@@ -278,15 +320,30 @@ h1, h2, h3, h4, .font-serif {
     text-shadow: 0 2px 12px rgba(43, 30, 22, 0.06);
 }
 
-/* Sous-titre Hero : By Sirine */
+/* Signature en bas à droite de Sweet Zouzza — Délicate & sans superposition */
+.brand-hero-signature {
+    position: absolute;
+    bottom: -0.75rem;
+    right: -0.25rem;
+    font-family: var(--zouza-font-brand);
+    font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+    color: var(--zouza-terracotta);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Sous-titre Hero : since 2008 */
 .brand-hero-subtitle {
     font-family: var(--zouza-font-body);
-    font-size: clamp(0.95rem, 2.5vw, 1.35rem);
+    font-size: clamp(0.9rem, 2.2vw, 1.25rem);
     font-weight: 700;
     letter-spacing: 0.25em;
     text-transform: uppercase;
     color: var(--zouza-caramel);
-    margin-top: 0.35rem;
+    margin-top: 0.5rem;
     margin-bottom: 1.5rem;
     position: relative;
     display: inline-block;
@@ -294,7 +351,7 @@ h1, h2, h3, h4, .font-serif {
 
 .brand-hero-subtitle::before,
 .brand-hero-subtitle::after {
-    content: "—";
+    content: "\2014";
     color: var(--zouza-gold);
     margin: 0 0.6rem;
     font-weight: 300;
@@ -473,6 +530,20 @@ h1, h2, h3, h4, .font-serif {
     margin-top: auto;
 }
 
+.footer-logo-img {
+    height: 72px;
+    width: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: transform 0.25s ease;
+    display: inline-block;
+}
+
+.footer-logo-img:hover {
+    transform: scale(1.05);
+}
+
 .footer-brand-title {
     font-family: var(--zouza-font-brand);
     font-size: 2.6rem;
@@ -645,8 +716,135 @@ h1, h2, h3, h4, .font-serif {
     color: #075985;
 }
 
-/* --- 14. Adaptations Mobiles (< 768px) --- */
+/* --- 14. Checkout, Confirmation & Récapitulatifs de Commande --- */
+.checkout-items-scroll {
+    max-height: 290px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+}
+
+.checkout-items-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.checkout-items-scroll::-webkit-scrollbar-track {
+    background: var(--zouza-cream-subtle);
+    border-radius: 4px;
+}
+
+.checkout-items-scroll::-webkit-scrollbar-thumb {
+    background: var(--zouza-border);
+    border-radius: 4px;
+}
+
+.checkout-items-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--zouza-caramel);
+}
+
+.checkout-thumb {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    min-height: 48px;
+    max-height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--zouza-cream-subtle);
+    border: 1px solid var(--zouza-border);
+}
+
+.checkout-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* --- 14b. Carrousel & Galerie Multi-Photos des Coffrets --- */
+.box-gallery-container .box-carousel-control {
+    width: 34px;
+    height: 34px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(43, 30, 22, 0.65);
+    border-radius: 50%;
+    margin: 0 10px;
+    opacity: 0.85;
+    transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    z-index: 4;
+}
+
+.box-gallery-container .box-carousel-control:hover {
+    background-color: var(--zouza-terracotta);
+    opacity: 1;
+}
+
+.box-gallery-container .box-carousel-control .carousel-control-prev-icon,
+.box-gallery-container .box-carousel-control .carousel-control-next-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.box-gallery-container .box-carousel-indicators {
+    z-index: 4;
+}
+
+.box-gallery-container .box-carousel-indicators [data-bs-target] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.55);
+    margin: 0 3px;
+}
+
+.box-gallery-container .box-carousel-indicators .active {
+    background-color: var(--zouza-terracotta);
+    border-color: #ffffff;
+    transform: scale(1.2);
+}
+
+.box-photo-count-badge {
+    background-color: rgba(43, 30, 22, 0.72);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    z-index: 4;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.box-photo-count-badge:hover {
+    background-color: var(--zouza-terracotta);
+    color: #ffffff;
+    transform: scale(1.04);
+}
+
+.box-modal-thumb-btn {
+    opacity: 0.6;
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.box-modal-thumb-btn:hover,
+.box-modal-thumb-btn.active {
+    opacity: 1;
+    border-color: var(--zouza-terracotta) !important;
+    border-width: 2px !important;
+    transform: translateY(-2px);
+}
+
+/* --- 15. Adaptations Mobiles (< 768px) --- */
 @media (max-width: 767.98px) {
+    .brand-logo-img {
+        height: 38px;
+    }
+
     .brand-navbar-title {
         font-size: 1.8rem;
     }
@@ -658,6 +856,17 @@ h1, h2, h3, h4, .font-serif {
     .hero-signature-wrapper {
         padding: 2.5rem 1.25rem;
         border-radius: 20px;
+    }
+
+    .brand-hero-title-group {
+        padding-right: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .brand-hero-signature {
+        font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+        bottom: -0.6rem;
+        right: 0;
     }
 
     .btn-mobile-full {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= htmlspecialchars($pageTitle ?? 'Connexion | Sweet Zouzza — By Sirine', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? 'Connexion | Sweet Zouzza — By Cyrine', ENT_QUOTES, 'UTF-8') ?></title>
     
     <!-- Polices Typographiques Gourmandes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
             <div class="auth-brand-signature">
                 <a href="<?= BASE_URL ?>/" class="text-decoration-none d-inline-block" title="Retour à l'accueil Sweet Zouzza">
                     <div class="auth-brand-title">Sweet Zouzza</div>
-                    <div class="auth-brand-subtitle">By Sirine</div>
+                    <div class="auth-brand-subtitle">By Cyrine</div>
                 </a>
                 <p class="text-muted small mt-2 mb-0">&#128274; Accès réservé à l'administration &bull; <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></p>
             </div>

@@ -67,20 +67,52 @@ $isActif = !empty($old) ? (!empty($old['actif'])) : ((int)$box['actif'] === 1);
                                 <textarea class="form-control" id="description" name="description" rows="3" placeholder="Présentation du coffret, recommandations..."><?= e($boxDescription) ?></textarea>
                             </div>
 
-                            <!-- Image illustrative -->
+                            <!-- Image illustrative principale -->
                             <div class="mb-3">
-                                <label for="image" class="form-label fw-semibold">Photo illustrative du coffret</label>
+                                <label for="image" class="form-label fw-semibold">Photo principale (couverture)</label>
                                 <?php if (!empty($box['image'])): ?>
                                     <div class="d-flex align-items-center gap-3 mb-2 p-2 bg-light rounded border">
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?>" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
-                                        <div class="small text-muted">
-                                            Image actuelle : <strong><?= e($box['image']) ?></strong><br>
-                                            Téléversez un nouveau fichier ci-dessous pour la remplacer.
+                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?>" class="rounded" style="width: 56px; height: 56px; object-fit: cover;">
+                                        <div class="small text-muted flex-grow-1">
+                                            <div class="text-truncate" style="max-width: 180px;" title="<?= e($box['image']) ?>"><strong><?= e($box['image']) ?></strong></div>
+                                            <div class="form-check mt-1">
+                                                <input class="form-check-input" type="checkbox" id="remove_cover_image" name="remove_cover_image" value="1">
+                                                <label class="form-check-label text-danger small" for="remove_cover_image">Supprimer la photo principale</label>
+                                            </div>
                                         </div>
                                     </div>
                                 <?php endif; ?>
                                 <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-                                <div class="form-text">JPG, PNG ou WEBP (max 2 Mo).</div>
+                                <div class="form-text">JPG, JPEG, PNG ou WEBP (max 5 Mo). Laissez vide pour conserver la couverture actuelle.</div>
+                            </div>
+
+                            <!-- Galerie de photos existantes et ajout multiple -->
+                            <div class="mb-3">
+                                <label for="gallery_images" class="form-label fw-semibold">Galerie photos supplémentaires</label>
+                                <?php if (!empty($box['gallery_images'])): ?>
+                                    <div class="p-2 bg-light rounded border mb-2">
+                                        <div class="small text-muted fw-semibold mb-2">Photos actuelles de la galerie (cochez pour supprimer) :</div>
+                                        <div class="row g-2">
+                                            <?php foreach ($box['gallery_images'] as $gImg): ?>
+                                                <?php $gId = (int)$gImg['predefined_box_image_id']; ?>
+                                                <div class="col-4">
+                                                    <label for="del_gallery_<?= $gId ?>" class="d-block border rounded bg-white p-1 text-center mb-0" style="cursor: pointer;">
+                                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($gImg['image']) ?>" alt="Galerie coffret" class="w-100 rounded mb-1" style="height: 64px; object-fit: cover;">
+                                                        <span class="d-flex align-items-center justify-content-center gap-1 small text-danger">
+                                                            <input type="checkbox" class="form-check-input mt-0" id="del_gallery_<?= $gId ?>" name="delete_gallery_images[]" value="<?= $gId ?>">
+                                                            <span style="font-size: 0.72rem;">Suppr.</span>
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                                <input type="file" class="form-control" id="gallery_images" name="gallery_images[]" accept=".jpg,.jpeg,.png,.webp" multiple data-preview-target="#galleryPreviewContainer">
+                                <div class="form-text">
+                                    Ajoutez une ou plusieurs nouvelles photos (maintenez <kbd>Ctrl</kbd>). Formats : JPG, PNG, WEBP (max 5 Mo/photo).
+                                </div>
+                                <div id="galleryPreviewContainer" class="d-flex flex-wrap gap-2 mt-2"></div>
                             </div>
 
                             <!-- Statut Actif -->

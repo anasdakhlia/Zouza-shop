@@ -8,7 +8,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
         <h1 class="h3 fw-bold text-dark mb-1">Mon Historique de Commandes</h1>
-        <p class="text-muted small mb-0">Retrouvez toutes vos commandes de Zouzas et suivez leur statut.</p>
+        <p class="text-muted small mb-0">Retrouvez toutes vos commandes de Zouzzas et suivez leur statut.</p>
     </div>
     <a href="<?= BASE_URL ?>/products" class="btn btn-sm btn-outline-secondary">
         Nouvelle commande &rarr;
@@ -22,7 +22,7 @@
             <h2 class="h4 text-dark mb-2">Aucune commande enregistrée</h2>
             <p class="text-muted mb-4">Vous n'avez pas encore passé de commande avec votre compte client.</p>
             <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2">
-                Découvrir nos Zouzas artisanales &rarr;
+                Découvrir nos Zouzzas artisanales &rarr;
             </a>
         </div>
     </div>
@@ -76,11 +76,11 @@
                                         </span>
                                     <?php elseif ($predefinedBoxesCount > 0 && $customBoxesCount === 0): ?>
                                         <span class="badge badge-gold rounded-pill" style="font-size: 0.68rem;">
-                                            &#127873; Coffret Prédéfini
+                                            Coffret Prédéfini
                                         </span>
                                     <?php elseif ($totalBoxesCount > 0): ?>
                                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                                            &#127852; Coffret
+                                            Coffret
                                         </span>
                                     <?php endif; ?>
                                 </div>

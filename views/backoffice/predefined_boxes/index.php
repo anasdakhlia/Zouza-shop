@@ -39,10 +39,19 @@
                             <tr>
                                 <!-- Visuel -->
                                 <td class="ps-4">
-                                    <?php if (!empty($b['image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($b['image']) ?>" alt="<?= e($b['nom']) ?>" class="rounded shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
-                                    <?php elseif (!empty($b['box_image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($b['box_image']) ?>" alt="<?= e($b['nom']) ?>" class="rounded shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
+                                    <?php
+                                    $ownPhotosCount = (!empty($b['image']) ? 1 : 0) + count($b['gallery_images'] ?? []);
+                                    $thumbImage = !empty($b['all_images'][0]) ? $b['all_images'][0] : (!empty($b['image']) ? $b['image'] : ($b['box_image'] ?? ''));
+                                    ?>
+                                    <?php if ($thumbImage !== ''): ?>
+                                        <div class="position-relative d-inline-block">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($thumbImage) ?>" alt="<?= e($b['nom']) ?>" class="rounded shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
+                                            <?php if ($ownPhotosCount > 1): ?>
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;" title="<?= $ownPhotosCount ?> photos configurées">
+                                                    <?= $ownPhotosCount ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
                                     <?php else: ?>
                                         <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; font-size: 1.3rem;">
                                             &#127873;

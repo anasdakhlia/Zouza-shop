@@ -71,7 +71,7 @@
                                id="image"
                                name="image"
                                accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">Laisser vide pour conserver la photo existante.</div>
+                        <div class="form-text">Laisser vide pour conserver la photo existante. Formats : JPG, JPEG, PNG, WEBP (Max 5 Mo).</div>
                     </div>
                 </div>
 

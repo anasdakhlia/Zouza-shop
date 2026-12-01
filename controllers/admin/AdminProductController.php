@@ -18,7 +18,7 @@ class AdminProductController extends Controller
     // Configuration des téléversements d'images
     private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
     private const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    private const MAX_FILE_SIZE      = 2 * 1024 * 1024; // 2 Mo
+    private const MAX_FILE_SIZE      = 5 * 1024 * 1024; // 5 Mo (adapté aux photos smartphone JPG/PNG/WEBP)
 
     public function __construct()
     {
@@ -293,11 +293,11 @@ class AdminProductController extends Controller
             ];
         }
 
-        // 2. Vérification de la taille maximale (2 Mo)
+        // 2. Vérification de la taille maximale (5 Mo)
         if ($file['size'] > self::MAX_FILE_SIZE) {
             return [
                 'success' => false,
-                'error'   => 'L\'image ne doit pas dépasser 2 Mo.',
+                'error'   => 'L\'image ne doit pas dépasser 5 Mo.',
             ];
         }
 

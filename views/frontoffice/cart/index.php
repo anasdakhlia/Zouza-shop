@@ -1,7 +1,7 @@
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/products" class="text-decoration-none text-zouza">Nos Zouzas</a></li>
+        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/products" class="text-decoration-none text-zouza">Nos Zouzzas</a></li>
         <li class="breadcrumb-item active" aria-current="page">Mon Panier</li>
     </ol>
 </nav>
@@ -29,13 +29,13 @@
             <p class="text-muted mb-4">Découvrez nos coffrets prédéfinis prêts à offrir, composez votre boîte sur-mesure ou parcourez nos délices artisanaux.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2 fs-6">
-                    &#129367; Découvrir nos créations &rarr;
+                    Découvrir nos créations &rarr;
                 </a>
                 <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza-caramel px-4 py-2 fs-6">
-                    &#127873; Coffrets Prédéfinis
+                    Coffrets Prédéfinis
                 </a>
                 <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza-outline px-4 py-2 fs-6">
-                    &#127852; Composer un coffret
+                    Composer un coffret
                 </a>
             </div>
         </div>
@@ -78,7 +78,7 @@
                                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                                         <span class="fw-bold text-dark fs-6"><?= e($item['nom']) ?></span>
                                                         <span class="badge badge-zouza small px-2 py-1 rounded-pill">
-                                                            &#127873; <?= (int)$item['box_capacite'] ?> pièces
+                                                            <?= (int)$item['box_capacite'] ?> pièces
                                                         </span>
                                                         <span class="badge bg-secondary-subtle text-secondary border small px-2 py-1 rounded-pill">
                                                             Signature (Format : <?= e($item['box_nom']) ?>)
@@ -146,8 +146,9 @@
                                     <tr class="align-middle">
                                         <td class="ps-4">
                                             <div class="d-flex align-items-start gap-3">
-                                                <?php if (!empty($item['box']['image'])): ?>
-                                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box']['image']) ?>"
+                                                <?php $customBoxImg = !empty($item['box']['image']) ? $item['box']['image'] : ($item['box']['image_2'] ?? null); ?>
+                                                <?php if (!empty($customBoxImg)): ?>
+                                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($customBoxImg) ?>"
                                                          alt="<?= e($item['box_nom']) ?>"
                                                          class="rounded-3 border"
                                                          style="width: 58px; height: 58px; object-fit: cover;">

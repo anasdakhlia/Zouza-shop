@@ -7,9 +7,9 @@ $preselectPiece = $preselectPiece ?? null;
     <!-- En-tête de la page -->
     <div class="text-center mb-5">
         <span class="badge badge-caramel px-3 py-2 rounded-pill small mb-2 d-inline-block">
-            &#127856; Haute Pâtisserie Tunisienne &bull; Sweet Zouzza By Sirine
+            &#127856; Haute Pâtisserie Tunisienne &bull; Sweet Zouzza By Cyrine
         </span>
-        <h1 class="display-5 fw-bold text-dark mb-3">Nos Coffrets de Zouza</h1>
+        <h1 class="display-5 fw-bold text-dark mb-3">Nos Coffrets de Zouzza</h1>
         <p class="lead text-muted mx-auto" style="max-width: 720px;">
             Dégustez nos assortiments signatures prêts à offrir imaginés par nos maîtres pâtissiers, ou composez votre boîte sur-mesure pièce par pièce dans notre atelier de confection.
         </p>
@@ -17,10 +17,10 @@ $preselectPiece = $preselectPiece ?? null;
         <!-- Sélecteur rapide de section -->
         <div class="d-inline-flex flex-wrap justify-content-center gap-2 p-2 bg-white rounded-pill shadow-sm border border-zouza mt-2">
             <a href="#predefined-boxes" class="btn btn-sm btn-zouza px-3 py-2 rounded-pill">
-                &#127873; Coffrets Prêts à Offrir (<?= count($predefinedBoxes) ?>)
+                Coffrets Prêts à Offrir (<?= count($predefinedBoxes) ?>)
             </a>
             <a href="#custom-boxes" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill">
-                &#127852; Atelier Sur-Mesure (<?= count($boxes) ?> formats)
+                Atelier Sur-Mesure (<?= count($boxes) ?> formats)
             </a>
         </div>
     </div>
@@ -32,7 +32,7 @@ $preselectPiece = $preselectPiece ?? null;
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2 border-bottom pb-3">
             <div>
                 <span class="badge badge-gold px-3 py-1 rounded-pill small mb-1 d-inline-block">
-                    &#127873; Sélections du Chef
+                    Sélections du Chef
                 </span>
                 <h2 class="h3 fw-bold text-dark mb-1">Nos Coffrets Signatures Prédéfinis</h2>
                 <p class="text-muted small mb-0">Des recettes équilibrées confectionnées avec soin, prêtes à être commandées et savourées.</p>
@@ -65,30 +65,20 @@ $preselectPiece = $preselectPiece ?? null;
                 <?php foreach ($predefinedBoxes as $pb): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 card-zouza card-hover overflow-hidden d-flex flex-column bg-white">
-                            <!-- Visuel du coffret -->
-                            <div class="position-relative product-image-container text-center" style="height: 220px; overflow: hidden;">
-                                <?php if (!empty($pb['image'])): ?>
-                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($pb['image']) ?>"
-                                         alt="Coffret prédéfini <?= e($pb['nom']) ?>"
-                                         class="w-100 h-100"
-                                         style="object-fit: cover;">
-                                <?php elseif (!empty($pb['box_image'])): ?>
-                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($pb['box_image']) ?>"
-                                         alt="Coffret prédéfini <?= e($pb['nom']) ?>"
-                                         class="w-100 h-100"
-                                         style="object-fit: cover;">
-                                <?php else: ?>
-                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted" role="img" aria-label="Coffret prédéfini <?= e($pb['nom']) ?>">
-                                        <span style="font-size: 3.5rem;" aria-hidden="true">&#127873;</span>
-                                        <small class="text-secondary mt-1">Sélection Signature</small>
-                                    </div>
-                                <?php endif; ?>
-
-                                <!-- Badge Capacité dynamique -->
-                                <span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm">
-                                    &#127873; <?= (int)$pb['box_capacite'] ?> pièces
-                                </span>
-                            </div>
+                            <!-- Visuel / Carrousel multi-photos du coffret -->
+                            <?php
+                            $carouselId = 'pb-index-carousel-' . (int)$pb['predefined_box_id'];
+                            $carouselImages = !empty($pb['all_images'])
+                                ? $pb['all_images']
+                                : array_values(array_filter([$pb['image'] ?? null, $pb['box_image'] ?? null, $pb['box_image_2'] ?? null]));
+                            $carouselAlt = 'Coffret prédéfini ' . $pb['nom'];
+                            $carouselTitle = $pb['nom'] . ' (' . (int)$pb['box_capacite'] . ' pièces)';
+                            $carouselFallbackIcon = '&#127873;';
+                            $carouselFallbackLabel = 'Sélection Signature';
+                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">' . (int)$pb['box_capacite'] . ' pièces</span>';
+                            $carouselHeight = '220px';
+                            include __DIR__ . '/_box_carousel.php';
+                            ?>
 
                             <!-- Corps de la carte -->
                             <div class="card-body p-4 d-flex flex-column">
@@ -237,7 +227,7 @@ $preselectPiece = $preselectPiece ?? null;
                         <p class="text-muted mb-4">Nos maîtres pâtissiers préparent de nouveaux formats. En attendant, découvrez notre catalogue de délices prêts à déguster.</p>
                         <div>
                             <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2">
-                                &#129367; Parcourir nos Zouzas &rarr;
+                                Parcourir nos Zouzzas &rarr;
                             </a>
                         </div>
                     </div>
@@ -248,24 +238,18 @@ $preselectPiece = $preselectPiece ?? null;
                 <?php foreach ($boxes as $box): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 card-zouza card-hover overflow-hidden d-flex flex-column bg-white">
-                            <!-- Visuel du coffret -->
-                            <div class="position-relative product-image-container text-center" style="height: 220px; overflow: hidden;">
-                                <?php if (!empty($box['image'])): ?>
-                                    <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>"
-                                         alt="Format de coffret <?= e($box['nom']) ?> (<?= (int)$box['capacite'] ?> pièces)"
-                                         class="w-100 h-100"
-                                         style="object-fit: cover;">
-                                <?php else: ?>
-                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted" role="img" aria-label="Format de coffret <?= e($box['nom']) ?> (<?= (int)$box['capacite'] ?> pièces)">
-                                        <span style="font-size: 3.5rem;" aria-hidden="true">&#127852;</span>
-                                        <small class="text-secondary mt-1">Coffret Artisanal</small>
-                                    </div>
-                                <?php endif; ?>
-                                <!-- Badge Capacité dynamique -->
-                                <span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm">
-                                    &#127852; <?= (int)$box['capacite'] ?> pièces
-                                </span>
-                            </div>
+                            <!-- Visuel / Carrousel 2 photos du format de coffret -->
+                            <?php
+                            $carouselId = 'box-index-carousel-' . (int)$box['box_id'];
+                            $carouselImages = array_values(array_filter([$box['image'] ?? null, $box['image_2'] ?? null]));
+                            $carouselAlt = 'Format de coffret ' . $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces)';
+                            $carouselTitle = $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces)';
+                            $carouselFallbackIcon = '&#127852;';
+                            $carouselFallbackLabel = 'Coffret Artisanal';
+                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">&#127852; ' . (int)$box['capacite'] . ' pièces</span>';
+                            $carouselHeight = '220px';
+                            include __DIR__ . '/_box_carousel.php';
+                            ?>
 
                             <!-- Corps de la carte -->
                             <div class="card-body p-4 d-flex flex-column">

@@ -25,7 +25,7 @@ class PredefinedBox extends Model
         $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
                        b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
-                       b.actif AS box_actif,
+                       b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
                 INNER JOIN boxes b ON pb.box_id = b.box_id
@@ -41,13 +41,9 @@ class PredefinedBox extends Model
         $stmt = $this->db->query($sql);
         $boxes = $stmt->fetchAll();
 
-        // Enrichir chaque coffret avec sa composition et son prix calculé
+        // Enrichir chaque coffret avec sa composition, son prix calculé et sa galerie photos
         foreach ($boxes as &$box) {
-            $items = $this->getItems((int)$box['predefined_box_id']);
-            $box['items'] = $items;
-            $box['prix_total'] = $this->calculateTotalPrice($items);
-            $box['prix_total_millimes'] = $this->calculateTotalPriceMillimes($items);
-            $box['is_available'] = $this->checkItemsAvailability($items, (int)$box['actif'], (int)$box['box_actif']);
+            $box = $this->hydrateBox($box);
         }
         unset($box);
 
@@ -86,7 +82,7 @@ class PredefinedBox extends Model
         $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
                        b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
-                       b.actif AS box_actif,
+                       b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
                 INNER JOIN boxes b ON pb.box_id = b.box_id
@@ -103,13 +99,7 @@ class PredefinedBox extends Model
             return null;
         }
 
-        $items = $this->getItems((int)$box['predefined_box_id']);
-        $box['items'] = $items;
-        $box['prix_total'] = $this->calculateTotalPrice($items);
-        $box['prix_total_millimes'] = $this->calculateTotalPriceMillimes($items);
-        $box['is_available'] = $this->checkItemsAvailability($items, (int)$box['actif'], (int)$box['box_actif']);
-
-        return $box;
+        return $this->hydrateBox($box);
     }
 
     /**
@@ -123,7 +113,7 @@ class PredefinedBox extends Model
         $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
                        b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
-                       b.actif AS box_actif,
+                       b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
                 INNER JOIN boxes b ON pb.box_id = b.box_id
@@ -140,13 +130,172 @@ class PredefinedBox extends Model
             return null;
         }
 
-        $items = $this->getItems((int)$box['predefined_box_id']);
+        return $this->hydrateBox($box);
+    }
+
+    /**
+     * Enrichit un coffret avec sa composition, son prix calculé, sa disponibilité et ses photos.
+     *
+     * @param array $box
+     * @return array
+     */
+    private function hydrateBox(array $box): array
+    {
+        $pbId = (int)$box['predefined_box_id'];
+        $items = $this->getItems($pbId);
+        $galleryImages = $this->getGalleryImages($pbId);
+
         $box['items'] = $items;
         $box['prix_total'] = $this->calculateTotalPrice($items);
         $box['prix_total_millimes'] = $this->calculateTotalPriceMillimes($items);
         $box['is_available'] = $this->checkItemsAvailability($items, (int)$box['actif'], (int)$box['box_actif']);
+        $box['gallery_images'] = $galleryImages;
+        $box['all_images'] = $this->buildAllImages($box, $galleryImages);
 
         return $box;
+    }
+
+    /**
+     * Construit la liste ordonnée des visuels affichables pour le front-office.
+     * Priorité aux photos propres du coffret prédéfini (couverture + galerie),
+     * sinon repli sur les photos du format de boîte associé.
+     *
+     * @param array $box
+     * @param array $galleryImages
+     * @return array Liste de noms de fichiers
+     */
+    private function buildAllImages(array $box, array $galleryImages): array
+    {
+        $images = [];
+
+        if (!empty($box['image'])) {
+            $images[] = $box['image'];
+        }
+
+        foreach ($galleryImages as $gImg) {
+            if (!empty($gImg['image']) && !in_array($gImg['image'], $images, true)) {
+                $images[] = $gImg['image'];
+            }
+        }
+
+        if (empty($images)) {
+            if (!empty($box['box_image'])) {
+                $images[] = $box['box_image'];
+            }
+            if (!empty($box['box_image_2']) && !in_array($box['box_image_2'], $images, true)) {
+                $images[] = $box['box_image_2'];
+            }
+        }
+
+        return $images;
+    }
+
+    /**
+     * Récupère toutes les photos additionnelles (galerie) d'un coffret prédéfini.
+     *
+     * @param int $predefinedBoxId
+     * @return array
+     */
+    public function getGalleryImages(int $predefinedBoxId): array
+    {
+        $sql = "SELECT predefined_box_image_id, predefined_box_id, image, sort_order, created_at
+                FROM predefined_box_images
+                WHERE predefined_box_id = :id
+                ORDER BY sort_order ASC, predefined_box_image_id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $predefinedBoxId]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Ajoute une ou plusieurs photos à la galerie d'un coffret prédéfini.
+     *
+     * @param int $predefinedBoxId
+     * @param array $filenames Liste des noms de fichiers enregistrés dans uploads/boxes/
+     * @return void
+     */
+    public function addGalleryImages(int $predefinedBoxId, array $filenames): void
+    {
+        if (empty($filenames)) {
+            return;
+        }
+
+        $maxStmt = $this->db->prepare("SELECT COALESCE(MAX(sort_order), 0) FROM predefined_box_images WHERE predefined_box_id = :id");
+        $maxStmt->execute([':id' => $predefinedBoxId]);
+        $order = (int)$maxStmt->fetchColumn();
+
+        $insertStmt = $this->db->prepare(
+            "INSERT INTO predefined_box_images (predefined_box_id, image, sort_order, created_at)
+             VALUES (:pb_id, :image, :sort_order, NOW())"
+        );
+
+        foreach ($filenames as $filename) {
+            $clean = trim((string)$filename);
+            if ($clean === '') {
+                continue;
+            }
+            $order++;
+            $insertStmt->execute([
+                ':pb_id'      => $predefinedBoxId,
+                ':image'      => $clean,
+                ':sort_order' => $order,
+            ]);
+        }
+    }
+
+    /**
+     * Récupère les noms de fichiers pour une sélection d'IDs d'images appartenant à un coffret.
+     *
+     * @param int $predefinedBoxId
+     * @param array $imageIds
+     * @return array Liste des noms de fichiers
+     */
+    public function getGalleryFilenamesByIds(int $predefinedBoxId, array $imageIds): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $imageIds), fn($id) => $id > 0)));
+        if (empty($cleanIds)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
+        $params = array_merge([$predefinedBoxId], $cleanIds);
+
+        $selectStmt = $this->db->prepare(
+            "SELECT image FROM predefined_box_images WHERE predefined_box_id = ? AND predefined_box_image_id IN ({$placeholders})"
+        );
+        $selectStmt->execute($params);
+        return $selectStmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * Supprime de la base des photos de galerie sélectionnées et retourne leurs noms de fichiers
+     * pour permettre le nettoyage physique sur disque.
+     *
+     * @param int $predefinedBoxId
+     * @param array $imageIds Liste d'identifiants predefined_box_image_id
+     * @return array Liste des noms de fichiers supprimés
+     */
+    public function deleteGalleryImagesByIds(int $predefinedBoxId, array $imageIds): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $imageIds), fn($id) => $id > 0)));
+        if (empty($cleanIds)) {
+            return [];
+        }
+
+        $deletedFilenames = $this->getGalleryFilenamesByIds($predefinedBoxId, $cleanIds);
+
+        if (!empty($deletedFilenames)) {
+            $placeholders = implode(',', array_fill(0, count($cleanIds), '?'));
+            $params = array_merge([$predefinedBoxId], $cleanIds);
+            $deleteStmt = $this->db->prepare(
+                "DELETE FROM predefined_box_images WHERE predefined_box_id = ? AND predefined_box_image_id IN ({$placeholders})"
+            );
+            $deleteStmt->execute($params);
+        }
+
+        return $deletedFilenames;
     }
 
     /**
@@ -320,10 +469,11 @@ class PredefinedBox extends Model
      *
      * @param array $data ['box_id', 'nom', 'description', 'image', 'actif']
      * @param array $items [['product_id' => X, 'quantite' => Y], ...]
+     * @param array $galleryImages Liste optionnelle de noms de fichiers de galerie
      * @return int Identifiant du coffret créé
      * @throws Exception En cas d'erreur ou d'annulation
      */
-    public function create(array $data, array $items): int
+    public function create(array $data, array $items, array $galleryImages = []): int
     {
         $nom         = trim($data['nom'] ?? '');
         $boxId       = (int)($data['box_id'] ?? 0);
@@ -374,6 +524,10 @@ class PredefinedBox extends Model
                 ]);
             }
 
+            if (!empty($galleryImages)) {
+                $this->addGalleryImages($predefinedBoxId, $galleryImages);
+            }
+
             if ($shouldCommit) {
                 $this->db->commit();
             }
@@ -387,17 +541,24 @@ class PredefinedBox extends Model
     }
 
     /**
-     * Met à jour un coffret prédéfini existant et sa composition
+     * Met à jour un coffret prédéfini existant, sa composition et sa galerie photos
      * dans une transaction PDO atomique.
      *
      * @param int $predefinedBoxId
      * @param array $data ['box_id', 'nom', 'description', 'image' (optionnel), 'actif']
      * @param array $items [['product_id' => X, 'quantite' => Y], ...]
+     * @param array $addGalleryImages Nouvelles photos de galerie à ajouter
+     * @param array $deleteGalleryIds IDs de photos de galerie à supprimer
      * @return bool
      * @throws Exception
      */
-    public function update(int $predefinedBoxId, array $data, array $items): bool
-    {
+    public function update(
+        int $predefinedBoxId,
+        array $data,
+        array $items,
+        array $addGalleryImages = [],
+        array $deleteGalleryIds = []
+    ): bool {
         $existing = $this->getById($predefinedBoxId);
         if (!$existing) {
             throw new InvalidArgumentException("Coffret prédéfini introuvable (ID: {$predefinedBoxId}).");
@@ -470,6 +631,14 @@ class PredefinedBox extends Model
                     ':product_id' => $item['product_id'],
                     ':quantite'   => $item['quantite'],
                 ]);
+            }
+
+            if (!empty($deleteGalleryIds)) {
+                $this->deleteGalleryImagesByIds($predefinedBoxId, $deleteGalleryIds);
+            }
+
+            if (!empty($addGalleryImages)) {
+                $this->addGalleryImages($predefinedBoxId, $addGalleryImages);
             }
 
             if ($shouldCommit) {

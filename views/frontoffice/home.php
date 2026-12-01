@@ -1,18 +1,30 @@
 <div class="row justify-content-center">
     <div class="col-lg-10 col-xl-9 text-center">
-        <!-- Zone Centrale du Hero : Identité de marque Sweet Zouzza — By Sirine -->
+        <!-- Zone Centrale du Hero : Identité de marque Sweet Zouzza — By Cyrine -->
         <div class="hero-signature-wrapper mb-5 text-center">
             <!-- Filigrane discret d'arrière-plan -->
             <div class="watermark-signature" aria-hidden="true">Sweet Zouzza</div>
 
             <div class="hero-content py-3 py-md-4">
-                <span class="badge badge-caramel px-3 py-2 rounded-pill small mb-3 d-inline-block">
-                    &#127856; Haute Pâtisserie Artisanale &bull; Confection Tunisienne
-                </span>
+                <!-- Badge supérieur centré sur sa propre ligne -->
+                <div class="mb-3 text-center">
+                    <span class="badge badge-caramel px-3 py-2 rounded-pill small d-inline-block">
+                        &#127856; Haute Pâtisserie Artisanale &bull; Confection Tunisienne
+                    </span>
+                </div>
 
-                <!-- Titre & Sous-titre centraux strictement formatés -->
-                <h1 class="brand-hero-title mb-0">Sweet Zouzza</h1>
-                <div class="brand-hero-subtitle">By Sirine</div>
+                <!-- Titre Sweet Zouzza centré avec signature by Cyrine en bas à droite -->
+                <div class="d-flex justify-content-center mb-1">
+                    <div class="brand-hero-title-group position-relative d-inline-block">
+                        <h1 class="brand-hero-title mb-0">Sweet Zouzza</h1>
+                        <span class="brand-hero-signature">by Cyrine</span>
+                    </div>
+                </div>
+
+                <!-- Sous-titre centré : — SINCE 2008 — -->
+                <div class="text-center mb-3">
+                    <div class="brand-hero-subtitle mb-0">since 2008</div>
+                </div>
 
                 <p class="lead text-muted mx-auto mb-4 px-md-4" style="max-width: 640px; font-size: 1.05rem;">
                     L'alliance subtile d'une pâte sablée croustillante aux formes de noix, garnie d'amandes torréfiées, pistaches fraîches et chocolat fondant d'exception.
@@ -21,13 +33,13 @@
                 <!-- Boutons d'Action Gourmands -->
                 <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
                     <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-3 fs-6 shadow-sm">
-                        &#129367; Découvrir nos Zouzas &rarr;
+                        Découvrir nos Zouzzas &rarr;
                     </a>
                     <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza-caramel px-4 py-3 fs-6 shadow-sm">
-                        &#127873; Coffrets Prédéfinis &rarr;
+                        Coffrets Prédéfinis &rarr;
                     </a>
                     <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza-outline px-4 py-3 fs-6">
-                        &#127852; Composer un coffret sur-mesure &rarr;
+                        Composer un coffret sur-mesure &rarr;
                     </a>
                 </div>
 
@@ -37,7 +49,7 @@
                     <span class="text-muted d-none d-sm-inline">&bull;</span>
                     <span class="text-success">&#10003; Confection fraîche du jour</span>
                     <span class="text-muted d-none d-sm-inline">&bull;</span>
-                    <span class="text-success">&#10003; Livraison soignée &bull; Zouza Shop</span>
+                    <span class="text-success">&#10003; Livraison soignée &bull; Zouzza Shop</span>
                 </div>
             </div>
         </div>
@@ -48,7 +60,7 @@
                 <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                     <div class="mb-2">
                         <span class="badge badge-gold px-3 py-1 rounded-pill small">
-                            &#127873; Prêts à Offrir
+                            Prêts à Offrir
                         </span>
                     </div>
                     <h2 class="h5 fw-bold text-dark mb-2">Coffrets Prédéfinis Signatures</h2>
@@ -65,7 +77,7 @@
                 <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                     <div class="mb-2">
                         <span class="badge badge-caramel px-3 py-1 rounded-pill small">
-                            &#127852; Atelier Sur-Mesure
+                            Atelier Sur-Mesure
                         </span>
                     </div>
                     <h2 class="h5 fw-bold text-dark mb-2">Composez votre Coffret</h2>
@@ -82,7 +94,7 @@
                 <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                     <div class="mb-2">
                         <span class="badge badge-zouza px-3 py-1 rounded-pill small">
-                            &#129367; Catalogue & Pièces
+                            Catalogue & Pièces
                         </span>
                     </div>
                     <h2 class="h5 fw-bold text-dark mb-2">Nos Délices & Pièces</h2>
