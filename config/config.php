@@ -32,17 +32,21 @@ if (!defined('APP_CURRENCY_SYMBOL'))   define('APP_CURRENCY_SYMBOL', 'DT');
 
 // 4. Detection dynamique de l'URL de base (compatible XAMPP sous-dossier ou VirtualHost)
 if (!defined('BASE_URL')) {
-    $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $rawDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
-    $scriptDir = str_replace('\\', '/', $rawDir);
-    if ($scriptDir === '.' || $scriptDir === '/') {
-        $scriptDir = '';
-    } elseif ($scriptDir !== '' && !str_starts_with($scriptDir, '/')) {
-        $scriptDir = '/' . $scriptDir;
+    if (PHP_SAPI === 'cli') {
+        define('BASE_URL', 'http://localhost');
+    } else {
+        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $rawDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
+        $scriptDir = str_replace('\\', '/', $rawDir);
+        if ($scriptDir === '.' || $scriptDir === '/') {
+            $scriptDir = '';
+        } elseif ($scriptDir !== '' && !str_starts_with($scriptDir, '/')) {
+            $scriptDir = '/' . $scriptDir;
+        }
+        $baseUrl = rtrim($protocol . $host . $scriptDir, '/');
+        define('BASE_URL', $baseUrl);
     }
-    $baseUrl = rtrim($protocol . $host . $scriptDir, '/');
-    define('BASE_URL', $baseUrl);
 }
 
 // 5. Parametres par defaut de la base de donnees (XAMPP standard)

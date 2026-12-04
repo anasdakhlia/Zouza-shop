@@ -8,18 +8,24 @@
  */
 
 require_once __DIR__ . '/../../core/Controller.php';
+require_once __DIR__ . '/../../core/OrderNotificationService.php';
 require_once __DIR__ . '/../../models/Order.php';
+require_once __DIR__ . '/../../models/WhatsAppNotification.php';
 
 class AdminOrderController extends Controller
 {
     private Order $orderModel;
+    private WhatsAppNotification $notifModel;
+    private OrderNotificationService $notificationService;
 
     public function __construct()
     {
         // 1. Exige impérativement le rôle administrateur pour l'ensemble des actions
         $this->requireAdmin();
 
-        $this->orderModel = new Order();
+        $this->orderModel          = new Order();
+        $this->notifModel          = new WhatsAppNotification();
+        $this->notificationService = new OrderNotificationService($this->orderModel, null, $this->notifModel);
     }
 
     /**
@@ -72,11 +78,14 @@ class AdminOrderController extends Controller
             return;
         }
 
+        $whatsappNotifications = $this->notifModel->getByOrderId((int)$orderId);
+
         $this->render('backoffice/orders/show', [
-            'pageTitle'       => 'Détail Commande #' . $order['reference'] . ' | ' . APP_NAME,
-            'order'           => $order,
-            'allowedStatuses' => Order::ALLOWED_STATUSES,
-            'statusLabels'    => Order::STATUS_LABELS,
+            'pageTitle'             => 'Détail Commande #' . $order['reference'] . ' | ' . APP_NAME,
+            'order'                 => $order,
+            'allowedStatuses'       => Order::ALLOWED_STATUSES,
+            'statusLabels'          => Order::STATUS_LABELS,
+            'whatsappNotifications' => $whatsappNotifications,
         ], 'admin');
     }
 
@@ -110,9 +119,23 @@ class AdminOrderController extends Controller
         }
 
         try {
+            $previousStatus = (string)($order['statut'] ?? '');
             $this->orderModel->updateStatus($orderId, $newStatus);
             $label = Order::STATUS_LABELS[$newStatus] ?? $newStatus;
             Session::setFlash('success', "Le statut de la commande #{$order['reference']} a été mis à jour avec succès : {$label}.");
+
+            if ($previousStatus !== $newStatus) {
+                try {
+                    $notifRes = $this->notificationService->handleOrderStatusChange((int)$orderId, $previousStatus, $newStatus);
+                    if (in_array($notifRes['action'], ['processed', 'skipped', 'duplicate_prevented'], true)) {
+                        $waStatusLabel = WhatsAppNotification::STATUS_LABELS[$notifRes['status']] ?? (string)($notifRes['status'] ?? '');
+                        $prefix        = $waStatusLabel !== '' ? "WhatsApp ({$waStatusLabel}) : " : 'WhatsApp : ';
+                        Session::setFlash('info', $prefix . $notifRes['message']);
+                    }
+                } catch (Throwable $notifEx) {
+                    error_log('Erreur déclenchement notification WhatsApp : ' . $notifEx->getMessage());
+                }
+            }
         } catch (Throwable $e) {
             error_log('Erreur lors du changement de statut de commande : ' . $e->getMessage());
             Session::setFlash('error', 'Une erreur est survenue lors de la mise à jour du statut.');

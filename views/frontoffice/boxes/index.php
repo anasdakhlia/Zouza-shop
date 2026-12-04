@@ -110,7 +110,7 @@ $preselectPiece = $preselectPiece ?? null;
                                                         <?= e($item['product_nom']) ?>
                                                     </span>
                                                     <span class="text-muted text-xs">
-                                                        <?= formatPrice($item['product_prix']) ?> / pc
+                                                        <?= Money::format((string)$item['product_prix']) ?> / pc
                                                     </span>
                                                 </li>
                                             <?php endforeach; ?>
@@ -123,7 +123,7 @@ $preselectPiece = $preselectPiece ?? null;
                                     <div class="d-flex align-items-baseline justify-content-between mb-2">
                                         <span class="text-muted small">Prix total du coffret :</span>
                                         <span class="h4 fw-bold price-tag mb-0">
-                                            <?= formatPrice($pb['prix_total']) ?>
+                                            <?= Money::format((string)$pb['prix_total']) ?>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between text-muted text-xs" style="font-size: 0.78rem;">
@@ -180,7 +180,7 @@ $preselectPiece = $preselectPiece ?? null;
                 <div class="d-flex align-items-center gap-2">
                     <span class="fs-4">&#127852;</span>
                     <div>
-                        <strong class="text-dark">Pièce présélectionnée : <?= e($preselectPiece['nom']) ?> (<?= formatPrice($preselectPiece['prix']) ?> / pièce)</strong>
+                        <strong class="text-dark">Pièce présélectionnée : <?= e($preselectPiece['nom']) ?> (<?= Money::format((string)$preselectPiece['prix']) ?> / pièce)</strong>
                         <div class="small text-muted">Choisissez un format de boîte ci-dessous pour démarrer votre composition avec cette pièce.</div>
                     </div>
                 </div>
@@ -190,27 +190,27 @@ $preselectPiece = $preselectPiece ?? null;
         <!-- Étapes du parcours de personnalisation -->
         <div class="row g-3 justify-content-center mb-4 text-start">
             <div class="col-md-4">
-                <div class="card border-0 bg-light rounded-4 p-3 h-100 shadow-none">
+                <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge bg-primary rounded-circle px-2 py-1">1</span>
+                        <span class="badge bg-zouza rounded-circle px-2 py-1">1</span>
                         <strong class="text-dark small">Choisissez le format</strong>
                     </div>
                     <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Sélectionnez la boîte adaptée à votre gourmandise (6, 12 pièces ou plus).</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 bg-light rounded-4 p-3 h-100 shadow-none">
+                <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge bg-primary rounded-circle px-2 py-1">2</span>
+                        <span class="badge bg-zouza rounded-circle px-2 py-1">2</span>
                         <strong class="text-dark small">Garnissez vos parfums</strong>
                     </div>
                     <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Répartissez librement vos saveurs préférées à la pièce près.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 bg-light rounded-4 p-3 h-100 shadow-none">
+                <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge bg-primary rounded-circle px-2 py-1">3</span>
+                        <span class="badge bg-zouza rounded-circle px-2 py-1">3</span>
                         <strong class="text-dark small">Dégustez la fraîcheur</strong>
                     </div>
                     <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Votre coffret est préparé artisanalement à la commande.</p>

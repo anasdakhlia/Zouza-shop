@@ -1,8 +1,28 @@
+<?php
+$trackingToken      = $trackingToken ?? '';
+$trackingUrl        = $trackingUrl ?? (BASE_URL . '/orders/detail?ref=' . urlencode((string)$order['reference']));
+$hasPersistentToken = !empty($hasPersistentToken);
+
+$st = (string)($order['statut'] ?? 'pending');
+$stLabel = Order::STATUS_LABELS[$st] ?? ucfirst($st);
+
+$steps = [
+    'pending'   => ['label' => 'En attente', 'icon' => '1'],
+    'confirmed' => ['label' => 'Confirmée', 'icon' => '2'],
+    'preparing' => ['label' => 'En préparation', 'icon' => '3'],
+    'ready'     => ['label' => ($order['type_livraison'] === 'a_emporter' ? 'Prête au retrait' : 'Prête'), 'icon' => '4'],
+    'delivered' => ['label' => ($order['type_livraison'] === 'a_emporter' ? 'Retirée' : 'Livrée'), 'icon' => '5'],
+];
+$stepKeys     = array_keys($steps);
+$currentIndex = array_search($st, $stepKeys, true);
+?>
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
         <?php if (Session::isAdmin()): ?>
             <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/orders" class="text-decoration-none text-zouza">Administration des Commandes</a></li>
+        <?php else: ?>
+            <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/orders" class="text-decoration-none text-zouza">Mes Commandes</a></li>
         <?php endif; ?>
         <li class="breadcrumb-item active" aria-current="page">Commande #<?= e($order['reference']) ?></li>
     </ol>
@@ -10,33 +30,70 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h1 class="h3 fw-bold text-dark mb-1">Commande #<?= e($order['reference']) ?></h1>
+        <h1 class="h3 fw-bold text-dark mb-1">Suivi de commande #<?= e($order['reference']) ?></h1>
         <p class="text-muted small mb-0">
-            Passée le <?= date('d/m/Y à H:i', strtotime($order['date_commande'])) ?>
+            Passée le <?= date('d/m/Y à H:i', strtotime((string)$order['date_commande'])) ?>
         </p>
     </div>
-    <div>
-        <?php
-            $st = $order['statut'];
-            $stLabel = match($st) {
-                'pending'   => 'En attente',
-                'confirmed' => 'Confirmée',
-                'preparing' => 'En préparation',
-                'ready'     => 'Prête',
-                'delivered' => 'Livrée',
-                'cancelled' => 'Annulée',
-                default     => ucfirst($st),
-            };
-            echo '<span class="status-badge status-' . e($st) . ' fs-6 px-3 py-2">' . e($stLabel) . '</span>';
-        ?>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="status-badge status-<?= e($st) ?> fs-6 px-3 py-2"><?= e($stLabel) ?></span>
     </div>
 </div>
 
+<!-- Barre de progression visuelle du statut -->
+<div class="card card-zouza p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Avancement de votre commande</h2>
+        <span class="small text-muted">Actualisé en temps réel par notre atelier</span>
+    </div>
+
+    <?php if ($st === 'cancelled'): ?>
+        <div class="alert alert-danger border mb-0 d-flex align-items-center gap-2">
+            <span class="fs-5" aria-hidden="true">&#9888;</span>
+            <div>
+                <strong>Commande annulée :</strong> cette commande a été annulée. Pour toute question, veuillez contacter l'atelier.
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="order-progress-track">
+            <?php foreach ($stepKeys as $idx => $key): ?>
+                <?php
+                    $stepInfo = $steps[$key];
+                    $stateClass = '';
+                    $marker = $stepInfo['icon'];
+                    if ($currentIndex !== false) {
+                        if ($idx < $currentIndex) {
+                            $stateClass = 'is-done';
+                            $marker = '&#10003;';
+                        } elseif ($idx === $currentIndex) {
+                            $stateClass = 'is-current';
+                            $marker = ($idx === count($stepKeys) - 1) ? '&#10003;' : $stepInfo['icon'];
+                        }
+                    }
+                ?>
+                <div class="order-progress-step <?= $stateClass ?>">
+                    <div class="order-progress-step-icon"><?= $marker ?></div>
+                    <div>
+                        <div class="small fw-semibold text-dark"><?= e($stepInfo['label']) ?></div>
+                        <?php if ($stateClass === 'is-current'): ?>
+                            <div class="text-zouza" style="font-size: 0.72rem; font-weight: 600;">Étape en cours</div>
+                        <?php elseif ($stateClass === 'is-done'): ?>
+                            <div class="text-success" style="font-size: 0.72rem;">Validée</div>
+                        <?php else: ?>
+                            <div class="text-muted" style="font-size: 0.72rem;">À venir</div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>
+
 <div class="row g-4">
-    <!-- Détails livraison -->
+    <!-- Détails livraison & lien de suivi -->
     <div class="col-lg-7">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4 card-zouza">
-            <h2 class="h5 fw-bold text-dark mb-3 border-bottom pb-2">Informations de livraison</h2>
+        <div class="card card-zouza p-4 bg-white mb-4">
+            <h2 class="h5 fw-bold text-dark mb-3 border-bottom pb-2">Informations de livraison / retrait</h2>
 
             <div class="row g-3">
                 <div class="col-sm-6">
@@ -54,9 +111,24 @@
                 <div class="col-sm-6">
                     <span class="text-muted small d-block">Mode de réception :</span>
                     <span class="badge bg-secondary">
-                        <?= $order['type_livraison'] === 'a_emporter' ? '&#127978; Retrait en boutique' : '&#128666; Livraison à domicile' ?>
+                        <?= $order['type_livraison'] === 'a_emporter' ? '&#127978; Retrait en atelier' : '&#128666; Livraison à domicile' ?>
                     </span>
                 </div>
+
+                <?php if (array_key_exists('whatsapp_opt_in', $order)): ?>
+                    <div class="col-12">
+                        <span class="text-muted small d-block">Suivi automatique WhatsApp :</span>
+                        <?php if ((int)$order['whatsapp_opt_in'] === 1): ?>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                &#10003; Consentement activé lors de la commande
+                            </span>
+                        <?php else: ?>
+                            <span class="badge bg-light text-muted border">
+                                Non demandé
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <?php if ($order['type_livraison'] === 'livraison'): ?>
                     <div class="col-12">
@@ -78,155 +150,57 @@
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Lien personnel de suivi sécurisé -->
+        <?php if ($trackingToken !== ''): ?>
+            <div class="card card-zouza p-4 bg-white">
+                <h2 class="h6 fw-bold text-dark mb-2"><span aria-hidden="true">&#128279;</span> Lien sécurisé de suivi</h2>
+                <p class="small text-muted mb-3">
+                    <?= $hasPersistentToken
+                        ? 'Conservez ce lien personnel pour consulter l\'évolution de votre commande à tout moment sans créer de compte.'
+                        : 'Lien de suivi de votre session courante (pensez également à noter votre référence #' . e($order['reference']) . ' pour la retrouver depuis Mes commandes).' ?>
+                </p>
+                <div class="tracking-link-box d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
+                    <input type="text"
+                           id="orderTrackingUrlInput"
+                           class="form-control form-control-sm bg-white border font-monospace"
+                           value="<?= e($trackingUrl) ?>"
+                           readonly
+                           aria-label="Lien de suivi de commande">
+                    <button type="button"
+                            class="btn btn-sm btn-zouza-caramel text-nowrap"
+                            id="copyTrackingUrlBtn"
+                            onclick="copyOrderTrackingLink('orderTrackingUrlInput', 'copyTrackingUrlBtn')">
+                        Copier le lien
+                    </button>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
-    <!-- Articles commandés -->
+    <!-- Articles commandés & ventilation des montants -->
     <div class="col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white card-zouza">
-            <h2 class="h5 fw-bold text-dark mb-3 border-bottom pb-2">Articles commandés</h2>
+        <div class="card card-zouza p-4 bg-white">
+            <?php
+                $showDateInSummary = false;
+                $showStatusBadge   = false;
+                include __DIR__ . '/_order_items_card.php';
+            ?>
 
-            <div class="checkout-items-scroll mb-3" style="max-height: 290px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
-                <div class="list-group list-group-flush">
-                    <?php foreach ($order['items'] as $item): ?>
-                        <?php $itemType = $item['item_type'] ?? 'product'; ?>
-                        <?php if ($itemType === 'predefined_box'): ?>
-                            <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
-                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
-                                    <?php if (!empty($item['predefined_box_image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['predefined_box_image']) ?>"
-                                             alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
-                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                                    <?php elseif (!empty($item['box_image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
-                                             alt="<?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?>"
-                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                                    <?php else: ?>
-                                        <span style="font-size: 1.25rem;">&#127873;</span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
-                                        <span class="fw-semibold text-dark small mb-0"><?= e($item['predefined_box_nom'] ?? $item['box_nom']) ?></span>
-                                        <span class="badge badge-gold rounded-pill" style="font-size: 0.65rem;">
-                                            Prédéfini
-                                        </span>
-                                        <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">
-                                            Format : <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pcs)
-                                        </span>
-                                    </div>
-                                    <div class="small text-muted mb-1">
-                                        <?php foreach (($item['flavors'] ?? []) as $f): ?>
-                                            <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
-                                                <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
-                                                <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
-                                            </span>
-                                        <?php endforeach; ?>
-                                    </div>
-                                    <span class="text-muted small">
-                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                    </span>
-                                </div>
-
-                                <div class="text-end fw-bold flex-shrink-0" style="color: #b86b35;">
-                                    <?= formatPrice($item['sous_total']) ?>
-                                </div>
-                            </div>
-                        <?php elseif ($itemType === 'custom_box'): ?>
-                            <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
-                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
-                                    <?php if (!empty($item['box_image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($item['box_image']) ?>"
-                                             alt="<?= e($item['box_nom']) ?>"
-                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                                    <?php else: ?>
-                                        <span style="font-size: 1.25rem;">&#127852;</span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="d-flex align-items-center gap-1 mb-1">
-                                        <span class="fw-semibold text-dark small mb-0"><?= e($item['box_nom']) ?></span>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                                            <?= (int)$item['box_capacite'] ?> pcs (Sur-mesure)
-                                        </span>
-                                    </div>
-                                    <div class="small text-muted mb-1">
-                                        <?php foreach ($item['flavors'] as $f): ?>
-                                            <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.70rem;">
-                                                <strong><?= (int)$f['quantite'] ?>&times;</strong> <?= e($f['nom_saveur']) ?>
-                                                <span class="text-success ms-1"><?= formatPrice($f['prix_unitaire']) ?></span>
-                                            </span>
-                                        <?php endforeach; ?>
-                                    </div>
-                                    <span class="text-muted small">
-                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                    </span>
-                                </div>
-
-                                <div class="text-end fw-bold flex-shrink-0" style="color: #b86b35;">
-                                    <?= formatPrice($item['sous_total']) ?>
-                                </div>
-                            </div>
-                        <?php else: ?>
-                            <div class="list-group-item px-0 py-3 d-flex align-items-center gap-3">
-                                <div class="checkout-thumb" style="width: 48px; height: 48px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
-                                    <?php if (!empty($item['product_image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['product_image']) ?>"
-                                             alt="<?= e($item['product_nom']) ?>"
-                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                                    <?php else: ?>
-                                        <span style="font-size: 1.25rem;">&#129367;</span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="fw-semibold text-dark small mb-0"><?= e($item['product_nom']) ?></div>
-                                    <span class="text-muted small">
-                                        <?= (int)$item['quantite'] ?> &times; <?= formatPrice($item['prix_unitaire']) ?>
-                                    </span>
-                                </div>
-
-                                <div class="text-end flex-shrink-0">
-                                    <span class="price-highlight">
-                                        <?= formatPrice($item['sous_total']) ?>
-                                    </span>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <?php $orderBreakdown = Order::formatOrderBreakdown($order); ?>
-            <div class="border-top pt-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Sous-total articles :</span>
-                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['sous_total']) ?></span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Frais d'utilisation du site :</span>
-                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['frais_service']) ?></span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Frais de livraison :</span>
-                    <span class="fw-semibold text-dark"><?= Money::format($orderBreakdown['frais_livraison']) ?></span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                    <span class="fs-5 fw-bold text-dark">Total à payer :</span>
-                    <span class="fs-4 price-highlight">
-                        <?= Money::format($orderBreakdown['total']) ?>
-                    </span>
-                </div>
-            </div>
-
-            <div class="mt-4">
+            <div class="d-grid gap-2 mt-4">
+                <?php include __DIR__ . '/_whatsapp_order_action.php'; ?>
                 <?php if (Session::isAdmin()): ?>
-                    <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-outline-secondary w-100 py-2">
+                    <a href="<?= BASE_URL ?>/admin/orders/detail?id=<?= (int)$order['order_id'] ?>" class="btn btn-zouza py-2">
+                        Gérer en Administration &rarr;
+                    </a>
+                    <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-outline-secondary py-2">
                         &larr; Retour à la gestion des commandes
                     </a>
                 <?php else: ?>
-                    <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary w-100 py-2">
+                    <a href="<?= BASE_URL ?>/orders" class="btn btn-zouza py-2">
+                        &larr; Voir toutes mes commandes
+                    </a>
+                    <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary py-2">
                         &larr; Continuer mes achats
                     </a>
                 <?php endif; ?>
@@ -234,3 +208,35 @@
         </div>
     </div>
 </div>
+
+<script>
+function copyOrderTrackingLink(inputId, btnId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    if (!input) return;
+
+    input.select();
+    input.setSelectionRange(0, 99999);
+
+    const markCopied = function () {
+        if (!btn) return;
+        const original = btn.textContent;
+        btn.textContent = 'Lien copié ✓';
+        btn.classList.remove('btn-zouza-caramel');
+        btn.classList.add('btn-success');
+        setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-zouza-caramel');
+        }, 2500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(markCopied).catch(function () {
+            try { document.execCommand('copy'); markCopied(); } catch (e) {}
+        });
+    } else {
+        try { document.execCommand('copy'); markCopied(); } catch (e) {}
+    }
+}
+</script>

@@ -67,7 +67,7 @@
 <?php endif; ?>
 
 <!-- Encart découverte coffrets personnalisables -->
-<div class="alert alert-warning-subtle border border-warning-subtle rounded-4 p-3 mb-4 shadow-sm">
+<div class="alert bg-zouza-subtle border border-zouza rounded-4 p-3 mb-4 shadow-sm">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div class="d-flex align-items-center gap-3">
             <span class="fs-1 d-none d-sm-inline" aria-hidden="true">&#127852;</span>
@@ -111,8 +111,8 @@
             <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
                 <!-- Filtre Disponibilité -->
                 <div class="d-flex align-items-center gap-2 flex-grow-1 flex-sm-grow-0">
-                    <label for="availabilitySelect" class="form-label text-muted small mb-0 d-none d-sm-inline">Disponibilité :</label>
-                    <select name="availability" id="availabilitySelect" class="form-select form-select-sm rounded-3" onchange="this.form.submit()">
+                    <label for="availabilitySelect" class="form-label text-muted small mb-0 text-nowrap d-none d-sm-inline">Disponibilité :</label>
+                    <select name="availability" id="availabilitySelect" class="form-select form-select-sm rounded-3" aria-label="Filtrer par disponibilité" onchange="this.form.submit()">
                         <option value="available" <?= ($availability === 'available' || $availability === '1') ? 'selected' : '' ?>>En stock</option>
                         <option value="all" <?= ($availability === 'all') ? 'selected' : '' ?>>Tous les produits</option>
                         <option value="0" <?= ($availability === '0' || $availability === 'out_of_stock') ? 'selected' : '' ?>>Rupture</option>
@@ -121,8 +121,8 @@
 
                 <!-- Filtre de Tri -->
                 <div class="d-flex align-items-center gap-2 flex-grow-1 flex-sm-grow-0">
-                    <label for="sortSelect" class="form-label text-muted small mb-0 d-none d-sm-inline">Trier par :</label>
-                    <select name="sort" id="sortSelect" class="form-select form-select-sm rounded-3" onchange="this.form.submit()">
+                    <label for="sortSelect" class="form-label text-muted small mb-0 text-nowrap d-none d-sm-inline">Trier par :</label>
+                    <select name="sort" id="sortSelect" class="form-select form-select-sm rounded-3" aria-label="Trier les résultats" onchange="this.form.submit()">
                         <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Nouveautés</option>
                         <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Prix croissant</option>
                         <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Prix décroissant</option>
@@ -160,22 +160,29 @@
             <div class="col">
                 <div class="card h-100 card-zouza overflow-hidden d-flex flex-column card-hover <?= !$isAvailable ? 'opacity-75' : '' ?>">
                     <!-- Image du produit -->
-                    <div class="position-relative product-image-container text-center bg-light" style="height: 230px; overflow: hidden;">
+                    <div class="position-relative product-image-container text-center" style="height: 230px;">
                         <?php
-                        $imageOnDisk = defined('ROOT_PATH') ? ROOT_PATH . '/uploads/products/' . ($prod['image'] ?? '') : '';
-                        $hasImage = !empty($prod['image']) && !empty($imageOnDisk) && file_exists($imageOnDisk);
+                        $rootDirProd = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3);
+                        $pImg1 = trim((string)($prod['image'] ?? ''));
+                        $pImg2 = trim((string)($prod['image_2'] ?? ''));
+                        $prodCardImg = ($pImg1 !== '' && file_exists($rootDirProd . '/uploads/products/' . $pImg1))
+                            ? $pImg1
+                            : (($pImg2 !== '' && file_exists($rootDirProd . '/uploads/products/' . $pImg2)) ? $pImg2 : '');
+                        $hasImage = ($prodCardImg !== '');
                         ?>
                         <?php if ($hasImage): ?>
-                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($prod['image']) ?>"
+                            <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($prodCardImg)) ?>"
                                  alt="<?= e($prod['nom']) ?>"
                                  class="w-100 h-100"
                                  loading="lazy"
                                  style="object-fit: cover; transition: transform 0.3s ease;"
-                                 onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted bg-light\'><span class=\'fs-1\'>&#129367;</span><span class=\'small mt-1 text-secondary fw-semibold\'>Zouzza Artisanale</span></div>';">
+                                 onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'zouza-img-fallback\'><div class=\'zouza-img-fallback-monogram\' aria-hidden=\'true\'><svg width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.75\'><path d=\'M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z\'/><path d=\'M12 3v18\'/></svg></div><span class=\'small fw-semibold\'>Zouzza Artisanale</span></div>';">
                         <?php else: ?>
-                            <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted bg-light">
-                                <span class="fs-1">&#129367;</span>
-                                <span class="small mt-1 text-secondary fw-semibold">Zouzza Artisanale</span>
+                            <div class="zouza-img-fallback">
+                                <div class="zouza-img-fallback-monogram" aria-hidden="true">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z"/><path d="M12 3v18"/></svg>
+                                </div>
+                                <span class="small fw-semibold">Zouzza Artisanale</span>
                             </div>
                         <?php endif; ?>
 
@@ -208,21 +215,21 @@
                             <?= !empty($prod['description']) ? e(mb_strimwidth($prod['description'], 0, 110, '...')) : 'Pâtisserie artisanale faite maison avec des ingrédients de premier choix.' ?>
                         </p>
 
-                        <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
                             <div>
                                 <span class="small text-muted d-block"><?= (int)($prod['is_piece'] ?? 0) === 1 ? 'Prix par pièce' : 'Prix unitaire' ?></span>
                                 <span class="fs-5 price-tag">
-                                    <?= formatPrice($prod['prix']) ?>
+                                    <?= Money::format((string)$prod['prix']) ?>
                                 </span>
                             </div>
-                            <div class="d-flex gap-2">
+                            <div class="d-flex flex-wrap gap-2">
                                 <a href="<?= $prodDetailUrl ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
                                     Détails
                                 </a>
                                 <?php if ($isAvailable): ?>
                                     <?php if ((int)($prod['is_piece'] ?? 0) === 1): ?>
                                         <a href="<?= BASE_URL ?>/boxes/configure?preselect_piece=<?= (int)$prod['product_id'] ?>" class="btn btn-zouza btn-sm" title="Composer un coffret avec cette pièce">
-                                            &#127852; En coffret
+                                            <span aria-hidden="true">&#127852;</span> En coffret
                                         </a>
                                     <?php else: ?>
                                         <form method="POST" action="<?= BASE_URL ?>/cart/add" style="display:inline;">
@@ -230,12 +237,12 @@
                                             <input type="hidden" name="product_id" value="<?= (int)$prod['product_id'] ?>">
                                             <input type="hidden" name="quantity" value="1">
                                             <button type="submit" class="btn btn-zouza btn-sm" title="Ajouter au panier">
-                                                &#128722; Ajouter
+                                                <span aria-hidden="true">&#128722;</span> Ajouter
                                             </button>
                                         </form>
                                     <?php endif; ?>
                                 <?php else: ?>
-                                    <button class="btn btn-sm btn-secondary" disabled title="Temporairement indisponible">
+                                    <button class="btn btn-sm btn-secondary rounded-pill" disabled title="Temporairement indisponible">
                                         Épuisé
                                     </button>
                                 <?php endif; ?>
@@ -250,7 +257,7 @@
     <!-- Pagination côté serveur avec conservation des filtres -->
     <?php if ($totalPages > 1): ?>
         <nav aria-label="Pagination du catalogue" class="d-flex flex-column align-items-center gap-2 mb-5">
-            <ul class="pagination pagination-md shadow-sm rounded-pill overflow-hidden mb-0">
+            <ul class="pagination pagination-zouza mb-0">
                 <!-- Bouton Précédent -->
                 <?php
                 $prevParams = $queryParams;
@@ -258,7 +265,7 @@
                 $prevUrl = BASE_URL . '/products?' . http_build_query($prevParams);
                 ?>
                 <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
-                    <a class="page-link text-dark" href="<?= $currentPage > 1 ? $prevUrl : '#' ?>" tabindex="<?= $currentPage <= 1 ? '-1' : '0' ?>" aria-label="Précédent">
+                    <a class="page-link" href="<?= $currentPage > 1 ? $prevUrl : '#' ?>" tabindex="<?= $currentPage <= 1 ? '-1' : '0' ?>" aria-label="Précédent">
                         &laquo; Précédent
                     </a>
                 </li>
@@ -271,13 +278,13 @@
                     $pageUrl = BASE_URL . '/products?' . http_build_query($pageParams);
                     $isActive = ($p === $currentPage);
                     ?>
-                    <li class="page-item <?= $isActive ? 'active' : '' ?>">
+                    <li class="page-item <?= $isActive ? 'active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?>>
                         <?php if ($isActive): ?>
-                            <span class="page-link bg-zouza text-white border-0 fw-bold" style="background-color: #b86b35;">
+                            <span class="page-link fw-bold">
                                 <?= $p ?>
                             </span>
                         <?php else: ?>
-                            <a class="page-link text-dark" href="<?= $pageUrl ?>">
+                            <a class="page-link" href="<?= $pageUrl ?>">
                                 <?= $p ?>
                             </a>
                         <?php endif; ?>
@@ -291,7 +298,7 @@
                 $nextUrl = BASE_URL . '/products?' . http_build_query($nextParams);
                 ?>
                 <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
-                    <a class="page-link text-dark" href="<?= $currentPage < $totalPages ? $nextUrl : '#' ?>" tabindex="<?= $currentPage >= $totalPages ? '-1' : '0' ?>" aria-label="Suivant">
+                    <a class="page-link" href="<?= $currentPage < $totalPages ? $nextUrl : '#' ?>" tabindex="<?= $currentPage >= $totalPages ? '-1' : '0' ?>" aria-label="Suivant">
                         Suivant &raquo;
                     </a>
                 </li>
@@ -303,3 +310,9 @@
         </nav>
     <?php endif; ?>
 <?php endif; ?>
+
+<?php
+$suggestionReturnTo = '/products';
+$suggestionInputId  = 'productsSuggestionInput';
+require __DIR__ . '/../_suggestion_box.php';
+?>

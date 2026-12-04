@@ -32,7 +32,7 @@
         </div>
 
         <!-- Formulaire de recherche textuelle -->
-        <form method="GET" action="<?= BASE_URL ?>/admin/orders" class="d-flex gap-2 flex-grow-1 flex-lg-grow-0 w-100 w-lg-auto">
+        <form method="GET" action="<?= BASE_URL ?>/admin/orders" class="d-flex gap-2 flex-grow-1 flex-lg-grow-0">
             <?php if (!empty($currentStatus)): ?>
                 <input type="hidden" name="status" value="<?= e($currentStatus) ?>">
             <?php endif; ?>
@@ -57,8 +57,8 @@
 <div class="card admin-card overflow-hidden">
     <?php if (empty($orders)): ?>
         <div class="text-center py-5">
-            <div class="display-4 text-muted mb-3">&#128220;</div>
-            <h5 class="text-dark">Aucune commande trouvée</h5>
+            <div class="display-4 text-muted mb-3" aria-hidden="true">&#128220;</div>
+            <h2 class="h5 text-dark">Aucune commande trouvée</h2>
             <p class="text-muted small mb-3">
                 <?php if (!empty($search) || !empty($currentStatus)): ?>
                     Aucune commande ne correspond aux filtres appliqués.
@@ -90,21 +90,13 @@
                 <tbody>
                     <?php foreach ($orders as $ord): ?>
                         <?php
-                            $st = $ord['statut'];
-                            $stLabel = match($st) {
-                                'pending'   => 'En attente',
-                                'confirmed' => 'Confirmée',
-                                'preparing' => 'En préparation',
-                                'ready'     => 'Prête',
-                                'delivered' => 'Livrée',
-                                'cancelled' => 'Annulée',
-                                default     => ucfirst($st),
-                            };
+                            $st = (string)$ord['statut'];
+                            $stLabel = $statusLabels[$st] ?? Order::STATUS_LABELS[$st] ?? ucfirst($st);
                             $statusBadge = '<span class="status-badge status-' . e($st) . '">' . e($stLabel) . '</span>';
 
                             $deliveryBadge = ($ord['type_livraison'] === 'a_emporter')
-                                ? '<span class="badge bg-light text-dark border">&#127978; Retrait</span>'
-                                : '<span class="badge bg-light text-dark border">&#128666; Livraison</span>';
+                                ? '<span class="badge bg-light text-dark border"><span aria-hidden="true">&#127978;</span> Retrait</span>'
+                                : '<span class="badge bg-light text-dark border"><span aria-hidden="true">&#128666;</span> Livraison</span>';
                         ?>
                         <?php
                             $customBoxesCount = (int)($ord['custom_boxes_count'] ?? 0);
@@ -119,7 +111,7 @@
                                         <?= e($ord['reference']) ?>
                                     </a>
                                     <?php if ($totalBoxesCount > 0 && $productsCount > 0): ?>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;" title="Commande mixte : produits classiques et coffrets">
+                                        <span class="badge badge-caramel rounded-pill" style="font-size: 0.68rem;" title="Commande mixte : produits classiques et coffrets">
                                             &#127852; Mixte
                                         </span>
                                     <?php elseif ($predefinedBoxesCount > 0 && $customBoxesCount === 0): ?>
@@ -127,7 +119,7 @@
                                             &#127873; Prédéfini
                                         </span>
                                     <?php elseif ($totalBoxesCount > 0): ?>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;" title="Contient des coffrets sur-mesure">
+                                        <span class="badge badge-caramel rounded-pill" style="font-size: 0.68rem;" title="Contient des coffrets sur-mesure">
                                             &#127852; Coffret
                                         </span>
                                     <?php endif; ?>

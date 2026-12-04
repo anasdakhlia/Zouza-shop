@@ -40,6 +40,9 @@ uploads/boxes/*
 !uploads/flavors/
 uploads/flavors/*
 !uploads/flavors/.gitkeep
+!uploads/atelier/
+uploads/atelier/*
+!uploads/atelier/.gitkeep
 
 # Temporary files
 tmp/
@@ -50,5 +53,6 @@ scratch/
 /vendor/
 
 # Database dumps / backups
+database/backups/
 *.sql.bak
 *.dump

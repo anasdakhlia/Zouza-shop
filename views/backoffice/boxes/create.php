@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
                 <h1 class="h3 mb-0 text-dark">Ajouter un Format de Boîte</h1>
                 <p class="text-muted small mb-0">Créez un nouveau format de boîte personnalisable pour vos clients</p>
@@ -39,20 +39,22 @@
 
                     <!-- Photos du format de boîte (jusqu'à 2 photos) -->
                     <div class="mb-3">
-                        <label class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</label>
+                        <span class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</span>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="p-3 bg-light rounded border h-100">
                                     <label for="image" class="form-label small fw-bold text-dark">Photo 1 (Principale)</label>
-                                    <input type="file" class="form-control form-control-sm" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                                    <input type="file" class="form-control form-control-sm" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#boxImagePreview1">
                                     <div class="form-text small">Ex : boîte fermée / vue d'ensemble.</div>
+                                    <div id="boxImagePreview1" class="d-flex flex-wrap gap-2 mt-2"></div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="p-3 bg-light rounded border h-100">
                                     <label for="image_2" class="form-label small fw-bold text-dark">Photo 2 (Complémentaire)</label>
-                                    <input type="file" class="form-control form-control-sm" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp">
+                                    <input type="file" class="form-control form-control-sm" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#boxImagePreview2">
                                     <div class="form-text small">Ex : boîte ouverte / autre angle.</div>
+                                    <div id="boxImagePreview2" class="d-flex flex-wrap gap-2 mt-2"></div>
                                 </div>
                             </div>
                         </div>

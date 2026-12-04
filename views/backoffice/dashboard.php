@@ -26,6 +26,9 @@
             <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-sm btn-outline-secondary shadow-sm">
                 &#128220; Commandes
             </a>
+            <a href="<?= BASE_URL ?>/admin/settings/whatsapp" class="btn btn-sm btn-outline-success shadow-sm">
+                &#128172; WhatsApp
+            </a>
         </div>
     </div>
 
@@ -36,10 +39,10 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-title">Chiffre d'Affaires</div>
-                    <div class="kpi-value text-success"><?= formatPrice($totalRevenue) ?></div>
+                    <div class="kpi-value price-highlight"><?= Money::format((string)$totalRevenue) ?></div>
                     <small class="text-muted text-xs">Hors commandes annulées</small>
                 </div>
-                <div class="kpi-icon-bubble bubble-green">
+                <div class="kpi-icon-bubble bubble-green" aria-hidden="true">
                     &#128176;
                 </div>
             </div>
@@ -55,7 +58,7 @@
                         <?= (int)($statusCounts['pending'] ?? 0) ?> à valider &bull; <?= (int)($statusCounts['preparing'] ?? 0) ?> en cuisine
                     </small>
                 </div>
-                <div class="kpi-icon-bubble bubble-blue">
+                <div class="kpi-icon-bubble bubble-blue" aria-hidden="true">
                     &#128220;
                 </div>
             </div>
@@ -69,7 +72,7 @@
                     <div class="kpi-value"><?= (int)$totalCustomers ?></div>
                     <small class="text-muted text-xs">Comptes enregistrés</small>
                 </div>
-                <div class="kpi-icon-bubble bubble-purple">
+                <div class="kpi-icon-bubble bubble-purple" aria-hidden="true">
                     &#128101;
                 </div>
             </div>
@@ -83,7 +86,7 @@
                     <div class="kpi-value"><?= (int)$totalProducts ?></div>
                     <small class="text-muted text-xs"><?= (int)$totalAvailableProducts ?> disponibles</small>
                 </div>
-                <div class="kpi-icon-bubble bubble-amber">
+                <div class="kpi-icon-bubble bubble-amber" aria-hidden="true">
                     &#129367;
                 </div>
             </div>
@@ -97,7 +100,7 @@
                     <div class="kpi-value"><?= (int)$totalCategories ?></div>
                     <small class="text-muted text-xs">Gammes actives</small>
                 </div>
-                <div class="kpi-icon-bubble bubble-slate">
+                <div class="kpi-icon-bubble bubble-slate" aria-hidden="true">
                     &#128193;
                 </div>
             </div>
@@ -108,7 +111,7 @@
     <div class="card admin-card p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h5 class="fw-bold text-dark mb-0">Répartition des Commandes par Statut</h5>
+                <h2 class="h5 fw-bold text-dark mb-0">Répartition des Commandes par Statut</h2>
                 <small class="text-muted">Cliquez sur un statut pour filtrer les commandes correspondantes</small>
             </div>
             <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-sm btn-outline-secondary">
@@ -154,7 +157,7 @@
             <div class="card admin-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="fw-bold text-dark mb-0">&#128220; Dernières Commandes Reçues</h5>
+                        <h2 class="h5 fw-bold text-dark mb-0"><span aria-hidden="true">&#128220;</span> Dernières Commandes Reçues</h2>
                         <small class="text-muted">Les 5 dernières commandes enregistrées en ligne</small>
                     </div>
                     <a href="<?= BASE_URL ?>/admin/orders" class="btn btn-sm btn-outline-secondary">
@@ -202,7 +205,7 @@
                                                     </span>
                                                 <?php endif; ?>
                                                 <?php if ($customBoxesCount > 0): ?>
-                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;" title="Contient des coffrets personnalisés">
+                                                    <span class="badge badge-caramel rounded-pill" style="font-size: 0.65rem;" title="Contient des coffrets personnalisés">
                                                         &#127852;
                                                     </span>
                                                 <?php endif; ?>
@@ -217,8 +220,8 @@
                                                 <?= (int)$order['items_count'] ?> article(s)
                                             </span>
                                         </td>
-                                        <td class="fw-bold text-dark">
-                                            <?= formatPrice($order['total']) ?>
+                                        <td class="price-highlight text-nowrap">
+                                            <?= Money::format((string)$order['total']) ?>
                                         </td>
                                         <td>
                                             <span class="status-badge <?= $stClass ?>">
@@ -247,7 +250,7 @@
             <div class="card admin-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="fw-bold text-dark mb-0">&#129367; Recettes les Plus Vendues</h5>
+                        <h2 class="h5 fw-bold text-dark mb-0"><span aria-hidden="true">&#129367;</span> Recettes les Plus Vendues</h2>
                         <small class="text-muted">Top 5 selon les quantités commandées</small>
                     </div>
                     <a href="<?= BASE_URL ?>/admin/products" class="btn btn-sm btn-outline-secondary">
@@ -291,8 +294,8 @@
                                         <td class="text-center fw-semibold">
                                             <?= (int)($item['total_sold'] ?? $item['total_quantity_sold'] ?? 0) ?>
                                         </td>
-                                        <td class="text-end fw-bold text-dark">
-                                            <?= formatPrice($item['total_revenue'] ?? $item['total_revenue_millimes'] ?? 0) ?>
+                                        <td class="text-end price-highlight text-nowrap">
+                                            <?= Money::format((string)($item['total_revenue'] ?? $item['total_revenue_millimes'] ?? '0.000')) ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

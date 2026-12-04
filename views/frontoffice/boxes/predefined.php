@@ -10,8 +10,8 @@
         </p>
 
         <!-- Navigation d'accès rapide -->
-        <div class="d-flex justify-content-center gap-2 mt-3">
-            <span class="btn btn-sm btn-zouza px-3 py-2 rounded-pill disabled" style="opacity: 1;">
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+            <span class="btn btn-sm btn-zouza px-3 py-2 rounded-pill">
                 Coffrets Prêts à Offrir
             </span>
             <a href="<?= BASE_URL ?>/boxes" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill">
@@ -91,7 +91,7 @@
                                                     <?= e($item['product_nom']) ?>
                                                 </span>
                                                 <span class="text-muted text-xs">
-                                                    <?= formatPrice($item['product_prix']) ?> / pc
+                                                    <?= Money::format((string)$item['product_prix']) ?> / pc
                                                 </span>
                                             </li>
                                         <?php endforeach; ?>
@@ -104,7 +104,7 @@
                                 <div class="d-flex align-items-baseline justify-content-between mb-2">
                                     <span class="text-muted small">Prix total du coffret :</span>
                                     <span class="h4 fw-bold price-tag mb-0">
-                                        <?= formatPrice($pb['prix_total']) ?>
+                                        <?= Money::format((string)$pb['prix_total']) ?>
                                     </span>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between text-muted text-xs" style="font-size: 0.78rem;">
@@ -147,9 +147,9 @@
             <div class="col-md-8">
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge badge-gold px-3 py-1 rounded-pill small">
-                        &#127852; Atelier Sur-Mesure
+                        <span aria-hidden="true">&#127852;</span> Atelier Sur-Mesure
                     </span>
-                    <strong class="text-dark small text-uppercase" style="letter-spacing: 0.05em; color: var(--zouza-caramel) !important;">
+                    <strong class="text-caramel small text-uppercase" style="letter-spacing: 0.05em;">
                         Envie d'une composition unique ?
                     </strong>
                 </div>

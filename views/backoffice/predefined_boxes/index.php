@@ -34,6 +34,7 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                         <?php foreach ($boxes as $b): ?>
                             <?php $hasOrders = ((int)($b['total_orders_count'] ?? 0) > 0); ?>
                             <tr>
@@ -41,19 +42,31 @@
                                 <td class="ps-4">
                                     <?php
                                     $ownPhotosCount = (!empty($b['image']) ? 1 : 0) + count($b['gallery_images'] ?? []);
-                                    $thumbImage = !empty($b['all_images'][0]) ? $b['all_images'][0] : (!empty($b['image']) ? $b['image'] : ($b['box_image'] ?? ''));
+                                    $thumbImage = '';
+                                    $thumbCandidates = !empty($b['all_images'])
+                                        ? $b['all_images']
+                                        : array_filter([$b['image'] ?? '', $b['box_image'] ?? '']);
+                                    foreach ($thumbCandidates as $cand) {
+                                        if ($cand !== '' && file_exists($rootDir . '/uploads/boxes/' . $cand)) {
+                                            $thumbImage = $cand;
+                                            break;
+                                        }
+                                    }
                                     ?>
                                     <?php if ($thumbImage !== ''): ?>
                                         <div class="position-relative d-inline-block">
-                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($thumbImage) ?>" alt="<?= e($b['nom']) ?>" class="rounded shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e(rawurlencode($thumbImage)) ?>"
+                                                 alt="<?= e($b['nom']) ?>"
+                                                 class="admin-thumb shadow-sm"
+                                                 onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' aria-hidden=\'true\'>&#127873;</div>';">
                                             <?php if ($ownPhotosCount > 1): ?>
-                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;" title="<?= $ownPhotosCount ?> photos configurées">
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-white" style="background-color: #B8532F; font-size: 0.65rem;" title="<?= $ownPhotosCount ?> photos configurées">
                                                     <?= $ownPhotosCount ?>
                                                 </span>
                                             <?php endif; ?>
                                         </div>
                                     <?php else: ?>
-                                        <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                                        <div class="admin-thumb-placeholder" aria-hidden="true" style="font-size: 1.3rem;">
                                             &#127873;
                                         </div>
                                     <?php endif; ?>
@@ -62,8 +75,8 @@
                                 <!-- Nom & Format -->
                                 <td>
                                     <div class="fw-bold text-dark"><?= e($b['nom']) ?></div>
-                                    <div class="d-flex align-items-center gap-2 mt-1">
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                        <span class="badge badge-caramel rounded-pill small">
                                             <?= e($b['box_nom']) ?> &bull; <?= (int)$b['box_capacite'] ?> pièces
                                         </span>
                                         <code class="text-secondary small"><?= e($b['slug']) ?></code>
@@ -94,8 +107,8 @@
 
                                 <!-- Prix calculé via Money -->
                                 <td class="text-end">
-                                    <div class="fw-bold fs-6 text-dark text-nowrap">
-                                        <?= formatPrice($b['prix_total']) ?>
+                                    <div class="price-highlight fs-6 text-nowrap">
+                                        <?= Money::format((string)$b['prix_total']) ?>
                                     </div>
                                     <small class="text-muted text-nowrap">calculé en DT</small>
                                 </td>
@@ -144,7 +157,12 @@
                                         </a>
 
                                         <!-- Suppression sécurisée (désactivée si commandée) -->
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/predefined-boxes/delete" onsubmit="return confirm('Confirmez-vous la suppression définitive de ce coffret prédéfini ?');" style="display:inline;">
+                                        <form method="POST"
+                                              action="<?= BASE_URL ?>/admin/predefined-boxes/delete"
+                                              data-confirm-title="Supprimer le coffret prédéfini"
+                                              data-confirm-message="Confirmez-vous la suppression définitive de ce coffret prédéfini ?"
+                                              data-confirm-label="Supprimer"
+                                              style="display:inline;">
                                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$b['predefined_box_id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" <?= $hasOrders ? 'disabled title="Impossible de supprimer : ce coffret a déjà été commandé. Désactivez-le pour le retirer de la vente."' : 'title="Supprimer définitivement ce coffret"' ?>>

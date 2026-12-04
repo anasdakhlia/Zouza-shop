@@ -8,6 +8,7 @@
 
 require_once __DIR__ . '/Session.php';
 require_once __DIR__ . '/ErrorHandler.php';
+require_once __DIR__ . '/WhatsApp.php';
 
 abstract class Controller
 {
@@ -28,6 +29,11 @@ abstract class Controller
             'flashError'   => Session::getFlash('error'),
             'flashInfo'    => Session::getFlash('info'),
         ];
+
+        // Configuration WhatsApp injectée côté contrôleur pour les vues Front Office (strict MVC)
+        if ($layout === 'front' && !array_key_exists('whatsappConfig', $data)) {
+            $defaultData['whatsappConfig'] = $this->loadFrontWhatsAppConfig();
+        }
 
         // Fusion des données par défaut et des données passées
         $viewData = array_merge($defaultData, $data);
@@ -117,6 +123,21 @@ abstract class Controller
 
         header("Location: {$path}");
         exit;
+    }
+
+    /**
+     * Charge la configuration WhatsApp de la boutique pour le Front Office
+     */
+    protected function loadFrontWhatsAppConfig(): array
+    {
+        try {
+            require_once __DIR__ . '/../models/ShopSettings.php';
+            $settingsModel = new ShopSettings();
+            return $settingsModel->getWhatsAppConfig();
+        } catch (Throwable $e) {
+            error_log('Chargement config WhatsApp front impossible : ' . $e->getMessage());
+            return class_exists('ShopSettings') ? ShopSettings::getDefaultWhatsAppConfig() : [];
+        }
     }
 
     /**

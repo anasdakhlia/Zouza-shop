@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
                 <h1 class="h3 mb-0 text-dark">Modifier la Saveur</h1>
                 <p class="text-muted small mb-0"><?= e($flavor['nom']) ?> (#<?= (int)$flavor['flavor_id'] ?>)</p>
@@ -42,17 +42,26 @@
 
                     <!-- Visuel existant -->
                     <?php if (!empty($flavor['image'])): ?>
+                        <?php
+                        $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3);
+                        $hasFlFile = file_exists($rootDir . '/uploads/flavors/' . $flavor['image']);
+                        ?>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold d-block">Visuel actuel</label>
-                            <img src="<?= BASE_URL ?>/uploads/flavors/<?= e($flavor['image']) ?>" alt="<?= e($flavor['nom']) ?>" class="rounded border p-1" style="max-height: 120px; object-fit: cover;">
+                            <span class="form-label fw-semibold d-block">Visuel actuel</span>
+                            <?php if ($hasFlFile): ?>
+                                <img src="<?= BASE_URL ?>/uploads/flavors/<?= e(rawurlencode($flavor['image'])) ?>" alt="<?= e($flavor['nom']) ?>" class="rounded border p-1" style="max-height: 120px; object-fit: cover;" onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' style=\'width:80px;height:80px;\' aria-hidden=\'true\'>&#127851;</div>';">
+                            <?php else: ?>
+                                <div class="admin-thumb-placeholder" style="width: 80px; height: 80px;" aria-hidden="true">&#127851;</div>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
 
                     <!-- Remplacement de l'image -->
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold"><?= !empty($flavor['image']) ? 'Remplacer le visuel' : 'Ajouter un visuel' ?></label>
-                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#flavorEditPreview">
                         <div class="form-text">Laissez vide pour conserver l'image existante. Formats : JPG, JPEG, PNG, WEBP (max 5 Mo).</div>
+                        <div id="flavorEditPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                     </div>
 
                     <!-- Disponibilité -->

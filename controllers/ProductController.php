@@ -110,6 +110,10 @@ class ProductController extends Controller
             $canonicalUrl    = BASE_URL . '/products';
         }
 
+        $suggestionOld   = (string)($_SESSION['_suggestion_old'] ?? '');
+        $suggestionError = (string)($_SESSION['_suggestion_error'] ?? '');
+        unset($_SESSION['_suggestion_old'], $_SESSION['_suggestion_error']);
+
         $this->render('frontoffice/products/index', [
             'pageTitle'        => $pageTitle,
             'metaDescription'  => $metaDescription,
@@ -125,6 +129,8 @@ class ProductController extends Controller
             'availability'     => $availabilityParam,
             'sort'             => $sortParam,
             'queryParams'      => $queryParams,
+            'suggestionOld'    => $suggestionOld,
+            'suggestionError'  => $suggestionError,
         ], 'front');
     }
 

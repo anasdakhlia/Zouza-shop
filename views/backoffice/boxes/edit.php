@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
                 <h1 class="h3 mb-0 text-dark">Modifier le Format de Boîte</h1>
                 <p class="text-muted small mb-0"><?= e($box['nom']) ?> (#<?= (int)$box['box_id'] ?>)</p>
@@ -39,17 +39,23 @@
                     </div>
 
                     <!-- Photos du format de boîte (jusqu'à 2 photos) -->
+                    <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                     <div class="mb-4">
-                        <label class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</label>
+                        <span class="form-label fw-semibold d-block">Photos du format de coffret (jusqu'à 2 photos)</span>
                         <div class="row g-3">
                             <!-- Photo 1 -->
                             <div class="col-md-6">
                                 <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
                                     <label for="image" class="form-label small fw-bold text-dark">Photo 1 (Principale)</label>
                                     <?php if (!empty($box['image'])): ?>
+                                        <?php $hasBImg1 = file_exists($rootDir . '/uploads/boxes/' . $box['image']); ?>
                                         <div class="mb-2 d-flex align-items-center gap-3 bg-white p-2 rounded border">
-                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image']) ?>" alt="<?= e($box['nom']) ?> - Photo 1" class="rounded" style="width: 68px; height: 68px; object-fit: cover;">
-                                            <div class="small">
+                                            <?php if ($hasBImg1): ?>
+                                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e(rawurlencode($box['image'])) ?>" alt="<?= e($box['nom']) ?> - Photo 1" class="admin-thumb" style="width: 68px; height: 68px;" onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' style=\'width:68px;height:68px;\' aria-hidden=\'true\'>&#127852;</div>';">
+                                            <?php else: ?>
+                                                <div class="admin-thumb-placeholder" style="width: 68px; height: 68px;" aria-hidden="true">&#127852;</div>
+                                            <?php endif; ?>
+                                            <div class="small" style="min-width: 0;">
                                                 <div class="text-muted text-truncate" style="max-width: 150px;" title="<?= e($box['image']) ?>"><?= e($box['image']) ?></div>
                                                 <div class="form-check mt-1">
                                                     <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
@@ -58,7 +64,8 @@
                                             </div>
                                         </div>
                                     <?php endif; ?>
-                                    <input type="file" class="form-control form-control-sm mt-auto" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                                    <input type="file" class="form-control form-control-sm mt-auto" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#boxEditPreview1">
+                                    <div id="boxEditPreview1" class="d-flex flex-wrap gap-2 mt-2"></div>
                                     <div class="form-text small"><?= !empty($box['image']) ? 'Choisissez un fichier pour remplacer la photo 1.' : 'Ex : boîte fermée / vue d\'ensemble.' ?></div>
                                 </div>
                             </div>
@@ -68,9 +75,14 @@
                                 <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
                                     <label for="image_2" class="form-label small fw-bold text-dark">Photo 2 (Complémentaire)</label>
                                     <?php if (!empty($box['image_2'])): ?>
+                                        <?php $hasBImg2 = file_exists($rootDir . '/uploads/boxes/' . $box['image_2']); ?>
                                         <div class="mb-2 d-flex align-items-center gap-3 bg-white p-2 rounded border">
-                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($box['image_2']) ?>" alt="<?= e($box['nom']) ?> - Photo 2" class="rounded" style="width: 68px; height: 68px; object-fit: cover;">
-                                            <div class="small">
+                                            <?php if ($hasBImg2): ?>
+                                                <img src="<?= BASE_URL ?>/uploads/boxes/<?= e(rawurlencode($box['image_2'])) ?>" alt="<?= e($box['nom']) ?> - Photo 2" class="admin-thumb" style="width: 68px; height: 68px;" onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' style=\'width:68px;height:68px;\' aria-hidden=\'true\'>&#127852;</div>';">
+                                            <?php else: ?>
+                                                <div class="admin-thumb-placeholder" style="width: 68px; height: 68px;" aria-hidden="true">&#127852;</div>
+                                            <?php endif; ?>
+                                            <div class="small" style="min-width: 0;">
                                                 <div class="text-muted text-truncate" style="max-width: 150px;" title="<?= e($box['image_2']) ?>"><?= e($box['image_2']) ?></div>
                                                 <div class="form-check mt-1">
                                                     <input class="form-check-input" type="checkbox" id="remove_image_2" name="remove_image_2" value="1">
@@ -79,7 +91,8 @@
                                             </div>
                                         </div>
                                     <?php endif; ?>
-                                    <input type="file" class="form-control form-control-sm mt-auto" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp">
+                                    <input type="file" class="form-control form-control-sm mt-auto" id="image_2" name="image_2" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#boxEditPreview2">
+                                    <div id="boxEditPreview2" class="d-flex flex-wrap gap-2 mt-2"></div>
                                     <div class="form-text small"><?= !empty($box['image_2']) ? 'Choisissez un fichier pour remplacer la photo 2.' : 'Ex : boîte ouverte / autre angle.' ?></div>
                                 </div>
                             </div>

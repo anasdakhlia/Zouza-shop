@@ -1,7 +1,10 @@
 <div class="row justify-content-center">
     <div class="col-lg-7">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <h1 class="h4 mb-0 text-dark">Ajouter une nouvelle Catégorie</h1>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 mb-0 text-dark">Ajouter une nouvelle Catégorie</h1>
+                <p class="text-muted small mb-0">Créez une famille de pâtisseries pour filtrer le catalogue</p>
+            </div>
             <a href="<?= BASE_URL ?>/admin/categories" class="btn btn-sm btn-outline-secondary">
                 &larr; Retour aux catégories
             </a>

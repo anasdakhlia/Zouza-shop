@@ -21,6 +21,8 @@ class Order extends Model
     private Box $boxModel;
     private PredefinedBox $predefinedBoxModel;
     private Flavor $flavorModel;
+    private ?bool $hasTrackingTokenColumnCache = null;
+    private ?bool $hasWhatsAppOptInColumnsCache = null;
 
     /**
      * Liste stricte des statuts autorisés (alignée sur l'ENUM MySQL de la table orders)
@@ -95,6 +97,9 @@ class Order extends Model
         }
 
         $this->db->beginTransaction();
+
+        $hasTrackingToken = $this->hasTrackingTokenColumn();
+        $trackingToken    = $hasTrackingToken ? $this->generateUniqueTrackingToken() : null;
 
         try {
             $totalOrderMillimes = 0;
@@ -320,52 +325,65 @@ class Order extends Model
                 }
             }
 
-            // Calcul serveur en millimes entiers du sous-total articles et des deux frais fixes obligatoires
-            $subtotalOrderMillimes = $totalOrderMillimes;
-            $serviceFeeMillimes    = Cart::SERVICE_FEE_MILLIMES;
-            $deliveryFeeMillimes   = Cart::DELIVERY_FEE_MILLIMES;
-            $totalWithFeesMillimes = $subtotalOrderMillimes + $serviceFeeMillimes + $deliveryFeeMillimes;
+            // Calcul serveur en millimes entiers du sous-total articles et des frais selon le mode de réception
+            $typeLivraison = in_array($customerData['type_livraison'] ?? 'livraison', ['livraison', 'a_emporter'], true)
+                ? $customerData['type_livraison']
+                : 'livraison';
 
-            $subtotalOrderDecimal = Money::millimesToDecimal($subtotalOrderMillimes);
-            $serviceFeeDecimal    = Money::millimesToDecimal($serviceFeeMillimes);
-            $deliveryFeeDecimal   = Money::millimesToDecimal($deliveryFeeMillimes);
-            $totalOrderDecimal    = Money::millimesToDecimal($totalWithFeesMillimes);
+            $subtotalOrderDecimal = Money::millimesToDecimal($totalOrderMillimes);
+            $feeSummary           = Cart::calculateOrderTotals($subtotalOrderDecimal, $typeLivraison);
+            $serviceFeeDecimal    = $feeSummary['service_fee_decimal'];
+            $deliveryFeeDecimal   = $feeSummary['delivery_fee_decimal'];
+            $totalOrderDecimal    = $feeSummary['total_decimal'];
 
             // 2. Génération de la référence unique
             $reference = $this->generateReference();
 
-            // 3. Insertion de la commande principale avec snapshots des frais
-            $sqlOrder = "INSERT INTO orders (
-                            reference, user_id, nom_client, prenom_client,
-                            telephone, email, adresse, ville,
-                            type_livraison, sous_total, frais_service, frais_livraison, total,
-                            statut, notes, date_commande
-                         ) VALUES (
-                            :reference, :user_id, :nom_client, :prenom_client,
-                            :telephone, :email, :adresse, :ville,
-                            :type_livraison, :sous_total, :frais_service, :frais_livraison, :total,
-                            'pending', :notes, NOW()
-                         )";
+            // 3. Insertion de la commande principale avec snapshots des frais (+ token & opt-in si migrés)
+            $hasOptInCols = $this->hasWhatsAppOptInColumns();
+            $orderCols = [
+                'reference'       => $reference,
+                'user_id'         => $userId,
+                'nom_client'      => trim($customerData['nom_client']),
+                'prenom_client'   => trim($customerData['prenom_client']),
+                'telephone'       => trim($customerData['telephone']),
+                'email'           => mb_strtolower(trim($customerData['email'])),
+                'adresse'         => !empty($customerData['adresse']) ? trim($customerData['adresse']) : null,
+                'ville'           => !empty($customerData['ville']) ? trim($customerData['ville']) : null,
+                'type_livraison'  => $typeLivraison,
+                'sous_total'      => $subtotalOrderDecimal,
+                'frais_service'   => $serviceFeeDecimal,
+                'frais_livraison' => $deliveryFeeDecimal,
+                'total'           => $totalOrderDecimal,
+                'notes'           => !empty($customerData['notes']) ? trim($customerData['notes']) : null,
+            ];
 
+            if ($hasTrackingToken) {
+                $orderCols['tracking_token'] = $trackingToken;
+            }
+
+            if ($hasOptInCols) {
+                $optInFlag = !empty($customerData['whatsapp_opt_in']) ? 1 : 0;
+                $orderCols['whatsapp_opt_in']    = $optInFlag;
+                $orderCols['whatsapp_opt_in_at'] = ($optInFlag === 1) ? date('Y-m-d H:i:s') : null;
+            }
+
+            $colSql       = [];
+            $valSql       = [];
+            $orderParams  = [];
+            foreach ($orderCols as $col => $val) {
+                $colSql[]              = "`{$col}`";
+                $valSql[]              = ":{$col}";
+                $orderParams[":{$col}"] = $val;
+            }
+            $colSql[] = '`statut`';
+            $valSql[] = "'pending'";
+            $colSql[] = '`date_commande`';
+            $valSql[] = 'NOW()';
+
+            $sqlOrder  = 'INSERT INTO orders (' . implode(', ', $colSql) . ') VALUES (' . implode(', ', $valSql) . ')';
             $stmtOrder = $this->db->prepare($sqlOrder);
-            $stmtOrder->execute([
-                ':reference'      => $reference,
-                ':user_id'        => $userId,
-                ':nom_client'     => trim($customerData['nom_client']),
-                ':prenom_client'  => trim($customerData['prenom_client']),
-                ':telephone'      => trim($customerData['telephone']),
-                ':email'          => mb_strtolower(trim($customerData['email'])),
-                ':adresse'        => !empty($customerData['adresse']) ? trim($customerData['adresse']) : null,
-                ':ville'          => !empty($customerData['ville']) ? trim($customerData['ville']) : null,
-                ':type_livraison' => in_array($customerData['type_livraison'] ?? 'livraison', ['livraison', 'a_emporter'], true)
-                                      ? $customerData['type_livraison']
-                                      : 'livraison',
-                ':sous_total'      => $subtotalOrderDecimal,
-                ':frais_service'   => $serviceFeeDecimal,
-                ':frais_livraison' => $deliveryFeeDecimal,
-                ':total'           => $totalOrderDecimal,
-                ':notes'           => !empty($customerData['notes']) ? trim($customerData['notes']) : null,
-            ]);
+            $stmtOrder->execute($orderParams);
 
             $orderId = (int)$this->db->lastInsertId();
 
@@ -426,6 +444,7 @@ class Order extends Model
             return [
                 'order_id'        => $orderId,
                 'reference'       => $reference,
+                'tracking_token'  => $trackingToken,
                 'sous_total'      => $subtotalOrderDecimal,
                 'frais_service'   => $serviceFeeDecimal,
                 'frais_livraison' => $deliveryFeeDecimal,
@@ -614,6 +633,283 @@ class Order extends Model
     }
 
     /**
+     * Vérifie si les colonnes de consentement WhatsApp (`whatsapp_opt_in`) existent dans `orders`
+     */
+    public function hasWhatsAppOptInColumns(): bool
+    {
+        if ($this->hasWhatsAppOptInColumnsCache !== null) {
+            return $this->hasWhatsAppOptInColumnsCache;
+        }
+
+        try {
+            $c1 = $this->db->query("SHOW COLUMNS FROM orders LIKE 'whatsapp_opt_in'");
+            $c2 = $this->db->query("SHOW COLUMNS FROM orders LIKE 'whatsapp_opt_in_at'");
+            $this->hasWhatsAppOptInColumnsCache = ($c1 !== false && $c1->fetch() !== false && $c2 !== false && $c2->fetch() !== false);
+        } catch (Throwable $e) {
+            $this->hasWhatsAppOptInColumnsCache = false;
+        }
+
+        return $this->hasWhatsAppOptInColumnsCache;
+    }
+
+    /**
+     * Vérifie si la colonne `tracking_token` existe dans la table `orders`
+     * (compatibilité avant/après exécution de la migration SQL).
+     */
+    public function hasTrackingTokenColumn(): bool
+    {
+        if ($this->hasTrackingTokenColumnCache !== null) {
+            return $this->hasTrackingTokenColumnCache;
+        }
+
+        try {
+            $stmt = $this->db->query("SHOW COLUMNS FROM orders LIKE 'tracking_token'");
+            $this->hasTrackingTokenColumnCache = ($stmt !== false && $stmt->fetch() !== false);
+        } catch (Throwable $e) {
+            $this->hasTrackingTokenColumnCache = false;
+        }
+
+        return $this->hasTrackingTokenColumnCache;
+    }
+
+    /**
+     * Génère un jeton cryptographique unique de 64 caractères hexadécimaux
+     */
+    public function generateUniqueTrackingToken(): string
+    {
+        $token = bin2hex(random_bytes(32));
+
+        if ($this->hasTrackingTokenColumn()) {
+            $stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE tracking_token = :token');
+            $stmt->execute([':token' => $token]);
+            if ((int)$stmt->fetchColumn() > 0) {
+                return $this->generateUniqueTrackingToken();
+            }
+        }
+
+        return $token;
+    }
+
+    /**
+     * Initialise le tracking_token d'une commande existante si la colonne est présente et encore NULL
+     * (ne modifie aucun autre champ ni snapshot historique).
+     */
+    public function ensureTrackingToken(int $orderId): ?string
+    {
+        if ($orderId <= 0 || !$this->hasTrackingTokenColumn()) {
+            return null;
+        }
+
+        $stmt = $this->db->prepare('SELECT tracking_token FROM orders WHERE order_id = :id LIMIT 1');
+        $stmt->execute([':id' => $orderId]);
+        $existing = $stmt->fetchColumn();
+
+        if (is_string($existing) && trim($existing) !== '') {
+            return trim($existing);
+        }
+
+        $token = $this->generateUniqueTrackingToken();
+        $upd = $this->db->prepare(
+            'UPDATE orders SET tracking_token = :token WHERE order_id = :id AND tracking_token IS NULL'
+        );
+        $upd->execute([
+            ':token' => $token,
+            ':id'    => $orderId,
+        ]);
+
+        $stmt->execute([':id' => $orderId]);
+        $stored = $stmt->fetchColumn();
+        return is_string($stored) && trim($stored) !== '' ? trim($stored) : null;
+    }
+
+    /**
+     * Vérifie de façon constante dans le temps le jeton de suivi fourni pour une commande
+     */
+    public function verifyTrackingToken(array $order, string $submittedToken): bool
+    {
+        $stored    = trim((string)($order['tracking_token'] ?? ''));
+        $submitted = trim($submittedToken);
+
+        if ($stored === '' || $submitted === '') {
+            return false;
+        }
+
+        return hash_equals($stored, $submitted);
+    }
+
+    /**
+     * Recherche une commande et ses lignes via son jeton de suivi unique
+     * (et optionnellement sa référence pour une double vérification).
+     */
+    public function findWithItemsByTrackingToken(string $token, ?string $reference = null): ?array
+    {
+        if (!$this->hasTrackingTokenColumn()) {
+            return null;
+        }
+
+        $cleanToken = trim($token);
+        if (!preg_match('/^[a-f0-9]{32,64}$/i', $cleanToken)) {
+            return null;
+        }
+
+        $sql = "SELECT o.*, u.email AS user_email
+                FROM orders o
+                LEFT JOIN users u ON o.user_id = u.user_id
+                WHERE o.tracking_token = :token";
+        $params = [':token' => $cleanToken];
+
+        if ($reference !== null && trim($reference) !== '') {
+            $sql .= " AND UPPER(o.reference) = UPPER(:reference)";
+            $params[':reference'] = trim($reference);
+        }
+
+        $sql .= " LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        $order = $stmt->fetch();
+        if (!$order) {
+            return null;
+        }
+
+        $order['items'] = $this->getItems((int)$order['order_id']);
+        return $order;
+    }
+
+    /**
+     * Normalise un numéro de téléphone pour la comparaison côté serveur
+     * (gère les formats locaux tunisiens avec ou sans +216 / 00216 et espaces).
+     */
+    public static function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (str_starts_with($digits, '00216') && strlen($digits) >= 13) {
+            $digits = substr($digits, 5);
+        } elseif (str_starts_with($digits, '216') && strlen($digits) === 11) {
+            $digits = substr($digits, 3);
+        }
+        return $digits;
+    }
+
+    /**
+     * Projection SQL commune pour les résumés de commandes (évite la duplication)
+     */
+    private function getOrderSummarySelect(): string
+    {
+        $tokenCol = $this->hasTrackingTokenColumn()
+            ? 'o.tracking_token'
+            : 'NULL AS tracking_token';
+
+        return "SELECT o.order_id, o.reference, {$tokenCol}, o.user_id,
+                       o.nom_client, o.prenom_client, o.telephone, o.email,
+                       o.type_livraison, o.sous_total, o.frais_service, o.frais_livraison,
+                       o.total, o.statut, o.date_commande,
+                       COUNT(oi.order_item_id) AS items_count,
+                       SUM(CASE WHEN oi.item_type = 'custom_box' THEN 1 ELSE 0 END) AS custom_boxes_count,
+                       SUM(CASE WHEN oi.item_type = 'predefined_box' THEN 1 ELSE 0 END) AS predefined_boxes_count,
+                       SUM(CASE WHEN oi.item_type = 'product' OR oi.item_type IS NULL THEN 1 ELSE 0 END) AS products_count
+                FROM orders o
+                LEFT JOIN order_items oi ON o.order_id = oi.order_id";
+    }
+
+    /**
+     * Recherche sécurisée d'une commande invitée par Référence + Contact (Email ou Téléphone)
+     */
+    public function findForGuestByReferenceAndContact(string $reference, string $contact): ?array
+    {
+        $cleanRef     = strtoupper(trim($reference));
+        $cleanContact = trim($contact);
+
+        if ($cleanRef === '' || $cleanContact === '') {
+            return null;
+        }
+
+        $order = $this->findByReference($cleanRef);
+        if (!$order) {
+            return null;
+        }
+
+        $orderEmail   = mb_strtolower(trim((string)($order['email'] ?? '')));
+        $contactLower = mb_strtolower($cleanContact);
+
+        if ($orderEmail !== '' && filter_var($contactLower, FILTER_VALIDATE_EMAIL) && hash_equals($orderEmail, $contactLower)) {
+            return $order;
+        }
+
+        $normOrderPhone   = self::normalizePhone((string)($order['telephone'] ?? ''));
+        $normContactPhone = self::normalizePhone($cleanContact);
+
+        if (strlen($normContactPhone) >= 6 && $normOrderPhone !== '' && hash_equals($normOrderPhone, $normContactPhone)) {
+            return $order;
+        }
+
+        return null;
+    }
+
+    /**
+     * Retrouve toutes les commandes d'un client invité en vérifiant la correspondance
+     * exacte de son email ET de son numéro de téléphone.
+     */
+    public function findAllByEmailAndPhone(string $email, string $phone): array
+    {
+        $cleanEmail = mb_strtolower(trim($email));
+        $cleanPhone = self::normalizePhone($phone);
+
+        if (!filter_var($cleanEmail, FILTER_VALIDATE_EMAIL) || strlen($cleanPhone) < 6) {
+            return [];
+        }
+
+        $sql = $this->getOrderSummarySelect() . "
+                WHERE LOWER(TRIM(o.email)) = :email
+                GROUP BY o.order_id
+                ORDER BY o.date_commande DESC, o.order_id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':email' => $cleanEmail]);
+        $candidates = $stmt->fetchAll();
+
+        $matched = [];
+        foreach ($candidates as $row) {
+            $rowPhone = self::normalizePhone((string)($row['telephone'] ?? ''));
+            if ($rowPhone !== '' && hash_equals($cleanPhone, $rowPhone)) {
+                $matched[] = $row;
+            }
+        }
+
+        return $matched;
+    }
+
+    /**
+     * Récupère les résumés d'une liste de références triés du plus récent au plus ancien
+     */
+    public function getSummariesByReferences(array $references): array
+    {
+        $cleanRefs = [];
+        foreach ($references as $ref) {
+            $r = trim((string)$ref);
+            if ($r !== '' && mb_strlen($r) <= 40) {
+                $cleanRefs[$r] = true;
+            }
+        }
+        $uniqueRefs = array_slice(array_keys($cleanRefs), 0, 30);
+
+        if (empty($uniqueRefs)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($uniqueRefs), '?'));
+        $sql = $this->getOrderSummarySelect() . "
+                WHERE o.reference IN ({$placeholders})
+                GROUP BY o.order_id
+                ORDER BY o.date_commande DESC, o.order_id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($uniqueRefs);
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Récupère la liste des commandes d'un utilisateur
      *
      * @param int $userId
@@ -621,15 +917,7 @@ class Order extends Model
      */
     public function getByUserId(int $userId): array
     {
-        $sql = "SELECT o.order_id, o.reference, o.type_livraison,
-                       o.sous_total, o.frais_service, o.frais_livraison, o.total,
-                       o.statut, o.date_commande,
-                       COUNT(oi.order_item_id) AS items_count,
-                       SUM(CASE WHEN oi.item_type = 'custom_box' THEN 1 ELSE 0 END) AS custom_boxes_count,
-                       SUM(CASE WHEN oi.item_type = 'predefined_box' THEN 1 ELSE 0 END) AS predefined_boxes_count,
-                       SUM(CASE WHEN oi.item_type = 'product' OR oi.item_type IS NULL THEN 1 ELSE 0 END) AS products_count
-                FROM orders o
-                LEFT JOIN order_items oi ON o.order_id = oi.order_id
+        $sql = $this->getOrderSummarySelect() . "
                 WHERE o.user_id = :user_id
                 GROUP BY o.order_id
                 ORDER BY o.date_commande DESC, o.order_id DESC";

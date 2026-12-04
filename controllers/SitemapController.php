@@ -55,6 +55,13 @@ class SitemapController extends Controller
         $xml->writeElement('priority', '0.9');
         $xml->endElement();
 
+        // 2b. Page À propos & Atelier
+        $xml->startElement('url');
+        $xml->writeElement('loc', BASE_URL . '/about');
+        $xml->writeElement('changefreq', 'monthly');
+        $xml->writeElement('priority', '0.8');
+        $xml->endElement();
+
         // 3. Catégories de délices
         foreach ($categories as $cat) {
             $catSlug = !empty($cat['slug']) ? $cat['slug'] : (string)$cat['category_id'];

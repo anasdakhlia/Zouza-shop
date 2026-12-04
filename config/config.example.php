@@ -21,3 +21,13 @@
 // define('DB_USER', 'root');
 // define('DB_PASS', '');
 // define('DB_CHARSET', 'utf8mb4');
+
+// Parametres secrets Meta WhatsApp Business Platform (Cloud API - Phase C)
+// IMPORTANT : ne jamais commiter de vrais jetons ou secrets dans Git.
+// Renseignez ces valeurs uniquement dans config/config.local.php ou en variables d'environnement serveur.
+// define('META_WHATSAPP_ACCESS_TOKEN', '');
+// define('META_WHATSAPP_APP_SECRET', '');
+// define('META_WHATSAPP_WEBHOOK_VERIFY_TOKEN', '');
+// define('META_WHATSAPP_PHONE_NUMBER_ID', '');
+// define('META_WHATSAPP_BUSINESS_ACCOUNT_ID', '');
+// define('META_WHATSAPP_API_VERSION', 'v21.0');

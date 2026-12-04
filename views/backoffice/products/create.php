@@ -1,7 +1,10 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <h1 class="h4 mb-0 text-dark">Ajouter un nouveau Produit</h1>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 mb-0 text-dark">Ajouter un nouveau Produit</h1>
+                <p class="text-muted small mb-0">Ajoutez une nouvelle création de pâtisserie au catalogue</p>
+            </div>
             <a href="<?= BASE_URL ?>/admin/products" class="btn btn-sm btn-outline-secondary">
                 &larr; Retour aux produits
             </a>
@@ -41,34 +44,56 @@
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="prix" class="form-label fw-semibold">
-                            Prix (en <?= defined('APP_CURRENCY_SYMBOL') ? APP_CURRENCY_SYMBOL : 'DT' ?>) <span class="text-danger">*</span>
-                        </label>
-                        <div class="input-group">
-                            <input type="number"
-                                   step="0.001"
-                                   min="0"
-                                   class="form-control"
-                                   id="prix"
-                                   name="prix"
-                                   placeholder="Ex: 18.500"
-                                   required>
-                            <span class="input-group-text"><?= defined('APP_CURRENCY_SYMBOL') ? APP_CURRENCY_SYMBOL : 'DT' ?></span>
-                        </div>
-                        <div class="form-text">Dinar tunisien avec 3 chiffres après la virgule.</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label for="image" class="form-label fw-semibold">Photo du produit</label>
-                        <input type="file"
+                <div class="mb-3">
+                    <label for="prix" class="form-label fw-semibold">
+                        Prix (en <?= defined('APP_CURRENCY_SYMBOL') ? APP_CURRENCY_SYMBOL : 'DT' ?>) <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group" style="max-width: 340px;">
+                        <input type="number"
+                               step="0.001"
+                               min="0"
                                class="form-control"
-                               id="image"
-                               name="image"
-                               accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">Formats acceptés : JPG, JPEG, PNG, WEBP (Max 5 Mo).</div>
+                               id="prix"
+                               name="prix"
+                               placeholder="Ex: 18.500"
+                               required>
+                        <span class="input-group-text"><?= defined('APP_CURRENCY_SYMBOL') ? APP_CURRENCY_SYMBOL : 'DT' ?></span>
                     </div>
+                    <div class="form-text">Dinar tunisien avec 3 chiffres après la virgule.</div>
+                </div>
+
+                <!-- Photos du produit (jusqu'à 2 photos) -->
+                <div class="mb-3">
+                    <span class="form-label fw-semibold d-block">Photos du produit (jusqu'à 2 photos)</span>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <label for="image" class="form-label small fw-bold text-dark">Photo 1 (Principale)</label>
+                                <input type="file"
+                                       class="form-control form-control-sm"
+                                       id="image"
+                                       name="image"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       data-preview-target="#productImagePreview1">
+                                <div class="form-text small">Photo principale affichée dans le catalogue et en vitrine.</div>
+                                <div id="productImagePreview1" class="d-flex flex-wrap gap-2 mt-2"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <label for="image_2" class="form-label small fw-bold text-dark">Photo 2 (Complémentaire)</label>
+                                <input type="file"
+                                       class="form-control form-control-sm"
+                                       id="image_2"
+                                       name="image_2"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       data-preview-target="#productImagePreview2">
+                                <div class="form-text small">Ex : vue coupée / détail du fourrage (fiche produit).</div>
+                                <div id="productImagePreview2" class="d-flex flex-wrap gap-2 mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-text mt-2">Formats acceptés : JPG, JPEG, PNG, WEBP (Max 5 Mo par photo).</div>
                 </div>
 
                 <div class="mb-3">

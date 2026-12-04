@@ -30,18 +30,30 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                         <?php foreach ($products as $prod): ?>
+                            <?php
+                            $primaryProdThumb = !empty($prod['image']) ? trim((string)$prod['image']) : trim((string)($prod['image_2'] ?? ''));
+                            $prodPhotoCount = (!empty($prod['image']) ? 1 : 0) + (!empty($prod['image_2']) ? 1 : 0);
+                            $hasProdImg = $primaryProdThumb !== '' && file_exists($rootDir . '/uploads/products/' . $primaryProdThumb);
+                            ?>
                             <tr>
                                 <td class="ps-4">
-                                    <?php if (!empty($prod['image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($prod['image']) ?>"
-                                             alt="<?= e($prod['nom']) ?>"
-                                             class="rounded border"
-                                             style="width: 48px; height: 48px; object-fit: cover;">
+                                    <?php if ($hasProdImg): ?>
+                                        <div class="position-relative d-inline-block">
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($primaryProdThumb)) ?>"
+                                                 alt="<?= e($prod['nom']) ?>"
+                                                 class="admin-thumb"
+                                                 onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' aria-hidden=\'true\'>&#129367;</div>';">
+                                            <?php if ($prodPhotoCount > 1): ?>
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-white" style="background-color: #B8532F; font-size: 0.65rem;" title="2 photos enregistrées">
+                                                    2
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
                                     <?php else: ?>
-                                        <div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted small"
-                                             style="width: 48px; height: 48px;">
-                                            &mdash;
+                                        <div class="admin-thumb-placeholder" aria-hidden="true">
+                                            &#129367;
                                         </div>
                                     <?php endif; ?>
                                 </td>
@@ -65,14 +77,14 @@
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="fw-bold text-nowrap">
-                                    <?= formatPrice($prod['prix']) ?>
+                                <td class="price-highlight text-nowrap">
+                                    <?= Money::format((string)$prod['prix']) ?>
                                 </td>
                                 <td class="text-center">
                                     <?php if ((int)$prod['disponible'] === 1): ?>
-                                        <span class="badge bg-success">Disponible</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">Disponible</span>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary">Indisponible</span>
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill">Indisponible</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-end pe-4">
@@ -80,7 +92,12 @@
                                         <a href="<?= BASE_URL ?>/admin/products/edit?id=<?= (int)$prod['product_id'] ?>" class="btn btn-sm btn-outline-primary" title="Modifier">
                                             Modifier
                                         </a>
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/products/delete" onsubmit="return confirm('Confirmez-vous la suppression de ce produit ?');" style="display:inline;">
+                                        <form method="POST"
+                                              action="<?= BASE_URL ?>/admin/products/delete"
+                                              data-confirm-title="Supprimer le produit"
+                                              data-confirm-message="Confirmez-vous la suppression de ce produit ?"
+                                              data-confirm-label="Supprimer"
+                                              style="display:inline;">
                                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$prod['product_id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">

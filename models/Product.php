@@ -18,7 +18,7 @@ class Product extends Model
     public function getAll(): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -36,7 +36,7 @@ class Product extends Model
     public function getAvailable(): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece, p.created_at,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -57,7 +57,7 @@ class Product extends Model
     public function getByCategory(int $categoryId, bool $onlyAvailable = true): array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece, p.created_at,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -84,7 +84,7 @@ class Product extends Model
     public function getById(int $productId): ?array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -107,7 +107,7 @@ class Product extends Model
     public function getBySlug(string $slug): ?array
     {
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
@@ -124,7 +124,7 @@ class Product extends Model
     /**
      * Crée un nouveau produit
      *
-     * @param array $data ['category_id', 'nom', 'description', 'prix', 'image', 'disponible', 'is_piece']
+     * @param array $data ['category_id', 'nom', 'description', 'prix', 'image', 'image_2', 'disponible', 'is_piece']
      * @return int Identifiant du produit créé
      */
     public function create(array $data): int
@@ -135,12 +135,13 @@ class Product extends Model
             ? trim($data['description'])
             : null;
         $image = !empty($data['image']) ? trim($data['image']) : null;
+        $image2 = !empty($data['image_2']) ? trim($data['image_2']) : null;
         $disponible = isset($data['disponible']) ? (int)$data['disponible'] : 1;
         $isPiece = isset($data['is_piece']) && (int)$data['is_piece'] === 1 ? 1 : 0;
         $prix = (float)($data['prix'] ?? 0);
 
-        $sql = "INSERT INTO products (category_id, nom, slug, description, prix, image, disponible, is_piece, created_at, updated_at)
-                VALUES (:category_id, :nom, :slug, :description, :prix, :image, :disponible, :is_piece, NOW(), NOW())";
+        $sql = "INSERT INTO products (category_id, nom, slug, description, prix, image, image_2, disponible, is_piece, created_at, updated_at)
+                VALUES (:category_id, :nom, :slug, :description, :prix, :image, :image_2, :disponible, :is_piece, NOW(), NOW())";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -150,6 +151,7 @@ class Product extends Model
             ':description' => $description,
             ':prix'        => $prix,
             ':image'       => $image,
+            ':image_2'     => $image2,
             ':disponible'  => $disponible,
             ':is_piece'    => $isPiece,
         ]);
@@ -176,6 +178,7 @@ class Product extends Model
 
         // Si une nouvelle image est spécifiée, on la met à jour, sinon on garde l'existante
         $updateImage   = array_key_exists('image', $data);
+        $updateImage2  = array_key_exists('image_2', $data);
         $updateIsPiece = array_key_exists('is_piece', $data);
 
         $sql = "UPDATE products
@@ -189,6 +192,10 @@ class Product extends Model
 
         if ($updateImage) {
             $sql .= ", image = :image";
+        }
+
+        if ($updateImage2) {
+            $sql .= ", image_2 = :image_2";
         }
 
         if ($updateIsPiece) {
@@ -211,12 +218,46 @@ class Product extends Model
             $params[':image'] = !empty($data['image']) ? trim($data['image']) : null;
         }
 
+        if ($updateImage2) {
+            $params[':image_2'] = !empty($data['image_2']) ? trim($data['image_2']) : null;
+        }
+
         if ($updateIsPiece) {
             $params[':is_piece'] = (int)$data['is_piece'] === 1 ? 1 : 0;
         }
 
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($params);
+    }
+
+    /**
+     * Vérifie si un produit est référencé dans les commandes ou dans un coffret prédéfini
+     * afin d'interdire sa suppression physique et préserver l'historique.
+     *
+     * @param int $productId
+     * @return bool
+     */
+    public function hasOrdersOrPredefinedBoxes(int $productId): bool
+    {
+        if ($productId <= 0) {
+            return false;
+        }
+
+        $stmtOrders = $this->db->prepare("SELECT COUNT(*) FROM order_items WHERE product_id = :id");
+        $stmtOrders->execute([':id' => $productId]);
+        if ((int)$stmtOrders->fetchColumn() > 0) {
+            return true;
+        }
+
+        $stmtFlavors = $this->db->prepare("SELECT COUNT(*) FROM order_box_flavors WHERE product_id = :id");
+        $stmtFlavors->execute([':id' => $productId]);
+        if ((int)$stmtFlavors->fetchColumn() > 0) {
+            return true;
+        }
+
+        $stmtPredefined = $this->db->prepare("SELECT COUNT(*) FROM predefined_box_items WHERE product_id = :id");
+        $stmtPredefined->execute([':id' => $productId]);
+        return (int)$stmtPredefined->fetchColumn() > 0;
     }
 
     /**
@@ -420,7 +461,7 @@ class Product extends Model
 
         // 6. Récupération des données paginées
         $dataSql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                           p.prix, p.image, p.disponible, p.is_piece, p.created_at, p.updated_at,
+                           p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
                            c.nom AS category_name, c.slug AS category_slug
                     FROM products p
                     INNER JOIN categories c ON p.category_id = c.category_id
@@ -505,7 +546,7 @@ class Product extends Model
         $orderClause = $allowedSorts[$sortKey] ?? $allowedSorts['default'];
 
         $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
-                       p.prix, p.image, p.disponible, p.is_piece,
+                       p.prix, p.image, p.image_2, p.disponible, p.is_piece,
                        c.nom AS category_name, c.slug AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id

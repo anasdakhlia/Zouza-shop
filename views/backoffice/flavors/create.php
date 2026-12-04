@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
                 <h1 class="h3 mb-0 text-dark">Ajouter une Saveur de Zouza</h1>
                 <p class="text-muted small mb-0">Définissez un parfum individuel et son prix unitaire à la pièce</p>
@@ -40,8 +40,9 @@
                     <!-- Image / Visuel de la pièce -->
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold">Visuel de la pièce de Zouza</label>
-                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                        <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#flavorCreatePreview">
                         <div class="form-text">Formats : JPG, JPEG, PNG, WEBP (max 5 Mo). Sera affiché dans la grille du configurateur.</div>
+                        <div id="flavorCreatePreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                     </div>
 
                     <!-- Disponibilité -->

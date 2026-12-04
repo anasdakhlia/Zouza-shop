@@ -30,24 +30,29 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                         <?php foreach ($boxes as $b): ?>
                             <tr>
                                 <td class="ps-4">
                                     <?php
                                     $primaryBoxThumb = !empty($b['image']) ? $b['image'] : ($b['image_2'] ?? '');
                                     $boxPhotoCount = (!empty($b['image']) ? 1 : 0) + (!empty($b['image_2']) ? 1 : 0);
+                                    $hasBoxThumb = $primaryBoxThumb !== '' && file_exists($rootDir . '/uploads/boxes/' . $primaryBoxThumb);
                                     ?>
-                                    <?php if ($primaryBoxThumb !== ''): ?>
+                                    <?php if ($hasBoxThumb): ?>
                                         <div class="position-relative d-inline-block">
-                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($primaryBoxThumb) ?>" alt="<?= e($b['nom']) ?>" class="rounded border" style="width: 48px; height: 48px; object-fit: cover;">
+                                            <img src="<?= BASE_URL ?>/uploads/boxes/<?= e(rawurlencode($primaryBoxThumb)) ?>"
+                                                 alt="<?= e($b['nom']) ?>"
+                                                 class="admin-thumb"
+                                                 onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' aria-hidden=\'true\'>&#127852;</div>';">
                                             <?php if ($boxPhotoCount > 1): ?>
-                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;" title="2 photos enregistrées">
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-white" style="background-color: #B8532F; font-size: 0.65rem;" title="2 photos enregistrées">
                                                     2
                                                 </span>
                                             <?php endif; ?>
                                         </div>
                                     <?php else: ?>
-                                        <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                                        <div class="admin-thumb-placeholder" aria-hidden="true" style="font-size: 1.2rem;">
                                             &#127852;
                                         </div>
                                     <?php endif; ?>
@@ -57,7 +62,7 @@
                                     <small class="text-muted"><?= !empty($b['description']) ? e(mb_strimwidth($b['description'], 0, 50, '...')) : '<em>Sans description</em>' ?></small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                                    <span class="badge badge-caramel fs-6 px-3 py-2 rounded-pill">
                                         <?= (int)$b['capacite'] ?> pièces
                                     </span>
                                 </td>
@@ -92,7 +97,12 @@
 
                                         <!-- Suppression -->
                                         <?php $boxHasOrders = ((int)($b['total_orders_count'] ?? 0) > 0); ?>
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/boxes/delete" onsubmit="return confirm('Confirmez-vous la suppression de ce format de boîte ?');" style="display:inline;">
+                                        <form method="POST"
+                                              action="<?= BASE_URL ?>/admin/boxes/delete"
+                                              data-confirm-title="Supprimer le format"
+                                              data-confirm-message="Confirmez-vous la suppression de ce format de boîte ?"
+                                              data-confirm-label="Supprimer"
+                                              style="display:inline;">
                                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$b['box_id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" <?= $boxHasOrders ? 'disabled title="Impossible de supprimer : utilisé dans des commandes existantes"' : 'title="Supprimer ce format"' ?>>

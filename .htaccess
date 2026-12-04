@@ -18,7 +18,7 @@ Options +FollowSymLinks
     RewriteEngine On
 
     # Bloquer l'accès direct aux répertoires internes sensibles
-    RewriteRule ^(\.git|config|core|database|views) - [F,L,NC]
+    RewriteRule ^(\.git|config|controllers|core|database|models|views) - [F,L,NC]
 
     # Router dynamiquement robots.txt et sitemap.xml vers le Front Controller
     RewriteRule ^(robots\.txt|sitemap\.xml)$ index.php [QSA,L]

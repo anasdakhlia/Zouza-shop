@@ -47,10 +47,15 @@
                                         <a href="<?= BASE_URL ?>/admin/categories/edit?id=<?= (int)$cat['category_id'] ?>" class="btn btn-sm btn-outline-primary" title="Modifier">
                                             Modifier
                                         </a>
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/categories/delete" onsubmit="return confirm('Confirmez-vous la suppression définitive de cette catégorie ?');" style="display:inline;">
+                                        <form method="POST"
+                                              action="<?= BASE_URL ?>/admin/categories/delete"
+                                              data-confirm-title="Supprimer la catégorie"
+                                              data-confirm-message="Confirmez-vous la suppression définitive de cette catégorie ?"
+                                              data-confirm-label="Supprimer"
+                                              style="display:inline;">
                                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$cat['category_id'] ?>">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer" <?= ((int)$cat['total_products'] > 0) ? 'title="Produits associés existants"' : '' ?>>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= ((int)$cat['total_products'] > 0) ? 'Produits associés existants' : 'Supprimer' ?>">
                                                 Supprimer
                                             </button>
                                         </form>

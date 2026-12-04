@@ -30,13 +30,21 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                         <?php foreach ($flavors as $f): ?>
+                            <?php
+                            $flImg = trim((string)($f['image'] ?? ''));
+                            $hasFlImg = $flImg !== '' && file_exists($rootDir . '/uploads/flavors/' . $flImg);
+                            ?>
                             <tr>
                                 <td class="ps-4">
-                                    <?php if (!empty($f['image'])): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/flavors/<?= e($f['image']) ?>" alt="<?= e($f['nom']) ?>" class="rounded" style="width: 48px; height: 48px; object-fit: cover;">
+                                    <?php if ($hasFlImg): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/flavors/<?= e(rawurlencode($flImg)) ?>"
+                                             alt="<?= e($f['nom']) ?>"
+                                             class="admin-thumb"
+                                             onerror="this.onerror=null; this.outerHTML='<div class=\'admin-thumb-placeholder\' aria-hidden=\'true\'>&#127851;</div>';">
                                     <?php else: ?>
-                                        <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                                        <div class="admin-thumb-placeholder" aria-hidden="true" style="font-size: 1.2rem;">
                                             &#127851;
                                         </div>
                                     <?php endif; ?>
@@ -46,8 +54,8 @@
                                     <small class="text-muted"><?= !empty($f['description']) ? e(mb_strimwidth($f['description'], 0, 50, '...')) : '<em>Sans description</em>' ?></small>
                                 </td>
                                 <td>
-                                    <span class="fw-bold text-success fs-6">
-                                        <?= Money::format($f['prix_unitaire']) ?>
+                                    <span class="price-highlight fs-6 text-nowrap">
+                                        <?= Money::format((string)$f['prix_unitaire']) ?>
                                     </span>
                                 </td>
                                 <td><code class="text-secondary"><?= e($f['slug']) ?></code></td>
@@ -81,7 +89,12 @@
 
                                         <!-- Suppression -->
                                         <?php $flavorHasOrders = ((int)($f['total_orders_count'] ?? 0) > 0); ?>
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/flavors/delete" onsubmit="return confirm('Confirmez-vous la suppression de cette saveur ?');" style="display:inline;">
+                                        <form method="POST"
+                                              action="<?= BASE_URL ?>/admin/flavors/delete"
+                                              data-confirm-title="Supprimer la saveur"
+                                              data-confirm-message="Confirmez-vous la suppression de cette saveur ?"
+                                              data-confirm-label="Supprimer"
+                                              style="display:inline;">
                                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int)$f['flavor_id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" <?= $flavorHasOrders ? 'disabled title="Impossible de supprimer : utilisé dans des commandes existantes"' : 'title="Supprimer cette saveur"' ?>>

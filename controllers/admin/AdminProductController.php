@@ -94,15 +94,20 @@ class AdminProductController extends Controller
         }
         $prix = (float)$prixRaw;
 
-        // 2. Traitement sécurisé de l'image (si fournie)
-        $imageFilename = null;
-        if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            $uploadResult = $this->handleImageUpload($_FILES['image']);
-            if (!$uploadResult['success']) {
-                Session::setFlash('error', $uploadResult['error']);
-                $this->redirect('/admin/products/create');
+        // 2. Traitement sécurisé des images (Photo 1 et Photo 2 optionnelles)
+        $uploadedImages = ['image' => null, 'image_2' => null];
+        foreach (['image', 'image_2'] as $field) {
+            if (!empty($_FILES[$field]) && $_FILES[$field]['error'] !== UPLOAD_ERR_NO_FILE) {
+                $uploadResult = $this->handleImageUpload($_FILES[$field]);
+                if (!$uploadResult['success']) {
+                    foreach ($uploadedImages as $cleanFile) {
+                        $this->deletePhysicalImage($cleanFile);
+                    }
+                    Session::setFlash('error', $uploadResult['error']);
+                    $this->redirect('/admin/products/create');
+                }
+                $uploadedImages[$field] = $uploadResult['filename'];
             }
-            $imageFilename = $uploadResult['filename'];
         }
 
         try {
@@ -111,7 +116,8 @@ class AdminProductController extends Controller
                 'nom'         => $nom,
                 'description' => $description,
                 'prix'        => $prix,
-                'image'       => $imageFilename,
+                'image'       => $uploadedImages['image'],
+                'image_2'     => $uploadedImages['image_2'],
                 'disponible'  => $disponible,
                 'is_piece'    => $isPiece,
             ]);
@@ -119,6 +125,9 @@ class AdminProductController extends Controller
             Session::setFlash('success', "Le produit '{$nom}' a été ajouté avec succès.");
             $this->redirect('/admin/products');
         } catch (Throwable $e) {
+            foreach ($uploadedImages as $cleanFile) {
+                $this->deletePhysicalImage($cleanFile);
+            }
             error_log('Erreur création produit : ' . $e->getMessage());
             Session::setFlash('error', 'Une erreur est survenue lors de l\'enregistrement du produit.');
             $this->redirect('/admin/products/create');
@@ -210,24 +219,45 @@ class AdminProductController extends Controller
             'is_piece'    => $isPiece,
         ];
 
-        // Téléversement d'une nouvelle image si fournie
-        if (!empty($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            $uploadResult = $this->handleImageUpload($_FILES['image']);
-            if (!$uploadResult['success']) {
-                Session::setFlash('error', $uploadResult['error']);
-                $this->redirect('/admin/products/edit?id=' . $id);
-            }
+        // Gestion uniforme de Photo 1 ('image') et Photo 2 ('image_2') : remplacement ou suppression
+        $newUploadedFiles = [];
+        $oldFilesToDelete = [];
 
-            // Supprimer l'ancienne image si elle existe
-            $this->deletePhysicalImage($product['image']);
-            $updateData['image'] = $uploadResult['filename'];
+        foreach (['image' => 'remove_image', 'image_2' => 'remove_image_2'] as $field => $removeFlag) {
+            $hasUpload = !empty($_FILES[$field]) && $_FILES[$field]['error'] !== UPLOAD_ERR_NO_FILE;
+            if ($hasUpload) {
+                $uploadResult = $this->handleImageUpload($_FILES[$field]);
+                if (!$uploadResult['success']) {
+                    foreach ($newUploadedFiles as $newFile) {
+                        $this->deletePhysicalImage($newFile);
+                    }
+                    Session::setFlash('error', $uploadResult['error']);
+                    $this->redirect('/admin/products/edit?id=' . $id);
+                }
+                $newUploadedFiles[] = $uploadResult['filename'];
+                $updateData[$field] = $uploadResult['filename'];
+                if (!empty($product[$field])) {
+                    $oldFilesToDelete[] = $product[$field];
+                }
+            } elseif (!empty($_POST[$removeFlag])) {
+                $updateData[$field] = null;
+                if (!empty($product[$field])) {
+                    $oldFilesToDelete[] = $product[$field];
+                }
+            }
         }
 
         try {
             $this->productModel->update($id, $updateData);
+            foreach ($oldFilesToDelete as $oldFile) {
+                $this->deletePhysicalImage($oldFile);
+            }
             Session::setFlash('success', "Le produit a été mis à jour avec succès.");
             $this->redirect('/admin/products');
         } catch (Throwable $e) {
+            foreach ($newUploadedFiles as $newFile) {
+                $this->deletePhysicalImage($newFile);
+            }
             error_log('Erreur modification produit : ' . $e->getMessage());
             Session::setFlash('error', 'Une erreur est survenue lors de la mise à jour.');
             $this->redirect('/admin/products/edit?id=' . $id);
@@ -254,15 +284,24 @@ class AdminProductController extends Controller
             $this->redirect('/admin/products');
         }
 
-        try {
-            // Suppression de l'image associée si présente
-            $this->deletePhysicalImage($product['image']);
-            $this->productModel->delete($id);
+        if ($this->productModel->hasOrdersOrPredefinedBoxes($id)) {
+            Session::setFlash('error', 'Impossible de supprimer ce produit car des commandes ou des coffrets prédéfinis y font référence. Vous pouvez désactiver sa disponibilité à la place.');
+            $this->redirect('/admin/products');
+        }
 
-            Session::setFlash('success', "Le produit '{$product['nom']}' a été supprimé.");
+        try {
+            $deleted = $this->productModel->delete($id);
+            if ($deleted) {
+                // Suppression des images uniquement après confirmation de la suppression en base
+                $this->deletePhysicalImage($product['image'] ?? null);
+                $this->deletePhysicalImage($product['image_2'] ?? null);
+                Session::setFlash('success', "Le produit '{$product['nom']}' a été supprimé.");
+            } else {
+                Session::setFlash('error', 'Impossible de supprimer ce produit.');
+            }
         } catch (Throwable $e) {
             error_log('Erreur suppression produit : ' . $e->getMessage());
-            // Si le produit est référencé dans des commandes, on propose la désactivation
+            // Si le produit est référencé dans des commandes, l'image reste préservée
             Session::setFlash('error', 'Impossible de supprimer ce produit car des commandes y font référence. Vous pouvez désactiver sa disponibilité à la place.');
         }
 

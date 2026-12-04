@@ -410,38 +410,47 @@ class Cart
     }
 
     /**
-     * Retourne les frais fixes de livraison en millimes (7000 millimes si panier non vide, 0 sinon)
+     * Retourne les frais fixes de livraison en millimes (7000 en livraison à domicile si panier non vide, 0 en retrait atelier ou panier vide)
      *
+     * @param string $deliveryType 'livraison' ou 'a_emporter'
      * @return int
      */
-    public function getDeliveryFeeMillimes(): int
+    public function getDeliveryFeeMillimes(string $deliveryType = 'livraison'): int
     {
+        if ($deliveryType === 'a_emporter') {
+            return 0;
+        }
         return $this->getSubtotalMillimes() > 0 ? self::DELIVERY_FEE_MILLIMES : 0;
     }
 
     /**
-     * Retourne les frais fixes de livraison sous forme décimale ('7.000' si panier non vide, '0.000' sinon)
+     * Retourne les frais fixes de livraison sous forme décimale ('7.000' en livraison à domicile, '0.000' en retrait atelier ou panier vide)
      *
+     * @param string $deliveryType 'livraison' ou 'a_emporter'
      * @return string
      */
-    public function getDeliveryFeeDecimal(): string
+    public function getDeliveryFeeDecimal(string $deliveryType = 'livraison'): string
     {
-        return Money::millimesToDecimal($this->getDeliveryFeeMillimes());
+        return Money::millimesToDecimal($this->getDeliveryFeeMillimes($deliveryType));
     }
 
     /**
      * Calcule la ventilation complète (sous-total, frais d'utilisation, frais de livraison, total à payer)
-     * à partir d'un sous-total d'articles (en décimal ou millimes), exclusivement via Money et millimes entiers.
+     * à partir d'un sous-total d'articles et du mode de réception, exclusivement via Money et millimes entiers.
      *
      * @param string|int $subtotalDecimal Sous-total des articles (ex: '288.000')
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return array
      */
-    public static function calculateOrderTotals(string|int $subtotalDecimal): array
+    public static function calculateOrderTotals(string|int $subtotalDecimal, string $deliveryType = 'livraison'): array
     {
+        $normalizedDeliveryType = ($deliveryType === 'a_emporter') ? 'a_emporter' : 'livraison';
         $subtotalMillimes = Money::decimalToMillimes($subtotalDecimal);
 
         if ($subtotalMillimes <= 0) {
             return [
+                'delivery_type'         => $normalizedDeliveryType,
+                'is_pickup'             => ($normalizedDeliveryType === 'a_emporter'),
                 'subtotal_millimes'     => 0,
                 'subtotal_decimal'      => '0.000',
                 'subtotal_format'       => Money::format('0.000'),
@@ -458,7 +467,7 @@ class Cart
         }
 
         $serviceFeeMillimes  = self::SERVICE_FEE_MILLIMES;
-        $deliveryFeeMillimes = self::DELIVERY_FEE_MILLIMES;
+        $deliveryFeeMillimes = ($normalizedDeliveryType === 'a_emporter') ? 0 : self::DELIVERY_FEE_MILLIMES;
         $totalMillimes       = $subtotalMillimes + $serviceFeeMillimes + $deliveryFeeMillimes;
 
         $subDec  = Money::millimesToDecimal($subtotalMillimes);
@@ -467,6 +476,8 @@ class Cart
         $totDec  = Money::millimesToDecimal($totalMillimes);
 
         return [
+            'delivery_type'         => $normalizedDeliveryType,
+            'is_pickup'             => ($normalizedDeliveryType === 'a_emporter'),
             'subtotal_millimes'     => $subtotalMillimes,
             'subtotal_decimal'      => $subDec,
             'subtotal_format'       => Money::format($subDec),
@@ -485,53 +496,58 @@ class Cart
     /**
      * Retourne le récapitulatif financier complet du panier actuel (en millimes et décimales via Money)
      *
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return array
      */
-    public function getSummary(): array
+    public function getSummary(string $deliveryType = 'livraison'): array
     {
-        return self::calculateOrderTotals($this->getSubtotalDecimal());
+        return self::calculateOrderTotals($this->getSubtotalDecimal(), $deliveryType);
     }
 
     /**
      * Calcule le montant total à payer (sous-total + frais d'utilisation + frais de livraison) en millimes entiers
      *
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return int
      */
-    public function getTotalMillimes(): int
+    public function getTotalMillimes(string $deliveryType = 'livraison'): int
     {
-        $summary = $this->getSummary();
+        $summary = $this->getSummary($deliveryType);
         return (int)$summary['total_millimes'];
     }
 
     /**
      * Calcule le montant total à payer (sous-total + frais) sous forme de chaîne décimale exacte via Money
      *
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return string
      */
-    public function getTotalWithFeesDecimal(): string
+    public function getTotalWithFeesDecimal(string $deliveryType = 'livraison'): string
     {
-        $summary = $this->getSummary();
+        $summary = $this->getSummary($deliveryType);
         return (string)$summary['total_decimal'];
     }
 
     /**
      * Calcule le montant total à payer du panier sous forme de chaîne décimale exacte via Money
      *
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return string
      */
-    public function getTotalDecimal(): string
+    public function getTotalDecimal(string $deliveryType = 'livraison'): string
     {
-        return $this->getTotalWithFeesDecimal();
+        return $this->getTotalWithFeesDecimal($deliveryType);
     }
 
     /**
      * Calcule le montant total à payer du panier en dinars (float pour compatibilité ascendante)
      *
+     * @param string $deliveryType Mode de réception ('livraison' ou 'a_emporter')
      * @return float
      */
-    public function getTotal(): float
+    public function getTotal(string $deliveryType = 'livraison'): float
     {
-        return (float)$this->getTotalDecimal();
+        return (float)$this->getTotalDecimal($deliveryType);
     }
 
     /**
@@ -612,23 +628,23 @@ class Cart
     }
 
     /**
-     * Ajoute un coffret personnalisé au panier ou incrémente sa quantité s'il est identique
+     * Valide et assainit la composition d'un coffret personnalisé contre la base de données
+     * sans modifier la session (utilisé pour l'ajout, le remplacement et la mise à jour).
      *
      * @param int $boxId
-     * @param array $flavors [product_id => quantity] (pièces individuelles sélectionnées)
-     * @param int $quantity
-     * @return bool
+     * @param array $flavors [product_id => quantity]
+     * @return array{box_id: int, pieces: array<int, int>, box_key: string}|null
      */
-    public function addBox(int $boxId, array $flavors, int $quantity = 1): bool
+    private function validateCustomBoxComposition(int $boxId, array $flavors): ?array
     {
-        if ($boxId <= 0 || $quantity <= 0 || empty($flavors)) {
-            return false;
+        if ($boxId <= 0 || empty($flavors) || !is_array($flavors)) {
+            return null;
         }
 
         // 1. Vérification du coffret en BDD
         $box = $this->boxModel->getById($boxId);
         if (!$box || (int)$box['actif'] !== 1) {
-            return false;
+            return null;
         }
 
         $requiredCapacity = (int)$box['capacite'];
@@ -639,20 +655,19 @@ class Cart
         foreach ($flavors as $fId => $qty) {
             $fId = (int)$fId;
 
-            // Refuser les valeurs non entières ou négatives
             if (!is_int($qty) && !(is_string($qty) && preg_match('/^\d+$/', trim($qty)))) {
-                return false;
+                return null;
             }
             $qty = (int)$qty;
 
             if ($fId <= 0 || $qty < 0) {
-                return false;
+                return null;
             }
 
             if ($qty > 0) {
                 $piece = $this->productModel->getById($fId);
                 if (!$piece || (int)$piece['disponible'] !== 1 || (int)($piece['is_piece'] ?? 0) !== 1) {
-                    return false;
+                    return null;
                 }
 
                 $cleanFlavors[$fId] = $qty;
@@ -662,11 +677,37 @@ class Cart
 
         // 3. Contrôle strict de la capacité
         if ($totalPieces !== $requiredCapacity) {
+            return null;
+        }
+
+        return [
+            'box_id'  => $boxId,
+            'pieces'  => $cleanFlavors,
+            'box_key' => self::generateBoxKey($boxId, $cleanFlavors),
+        ];
+    }
+
+    /**
+     * Ajoute un coffret personnalisé au panier ou incrémente sa quantité s'il est identique
+     *
+     * @param int $boxId
+     * @param array $flavors [product_id => quantity] (pièces individuelles sélectionnées)
+     * @param int $quantity
+     * @return bool
+     */
+    public function addBox(int $boxId, array $flavors, int $quantity = 1): bool
+    {
+        if ($quantity <= 0) {
             return false;
         }
 
-        // 4. Clé stable et gestion des doublons / regroupement
-        $boxKey = self::generateBoxKey($boxId, $cleanFlavors);
+        $validated = $this->validateCustomBoxComposition($boxId, $flavors);
+        if ($validated === null) {
+            return false;
+        }
+
+        $boxKey       = $validated['box_key'];
+        $cleanFlavors = $validated['pieces'];
 
         if (isset($_SESSION['cart_boxes'][$boxKey])) {
             $currentQty = (int)$_SESSION['cart_boxes'][$boxKey]['quantity'];
@@ -679,6 +720,53 @@ class Cart
                 'quantity' => min(self::MAX_QUANTITY_PER_ITEM, $quantity),
             ];
         }
+
+        return true;
+    }
+
+    /**
+     * Remplace un coffret personnalisé existant par une nouvelle composition uniquement si celle-ci est valide.
+     * Préserve intégralement le coffret d'origine en cas d'erreur de validation.
+     *
+     * @param string $oldBoxKey
+     * @param int $boxId
+     * @param array $flavors [product_id => quantity]
+     * @param int $quantity
+     * @return bool
+     */
+    public function replaceBox(string $oldBoxKey, int $boxId, array $flavors, int $quantity = 1): bool
+    {
+        if ($oldBoxKey === '' || $quantity <= 0 || !isset($_SESSION['cart_boxes'][$oldBoxKey])) {
+            return false;
+        }
+
+        $validated = $this->validateCustomBoxComposition($boxId, $flavors);
+        if ($validated === null) {
+            return false;
+        }
+
+        $newBoxKey    = $validated['box_key'];
+        $cleanFlavors = $validated['pieces'];
+        $cleanQty     = min(self::MAX_QUANTITY_PER_ITEM, $quantity);
+
+        if ($newBoxKey === $oldBoxKey) {
+            $_SESSION['cart_boxes'][$oldBoxKey] = [
+                'box_id'   => $boxId,
+                'pieces'   => $cleanFlavors,
+                'flavors'  => $cleanFlavors,
+                'quantity' => $cleanQty,
+            ];
+            return true;
+        }
+
+        unset($_SESSION['cart_boxes'][$oldBoxKey]);
+        $existingTargetQty = (int)($_SESSION['cart_boxes'][$newBoxKey]['quantity'] ?? 0);
+        $_SESSION['cart_boxes'][$newBoxKey] = [
+            'box_id'   => $boxId,
+            'pieces'   => $cleanFlavors,
+            'flavors'  => $cleanFlavors,
+            'quantity' => min(self::MAX_QUANTITY_PER_ITEM, $existingTargetQty + $cleanQty),
+        ];
 
         return true;
     }
@@ -712,7 +800,7 @@ class Cart
     }
 
     /**
-     * Met à jour la quantité d'un coffret personnalisé dans le panier
+     * Met à jour la quantité d'un coffret personnalisé dans le panier après re-vérification BDD
      *
      * @param string $boxKey
      * @param int $quantity
@@ -729,6 +817,15 @@ class Cart
         }
 
         if (isset($_SESSION['cart_boxes'][$boxKey])) {
+            $boxData = $_SESSION['cart_boxes'][$boxKey];
+            $boxId   = (int)($boxData['box_id'] ?? 0);
+            $pieces  = $boxData['pieces'] ?? ($boxData['flavors'] ?? []);
+
+            if ($this->validateCustomBoxComposition($boxId, is_array($pieces) ? $pieces : []) === null) {
+                $this->removeBox($boxKey);
+                return false;
+            }
+
             $_SESSION['cart_boxes'][$boxKey]['quantity'] = min(self::MAX_QUANTITY_PER_ITEM, $quantity);
             return true;
         }

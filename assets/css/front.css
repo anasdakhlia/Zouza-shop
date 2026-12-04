@@ -11,9 +11,12 @@
     --zouza-cream-subtle: #F3ECE2;   /* Fonds secondaires, badges doux, alertes */
     --zouza-choco-dark: #2B1E16;     /* Textes principaux, titres profonds, contrastes */
     --zouza-choco-medium: #4A3728;   /* Sous-titres, libellés de formulaires, icônes */
-    --zouza-choco-muted: #7D6B5D;    /* Textes secondaires, descriptions, métadonnées */
-    --zouza-caramel: #C87D32;        /* Boutons découverte, accents chaleureux, hover */
+    --zouza-choco-muted: #655548;    /* Textes secondaires (contraste AA >= 5:1) */
+    --zouza-caramel: #C87D32;        /* Accents décoratifs caramel doré */
+    --zouza-caramel-dark: #9D5A14;   /* Textes/étiquettes caramel accessibles */
+    --zouza-caramel-btn: #A65F17;    /* Boutons caramel avec texte blanc contrasté (AA) */
     --zouza-terracotta: #B8532F;     /* Boutons d'action principaux, badges forts, prix */
+    --zouza-terracotta-dark: #963E20;/* Survol terracotta haute lisibilité */
     --zouza-gold: #E5A853;           /* Accents dorés, étoiles, liserés nobles */
     --zouza-border: #EAE1D6;         /* Bordures délicates et séparateurs */
 
@@ -35,7 +38,7 @@
 }
 
 .text-caramel {
-    color: var(--zouza-caramel) !important;
+    color: var(--zouza-caramel-dark) !important;
 }
 
 .bg-zouza {
@@ -44,8 +47,13 @@
 }
 
 .bg-caramel {
-    background-color: var(--zouza-caramel) !important;
+    background-color: var(--zouza-caramel-btn) !important;
     color: #ffffff !important;
+}
+
+.bg-zouza-subtle {
+    background-color: var(--zouza-cream-subtle) !important;
+    color: var(--zouza-choco-dark) !important;
 }
 
 .border-zouza {
@@ -59,6 +67,7 @@
 /* --- 2. Règles Fondamentales & Typographie --- */
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 body {
@@ -70,8 +79,49 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+.text-muted {
+    color: var(--zouza-choco-muted) !important;
+}
+
+/* Lien d'évitement clavier (Accessibilité) */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 2000;
+    background-color: var(--zouza-choco-dark);
+    color: #ffffff;
+    padding: 0.65rem 1.25rem;
+    border-radius: 50rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    box-shadow: var(--zouza-shadow-lg);
+    transition: top 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    top: 0.75rem;
+    color: #ffffff;
+    outline: 3px solid var(--zouza-gold);
+    outline-offset: 2px;
+}
+
+/* Anneau de focus clavier visible et homogène */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+.form-check-input:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--zouza-terracotta) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(184, 83, 47, 0.16);
 }
 
 h1, h2, h3, h4, .font-serif {
@@ -90,11 +140,16 @@ h1, h2, h3, h4, .font-serif {
 
 /* --- 3. Barre de Navigation (Header) --- */
 .navbar-zouza {
-    background-color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--zouza-border);
     transition: all 0.3s ease;
+}
+
+.container-zouza-nav {
+    max-width: 1460px;
+    margin-inline: auto;
 }
 
 .brand-navbar {
@@ -102,18 +157,18 @@ h1, h2, h3, h4, .font-serif {
     line-height: 1.1;
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .brand-logo-img {
-    height: 48px;
+    height: 44px;
     width: auto;
-    max-height: 52px;
+    max-height: 46px;
     border-radius: 9px;
     box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     object-fit: cover;
     flex-shrink: 0;
-    margin-left: 0.4rem;
 }
 
 .brand-navbar:hover .brand-logo-img {
@@ -123,12 +178,13 @@ h1, h2, h3, h4, .font-serif {
 
 .brand-navbar-title {
     font-family: var(--zouza-font-brand);
-    font-size: 2.2rem;
+    font-size: 2rem;
     color: var(--zouza-choco-dark);
     display: block;
     line-height: 0.95;
     transition: color 0.2s ease;
     margin-bottom: 2px;
+    white-space: nowrap;
 }
 
 .brand-navbar:hover .brand-navbar-title {
@@ -137,28 +193,82 @@ h1, h2, h3, h4, .font-serif {
 
 .brand-navbar-subtitle {
     font-family: var(--zouza-font-body);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--zouza-caramel);
+    color: var(--zouza-caramel-dark);
     display: block;
     margin-top: 1px;
+    white-space: nowrap;
+}
+
+.navbar-slogan {
+    color: var(--zouza-choco-muted);
+    font-size: 0.78rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-color: var(--zouza-border) !important;
 }
 
 .navbar-zouza .nav-link {
     color: var(--zouza-choco-medium);
     font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.55rem 0.95rem;
-    border-radius: 8px;
+    font-size: 0.9rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 50rem;
+    white-space: nowrap;
     transition: all 0.2s ease-in-out;
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .brand-navbar-title {
+        font-size: 1.85rem;
+    }
+
+    .navbar-slogan {
+        font-size: 0.74rem;
+    }
+
+    .navbar-zouza .nav-link {
+        font-size: 0.83rem;
+        padding: 0.4rem 0.52rem;
+    }
+
+    .navbar-session-actions .btn {
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
+    }
+}
+
+@media (min-width: 1400px) {
+    .navbar-zouza .nav-link {
+        font-size: 0.9rem;
+        padding: 0.45rem 0.72rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .navbar-session-actions {
+        border-top: 0 !important;
+    }
 }
 
 .navbar-zouza .nav-link:hover,
 .navbar-zouza .nav-link.active {
-    color: var(--zouza-terracotta);
+    color: var(--zouza-terracotta-dark);
     background-color: var(--zouza-cream-subtle);
+}
+
+.cart-badge-zouza {
+    background-color: var(--zouza-terracotta) !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
 }
 
 .btn-cart-nav {
@@ -212,17 +322,32 @@ h1, h2, h3, h4, .font-serif {
 
 .btn-zouza:hover,
 .btn-zouza:focus {
-    background-color: #9f4424;
-    border-color: #9f4424;
+    background-color: var(--zouza-terracotta-dark);
+    border-color: var(--zouza-terracotta-dark);
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(184, 83, 47, 0.35);
     transform: translateY(-1px);
 }
 
+.btn-zouza:disabled,
+.btn-zouza.disabled {
+    --bs-btn-disabled-bg: #DFCFC3;
+    --bs-btn-disabled-border-color: #CBB7A8;
+    --bs-btn-disabled-color: #4A3728;
+    --bs-btn-disabled-opacity: 0.9;
+    background-color: #DFCFC3;
+    border-color: #CBB7A8;
+    color: #4A3728;
+    opacity: 0.9;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
 .btn-zouza-caramel {
-    background-color: var(--zouza-caramel);
+    background-color: var(--zouza-caramel-btn);
     color: #ffffff;
-    border: 1px solid var(--zouza-caramel);
+    border: 1px solid var(--zouza-caramel-btn);
     font-family: var(--zouza-font-body);
     font-weight: 600;
     padding: 0.6rem 1.4rem;
@@ -233,15 +358,31 @@ h1, h2, h3, h4, .font-serif {
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    box-shadow: 0 4px 14px rgba(200, 125, 50, 0.22);
+    box-shadow: 0 4px 14px rgba(166, 95, 23, 0.22);
 }
 
-.btn-zouza-caramel:hover {
-    background-color: #b06b27;
-    border-color: #b06b27;
+.btn-zouza-caramel:hover,
+.btn-zouza-caramel:focus {
+    background-color: #8A4D10;
+    border-color: #8A4D10;
     color: #ffffff;
-    box-shadow: 0 6px 18px rgba(200, 125, 50, 0.32);
+    box-shadow: 0 6px 18px rgba(166, 95, 23, 0.32);
     transform: translateY(-1px);
+}
+
+.btn-zouza-caramel:disabled,
+.btn-zouza-caramel.disabled {
+    --bs-btn-disabled-bg: #E4D4C3;
+    --bs-btn-disabled-border-color: #CEBA9F;
+    --bs-btn-disabled-color: #4A3728;
+    --bs-btn-disabled-opacity: 0.9;
+    background-color: #E4D4C3;
+    border-color: #CEBA9F;
+    color: #4A3728;
+    opacity: 0.9;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
 }
 
 .btn-zouza-outline {
@@ -264,6 +405,19 @@ h1, h2, h3, h4, .font-serif {
     color: var(--zouza-cream);
     border-color: var(--zouza-choco-dark);
     transform: translateY(-1px);
+}
+
+.btn-zouza-outline:disabled,
+.btn-zouza-outline.disabled {
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--zouza-border);
+    --bs-btn-disabled-color: var(--zouza-choco-muted);
+    --bs-btn-disabled-opacity: 0.75;
+    background-color: transparent;
+    border-color: var(--zouza-border);
+    color: var(--zouza-choco-muted);
+    opacity: 0.75;
+    cursor: not-allowed;
 }
 
 .btn-zouza-sm {
@@ -338,15 +492,89 @@ h1, h2, h3, h4, .font-serif {
 /* Sous-titre Hero : since 2008 */
 .brand-hero-subtitle {
     font-family: var(--zouza-font-body);
-    font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+    font-size: clamp(0.9rem, 2.2vw, 1.2rem);
     font-weight: 700;
-    letter-spacing: 0.25em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--zouza-caramel);
+    color: var(--zouza-caramel-dark);
     margin-top: 0.5rem;
     margin-bottom: 1.5rem;
     position: relative;
     display: inline-block;
+}
+
+/* Section Accueil & Vitrine */
+.home-visual-frame {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--zouza-border);
+    box-shadow: var(--zouza-shadow-lg);
+    background-color: var(--zouza-cream-subtle);
+}
+
+.home-visual-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.home-trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 50rem;
+    background-color: var(--zouza-cream-subtle);
+    border: 1px solid var(--zouza-border);
+    color: var(--zouza-choco-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+/* Placeholder visuel artisanal (images absentes / onerror) */
+.zouza-img-fallback {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 25%, #fffaf4 0%, #f3ece2 65%, #eadcc9 100%);
+    color: var(--zouza-choco-medium);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+}
+
+.zouza-img-fallback-monogram {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--zouza-border);
+    color: var(--zouza-terracotta);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--zouza-shadow-sm);
+    margin-bottom: 0.45rem;
+}
+
+.zouza-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #fffaf4, #f0e3d3);
+    color: var(--zouza-terracotta);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (min-width: 768px) {
+    .w-md-auto {
+        width: auto !important;
+    }
 }
 
 .brand-hero-subtitle::before,
@@ -387,6 +615,15 @@ h1, h2, h3, h4, .font-serif {
 }
 
 /* --- 7. Badges & Pastilles de Saveurs --- */
+.badge-zouza,
+.badge-caramel,
+.badge-gold {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.35;
+}
+
 .badge-zouza {
     background-color: var(--zouza-terracotta);
     color: #ffffff;
@@ -406,10 +643,45 @@ h1, h2, h3, h4, .font-serif {
 
 .badge-gold {
     background-color: #FEF3C7;
-    color: #92400E;
-    border: 1px solid #FDE68A;
+    color: #78350F;
+    border: 1px solid #FCD34D;
     font-weight: 600;
     border-radius: 50rem;
+}
+
+/* Pagination Zouza harmonisée */
+.pagination-zouza {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.pagination-zouza .page-link {
+    border-radius: 50rem !important;
+    color: var(--zouza-choco-dark);
+    border: 1px solid var(--zouza-border);
+    padding: 0.45rem 0.85rem;
+    font-weight: 600;
+    min-width: 40px;
+    text-align: center;
+}
+
+.pagination-zouza .page-link:hover {
+    background-color: var(--zouza-cream-subtle);
+    color: var(--zouza-terracotta);
+    border-color: var(--zouza-caramel);
+}
+
+.pagination-zouza .page-item.active .page-link {
+    background-color: var(--zouza-terracotta);
+    border-color: var(--zouza-terracotta);
+    color: #ffffff;
+}
+
+.pagination-zouza .page-item.disabled .page-link {
+    color: var(--zouza-choco-muted);
+    background-color: var(--zouza-cream);
 }
 
 /* Prix Gourmands */
@@ -440,8 +712,8 @@ h1, h2, h3, h4, .font-serif {
 /* Boutons Quantité +/- */
 .btn-qty-minus,
 .btn-qty-plus {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50% !important;
     border: 1.5px solid var(--zouza-border);
     background-color: var(--zouza-white);
@@ -453,6 +725,14 @@ h1, h2, h3, h4, .font-serif {
     justify-content: center;
     padding: 0;
     transition: all 0.15s ease;
+}
+
+.btn-touch-sm {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-qty-minus:hover:not(:disabled),
@@ -571,6 +851,54 @@ h1, h2, h3, h4, .font-serif {
     color: var(--zouza-gold);
 }
 
+.footer-social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.footer-zouza a.footer-social-link {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FAF7F2;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(229, 168, 83, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+
+.footer-zouza a.footer-social-link:hover,
+.footer-zouza a.footer-social-link:focus-visible {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    outline: none;
+}
+
+.footer-zouza a.footer-social-instagram:hover,
+.footer-zouza a.footer-social-instagram:focus-visible {
+    background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-zouza a.footer-social-facebook:hover,
+.footer-zouza a.footer-social-facebook:focus-visible {
+    background-color: #1877F2;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-zouza a.footer-social-whatsapp:hover,
+.footer-zouza a.footer-social-whatsapp:focus-visible {
+    background-color: #15803D;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
 /* --- 11. Badges de Statuts Uniformisés (Harmonisation Front & Back) --- */
 .status-badge {
     display: inline-flex;
@@ -628,7 +956,7 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .price-highlight {
-    color: #b86b35;
+    color: var(--zouza-terracotta);
     font-weight: 700;
 }
 
@@ -839,6 +1167,238 @@ h1, h2, h3, h4, .font-serif {
     transform: translateY(-2px);
 }
 
+/* --- 14c. Suivi & Historique des Commandes (Phase A) --- */
+.order-progress-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    position: relative;
+}
+
+.order-progress-step {
+    position: relative;
+    text-align: center;
+    padding: 0.75rem 0.4rem;
+    border-radius: 14px;
+    background-color: var(--zouza-cream);
+    border: 1px solid var(--zouza-border);
+    transition: all 0.2s ease;
+}
+
+.order-progress-step-icon {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 0.4rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background-color: #ffffff;
+    border: 2px solid var(--zouza-border);
+    color: var(--zouza-choco-muted);
+}
+
+.order-progress-step.is-done {
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+}
+
+.order-progress-step.is-done .order-progress-step-icon {
+    background-color: #16A34A;
+    border-color: #16A34A;
+    color: #ffffff;
+}
+
+.order-progress-step.is-current {
+    background-color: #FFF7ED;
+    border-color: var(--zouza-caramel);
+    box-shadow: var(--zouza-shadow-sm);
+}
+
+.order-progress-step.is-current .order-progress-step-icon {
+    background-color: var(--zouza-terracotta);
+    border-color: var(--zouza-terracotta);
+    color: #ffffff;
+}
+
+.tracking-link-box {
+    background-color: var(--zouza-cream);
+    border: 1px dashed var(--zouza-caramel);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+/* Panier mobile adaptatif sans débordement horizontal */
+@media (max-width: 767.98px) {
+    .cart-table-responsive thead {
+        display: none;
+    }
+
+    .cart-table-responsive tbody,
+    .cart-table-responsive tr,
+    .cart-table-responsive td {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .cart-table-responsive tbody tr {
+        padding: 1rem;
+        border-bottom: 1px solid var(--zouza-border);
+    }
+
+    .cart-table-responsive tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .cart-table-responsive tbody td {
+        padding: 0.45rem 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+    }
+
+    .cart-table-responsive td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--zouza-choco-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .cart-table-responsive td[data-label="Article"]::before {
+        display: none;
+    }
+
+    .cart-table-responsive .cart-qty-form {
+        justify-content: flex-start !important;
+    }
+}
+
+.nav-pills-zouza .nav-link {
+    color: var(--zouza-choco-medium);
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.45rem 1.1rem;
+    font-size: 0.9rem;
+}
+
+.nav-pills-zouza .nav-link.active {
+    background-color: var(--zouza-terracotta);
+    color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+    .order-progress-track {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .order-progress-step {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-align: left;
+        padding: 0.65rem 0.9rem;
+    }
+
+    .order-progress-step-icon {
+        margin: 0;
+        flex-shrink: 0;
+    }
+}
+
+/* --- 14d. Boutons WhatsApp Click to Chat (Phase B) --- */
+.btn-whatsapp-zouza {
+    background-color: #15803D;
+    border: 1px solid #15803D;
+    color: #ffffff;
+    font-family: var(--zouza-font-body);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 50rem;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 14px rgba(21, 128, 61, 0.22);
+}
+
+.btn-whatsapp-zouza:hover,
+.btn-whatsapp-zouza:focus {
+    background-color: #166534;
+    border-color: #166534;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(21, 128, 61, 0.32);
+    transform: translateY(-1px);
+}
+
+.whatsapp-float-btn {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1035;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.15rem;
+    border-radius: 50rem;
+    background: linear-gradient(135deg, #168A47, #128C7E);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    font-family: var(--zouza-font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(18, 140, 126, 0.28), 0 2px 6px rgba(43, 30, 22, 0.14);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.whatsapp-float-btn:hover,
+.whatsapp-float-btn:focus {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(18, 140, 126, 0.38), 0 4px 10px rgba(43, 30, 22, 0.18);
+}
+
+.whatsapp-float-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* --- 15a. Barre Sticky Mobile & Tablette (< 992px, alignée sur .d-lg-none) --- */
+@media (max-width: 991.98px) {
+    .sticky-summary-mobile {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 -4px 20px rgba(43, 30, 22, 0.12);
+        z-index: 1030;
+        padding: 0.7rem 1rem;
+        border-top: 1px solid var(--zouza-border);
+    }
+
+    body.has-sticky-bar {
+        padding-bottom: 5.5rem;
+    }
+
+    body.has-sticky-bar .whatsapp-float-btn {
+        bottom: 5.4rem;
+    }
+}
+
 /* --- 15. Adaptations Mobiles (< 768px) --- */
 @media (max-width: 767.98px) {
     .brand-logo-img {
@@ -854,18 +1414,23 @@ h1, h2, h3, h4, .font-serif {
     }
 
     .hero-signature-wrapper {
-        padding: 2.5rem 1.25rem;
+        padding: 2rem 1rem;
         border-radius: 20px;
     }
 
     .brand-hero-title-group {
-        padding-right: 0.75rem;
+        padding-right: 0.5rem;
         padding-bottom: 0.75rem;
+        max-width: 100%;
+    }
+
+    .brand-hero-title {
+        font-size: clamp(2.8rem, 11vw, 3.8rem);
     }
 
     .brand-hero-signature {
-        font-size: clamp(1.2rem, 3.5vw, 1.6rem);
-        bottom: -0.6rem;
+        font-size: clamp(1.15rem, 4vw, 1.5rem);
+        bottom: -0.55rem;
         right: 0;
     }
 
@@ -875,15 +1440,27 @@ h1, h2, h3, h4, .font-serif {
         margin-bottom: 0.5rem;
     }
 
-    .sticky-summary-mobile {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: rgba(255, 255, 255, 0.98);
-        box-shadow: 0 -4px 20px rgba(43, 30, 22, 0.12);
-        z-index: 1030;
-        padding: 0.75rem 1rem;
-        border-top: 1px solid var(--zouza-border);
+    .footer-zouza {
+        padding-bottom: 5.25rem;
+    }
+
+    .whatsapp-float-btn {
+        right: 1rem;
+        bottom: 1rem;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .whatsapp-float-label {
+        display: none;
+    }
+}
+
+@media print {
+    .whatsapp-float-btn {
+        display: none !important;
     }
 }

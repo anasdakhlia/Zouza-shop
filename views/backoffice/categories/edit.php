@@ -1,7 +1,10 @@
 <div class="row justify-content-center">
     <div class="col-lg-7">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <h1 class="h4 mb-0 text-dark">Modifier la Catégorie #<?= (int)$category['category_id'] ?></h1>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 mb-0 text-dark">Modifier la Catégorie #<?= (int)$category['category_id'] ?></h1>
+                <p class="text-muted small mb-0"><?= e($category['nom']) ?></p>
+            </div>
             <a href="<?= BASE_URL ?>/admin/categories" class="btn btn-sm btn-outline-secondary">
                 &larr; Retour aux catégories
             </a>
@@ -27,8 +30,8 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold text-muted">Slug actuel</label>
-                    <input type="text" class="form-control bg-light" value="<?= e($category['slug']) ?>" readonly>
+                    <label for="cat_slug_readonly" class="form-label fw-semibold text-muted">Slug actuel</label>
+                    <input type="text" id="cat_slug_readonly" class="form-control bg-light" value="<?= e($category['slug']) ?>" readonly>
                     <div class="form-text">Le slug sera automatiquement mis à jour et garanti unique si vous changez le nom.</div>
                 </div>
 

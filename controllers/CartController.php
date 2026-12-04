@@ -123,23 +123,23 @@ class CartController extends Controller
             $this->redirect('/boxes');
         }
 
-        $cleanQuantity = max(1, min(Cart::MAX_QUANTITY_PER_ITEM, (int)$quantity));
+        $hasExplicitQty = isset($_POST['quantity']) && trim((string)$_POST['quantity']) !== '';
+        $cleanQuantity  = max(1, min(Cart::MAX_QUANTITY_PER_ITEM, (int)$quantity));
 
-        // Gestion du mode modification : remplacement de la composition existante dans le panier
+        // Gestion du mode modification : préserve le coffret existant tant que la nouvelle composition n'est pas validée
         $editBoxKey = trim($_POST['edit_box_key'] ?? '');
-        $cartBoxes = Session::get('cart_boxes') ?? [];
-        $isEditing = false;
-        if ($editBoxKey !== '' && isset($cartBoxes[$editBoxKey])) {
-            $isEditing = true;
+        $cartBoxes  = Session::get('cart_boxes') ?? [];
+        $isEditing  = ($editBoxKey !== '' && isset($cartBoxes[$editBoxKey]));
+        if ($isEditing) {
             $existingQty = (int)($cartBoxes[$editBoxKey]['quantity'] ?? 1);
-            if ($quantity <= 1 && $existingQty > 1) {
+            if (!$hasExplicitQty && $existingQty > 1) {
                 $cleanQuantity = $existingQty;
             }
-            $this->cartModel->removeBox($editBoxKey);
+            $success = $this->cartModel->replaceBox($editBoxKey, $boxId, $rawFlavors, $cleanQuantity);
+        } else {
+            // Validation en base de données et ajout au panier (recalcul 100% serveur)
+            $success = $this->cartModel->addBox($boxId, $rawFlavors, $cleanQuantity);
         }
-
-        // Validation en base de données et ajout au panier (recalcul 100% serveur)
-        $success = $this->cartModel->addBox($boxId, $rawFlavors, $cleanQuantity);
 
         if ($success) {
             Session::remove('pending_custom_box');
@@ -218,8 +218,8 @@ class CartController extends Controller
         $boxKey = trim($_POST['box_key'] ?? ($_POST['item_key'] ?? ''));
         $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
 
-        if ($quantity === false || $quantity < 0) {
-            Session::setFlash('error', 'La quantité doit être un nombre positif ou nul.');
+        if ($quantity === null || $quantity === false || $quantity < 0) {
+            Session::setFlash('error', 'La quantité doit être un nombre entier positif ou nul.');
             $this->redirect('/cart');
         }
 
@@ -250,8 +250,12 @@ class CartController extends Controller
                 $this->cartModel->removeBox($boxKey);
                 Session::setFlash('info', 'Le coffret a été retiré de votre panier.');
             } else {
-                $this->cartModel->updateBoxQuantity($boxKey, $quantity);
-                Session::setFlash('success', 'La quantité du coffret a été mise à jour.');
+                $updated = $this->cartModel->updateBoxQuantity($boxKey, $quantity);
+                if ($updated) {
+                    Session::setFlash('success', 'La quantité du coffret a été mise à jour.');
+                } else {
+                    Session::setFlash('error', 'Impossible de mettre à jour ce coffret (format ou saveurs indisponibles).');
+                }
             }
             $this->redirect('/cart');
         }
@@ -269,8 +273,12 @@ class CartController extends Controller
             $this->redirect('/cart');
         }
 
-        $this->cartModel->update($productId, $quantity);
-        Session::setFlash('success', 'La quantité a été mise à jour.');
+        $updated = $this->cartModel->update($productId, $quantity);
+        if ($updated) {
+            Session::setFlash('success', 'La quantité a été mise à jour.');
+        } else {
+            Session::setFlash('error', 'Impossible de mettre à jour cet article (produit indisponible ou introuvable).');
+        }
         $this->redirect('/cart');
     }
 

@@ -9,20 +9,22 @@
 
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden p-4 p-md-5 bg-white card-zouza">
     <div class="row g-5 align-items-center">
-        <!-- Photo du produit -->
+        <!-- Photo(s) du produit (Photo 1 + Photo 2 sur la fiche détail) -->
         <div class="col-lg-6">
-            <div class="rounded-4 overflow-hidden bg-light text-center border" style="max-height: 440px;">
-                <?php if (!empty($product['image'])): ?>
-                    <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['image']) ?>"
-                         alt="<?= e($product['nom']) ?>"
-                         class="img-fluid w-100"
-                         style="object-fit: cover; max-height: 440px;">
-                <?php else: ?>
-                    <div class="py-5 d-flex flex-column align-items-center justify-content-center text-muted" style="min-height: 340px;">
-                        <span style="font-size: 5rem;">&#129367;</span>
-                        <span class="fs-5 mt-2 text-secondary">Photo artisanale à venir</span>
-                    </div>
-                <?php endif; ?>
+            <div class="rounded-4 overflow-hidden border shadow-sm">
+                <?php
+                $carouselId = 'product-detail-carousel-' . (int)$product['product_id'];
+                $carouselFolder = 'products';
+                $carouselImages = array_values(array_filter([$product['image'] ?? null, $product['image_2'] ?? null]));
+                $carouselAlt = $product['nom'];
+                $carouselTitle = $product['nom'];
+                $carouselFallbackIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z"/><path d="M12 3v18"/></svg>';
+                $carouselFallbackLabel = 'Zouzza Artisanale • Sweet Zouzza';
+                $carouselFallbackSublabel = 'Photo de confection à venir';
+                $carouselBadgeHtml = '';
+                $carouselHeight = '380px';
+                include dirname(__DIR__) . '/boxes/_box_carousel.php';
+                ?>
             </div>
         </div>
 
@@ -45,7 +47,7 @@
 
             <div class="mb-4">
                 <span class="display-6 fw-bold price-tag">
-                    <?= formatPrice($product['prix']) ?>
+                    <?= Money::format((string)$product['prix']) ?>
                 </span>
                 <span class="text-muted ms-2 small"><?= (int)($product['is_piece'] ?? 0) === 1 ? '/ pièce TTC' : 'TTC' ?></span>
             </div>
@@ -113,15 +115,15 @@
                 </div>
             <?php endif; ?>
 
-            <div class="mb-5">
-                <h5 class="fw-semibold text-dark mb-2">Description</h5>
+            <div class="mb-4">
+                <h2 class="h5 fw-semibold text-dark mb-2">Description</h2>
                 <p class="text-muted leading-relaxed mb-0">
                     <?= !empty($product['description']) ? nl2br(e($product['description'])) : 'Nos Zouzzas sont confectionnées à la main dans le respect des traditions tunisiennes, dorées à point et garnies avec générosité.' ?>
                 </p>
             </div>
 
-            <div class="d-flex gap-3">
-                <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary px-4 py-2">
+            <div class="d-flex flex-wrap gap-3">
+                <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary rounded-pill px-4 py-2">
                     &larr; Retour au catalogue
                 </a>
             </div>

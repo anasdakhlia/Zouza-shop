@@ -28,18 +28,24 @@ require_once __DIR__ . '/core/Router.php';
 require_once __DIR__ . '/core/Controller.php';
 require_once __DIR__ . '/core/Model.php';
 require_once __DIR__ . '/core/Money.php';
+require_once __DIR__ . '/core/WhatsApp.php';
+require_once __DIR__ . '/core/WhatsAppCloudClient.php';
+require_once __DIR__ . '/core/OrderNotificationService.php';
 
 // 5. Chargement des modèles transversaux et contrôleurs
 require_once __DIR__ . '/models/Cart.php';
 require_once __DIR__ . '/models/Order.php';
 require_once __DIR__ . '/models/PredefinedBox.php';
+require_once __DIR__ . '/models/About.php';
 require_once __DIR__ . '/controllers/HomeController.php';
+require_once __DIR__ . '/controllers/AboutController.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/BoxController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
+require_once __DIR__ . '/controllers/WhatsAppWebhookController.php';
 require_once __DIR__ . '/controllers/admin/AdminDashboardController.php';
 require_once __DIR__ . '/controllers/admin/AdminCategoryController.php';
 require_once __DIR__ . '/controllers/admin/AdminProductController.php';
@@ -47,6 +53,8 @@ require_once __DIR__ . '/controllers/admin/AdminBoxController.php';
 require_once __DIR__ . '/controllers/admin/AdminPredefinedBoxController.php';
 require_once __DIR__ . '/controllers/admin/AdminFlavorController.php';
 require_once __DIR__ . '/controllers/admin/AdminOrderController.php';
+require_once __DIR__ . '/controllers/admin/AdminAboutController.php';
+require_once __DIR__ . '/controllers/admin/AdminSettingsController.php';
 require_once __DIR__ . '/controllers/SitemapController.php';
 
 // 6. Définition des routes de l'application
@@ -54,6 +62,8 @@ $router = new Router();
 
 // Routes publiques
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/about', [AboutController::class, 'index']);
+$router->post('/about/suggest', [AboutController::class, 'suggest']);
 $router->get('/products', [ProductController::class, 'index']);
 $router->get('/products/detail', [ProductController::class, 'detail']);
 $router->get('/boxes', [BoxController::class, 'index']);
@@ -79,6 +89,8 @@ $router->get('/checkout', [OrderController::class, 'checkout']);
 $router->post('/checkout', [OrderController::class, 'processCheckout']);
 $router->get('/order/confirmation', [OrderController::class, 'confirmation']);
 $router->get('/orders', [OrderController::class, 'myOrders']);
+$router->post('/orders/lookup', [OrderController::class, 'lookup']);
+$router->post('/orders/forget', [OrderController::class, 'forgetHistory']);
 $router->get('/orders/detail', [OrderController::class, 'detail']);
 
 // Espace client personnel (Profil)
@@ -143,6 +155,22 @@ $router->post('/admin/flavors/delete', [AdminFlavorController::class, 'delete'])
 $router->get('/admin/orders', [AdminOrderController::class, 'index']);
 $router->get('/admin/orders/detail', [AdminOrderController::class, 'detail']);
 $router->post('/admin/orders/status', [AdminOrderController::class, 'updateStatus']);
+
+// Configuration de la boutique (Atelier / À propos & WhatsApp Phase B/C)
+$router->get('/admin/about', [AdminAboutController::class, 'index']);
+$router->post('/admin/about', [AdminAboutController::class, 'update']);
+$router->get('/admin/settings', [AdminSettingsController::class, 'whatsapp']);
+$router->get('/admin/settings/whatsapp', [AdminSettingsController::class, 'whatsapp']);
+$router->post('/admin/settings/whatsapp', [AdminSettingsController::class, 'updateWhatsapp']);
+$router->post('/admin/settings/whatsapp/api', [AdminSettingsController::class, 'updateCloudApi']);
+$router->post('/admin/settings/whatsapp/templates', [AdminSettingsController::class, 'updateTemplates']);
+$router->post('/admin/settings/whatsapp/simulate', [AdminSettingsController::class, 'simulate']);
+$router->post('/admin/settings/whatsapp/retry', [AdminSettingsController::class, 'retryNotification']);
+$router->post('/admin/settings/whatsapp/process-queue', [AdminSettingsController::class, 'processQueue']);
+
+// Webhook officiel Meta WhatsApp Business Cloud API
+$router->get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
+$router->post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle']);
 
 // 7. Exécution du routage
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';

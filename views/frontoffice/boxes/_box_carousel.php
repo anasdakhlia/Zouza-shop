@@ -3,21 +3,32 @@
  * Composant partiel réutilisable : Carrousel / Galerie photo d'un coffret (prédéfini ou format)
  *
  * Variables attendues avant inclusion :
- * - string $carouselId            Identifiant unique DOM du carrousel
- * - array  $carouselImages        Liste ordonnée des noms de fichiers (dans uploads/boxes/)
- * - string $carouselAlt           Texte alternatif de base
- * - string $carouselTitle         Titre affiché dans la fenêtre d'agrandissement
- * - string $carouselFallbackIcon  Entité HTML / emoji si aucune image
- * - string $carouselFallbackLabel Texte si aucune image
- * - string $carouselBadgeHtml     (Optionnel) Badge HTML superposé en haut à droite
- * - string $carouselHeight        (Optionnel) Hauteur CSS (défaut '220px')
+ * - string $carouselId               Identifiant unique DOM du carrousel
+ * - array  $carouselImages           Liste ordonnée des noms de fichiers
+ * - string $carouselFolder           (Optionnel) Dossier d'uploads ('boxes' ou 'products', défaut 'boxes')
+ * - string $carouselAlt              Texte alternatif de base
+ * - string $carouselTitle            Titre affiché dans la fenêtre d'agrandissement
+ * - string $carouselFallbackIcon     Entité HTML / SVG si aucune image
+ * - string $carouselFallbackLabel    Titre si aucune image
+ * - string $carouselFallbackSublabel (Optionnel) Sous-texte si aucune image
+ * - string $carouselBadgeHtml        (Optionnel) Badge HTML superposé en haut à droite
+ * - string $carouselHeight           (Optionnel) Hauteur CSS (défaut '220px')
  */
 
-$carouselImages = array_values(array_filter($carouselImages ?? [], fn($img) => !empty($img)));
-$carouselHeight = $carouselHeight ?? '220px';
-$carouselTitle  = $carouselTitle ?? $carouselAlt ?? 'Aperçu du coffret';
-$imageUrls      = array_map(fn($img) => BASE_URL . '/uploads/boxes/' . $img, $carouselImages);
-$photoCount     = count($carouselImages);
+$rootDir        = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3);
+$carouselFolder = (isset($carouselFolder) && in_array($carouselFolder, ['boxes', 'products'], true))
+    ? $carouselFolder
+    : 'boxes';
+$carouselImages = array_values(array_filter($carouselImages ?? [], static function ($img) use ($rootDir, $carouselFolder): bool {
+    $clean = trim((string)$img);
+    return $clean !== '' && file_exists($rootDir . '/uploads/' . $carouselFolder . '/' . $clean);
+}));
+$carouselHeight           = $carouselHeight ?? '220px';
+$carouselDefaultModalTitle = $carouselDefaultModalTitle ?? 'Aperçu';
+$carouselTitle            = $carouselTitle ?? $carouselAlt ?? $carouselDefaultModalTitle;
+$carouselFallbackSublabel = $carouselFallbackSublabel ?? '';
+$imageUrls                = array_map(fn($img) => BASE_URL . '/uploads/' . $carouselFolder . '/' . rawurlencode((string)$img), $carouselImages);
+$photoCount               = count($carouselImages);
 ?>
 <div class="position-relative product-image-container text-center box-gallery-container" style="height: <?= e($carouselHeight) ?>; overflow: hidden;">
     <?php if ($photoCount > 1): ?>
@@ -40,12 +51,22 @@ $photoCount     = count($carouselImages);
             <div class="carousel-inner h-100">
                 <?php foreach ($carouselImages as $idx => $imgFile): ?>
                     <div class="carousel-item h-100 <?= $idx === 0 ? 'active' : '' ?>">
-                        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($imgFile) ?>"
+                        <img src="<?= BASE_URL ?>/uploads/<?= e($carouselFolder) ?>/<?= e(rawurlencode((string)$imgFile)) ?>"
                              alt="<?= e($carouselAlt) ?> (Photo <?= $idx + 1 ?>/<?= $photoCount ?>)"
                              class="w-100 h-100 box-gallery-zoomable"
                              data-slide-index="<?= $idx ?>"
                              loading="lazy"
-                             style="object-fit: cover; cursor: zoom-in;">
+                             style="object-fit: cover; cursor: zoom-in;"
+                             onerror="this.classList.add('d-none'); if (this.nextElementSibling) { this.nextElementSibling.classList.remove('d-none'); }">
+                        <div class="zouza-img-fallback d-none">
+                            <div class="zouza-img-fallback-monogram" aria-hidden="true">
+                                <span style="font-size: 1.75rem;"><?= $carouselFallbackIcon ?></span>
+                            </div>
+                            <span class="small fw-semibold"><?= e($carouselFallbackLabel) ?></span>
+                            <?php if ($carouselFallbackSublabel !== ''): ?>
+                                <span class="small text-muted mt-1"><?= e($carouselFallbackSublabel) ?></span>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -64,22 +85,38 @@ $photoCount     = count($carouselImages);
                 data-gallery-title="<?= e($carouselTitle) ?>"
                 data-gallery-images="<?= e(json_encode($imageUrls)) ?>"
                 data-slide-index="0"
-                title="Agrandir les <?= $photoCount ?> photos">
-            &#128247; <?= $photoCount ?> photos
+                title="Agrandir les <?= $photoCount ?> photos"
+                aria-label="Agrandir les <?= $photoCount ?> photos de <?= e($carouselTitle) ?>">
+            <span aria-hidden="true">&#128247;</span> <?= $photoCount ?> photos
         </button>
     <?php elseif ($photoCount === 1): ?>
-        <img src="<?= BASE_URL ?>/uploads/boxes/<?= e($carouselImages[0]) ?>"
+        <img src="<?= BASE_URL ?>/uploads/<?= e($carouselFolder) ?>/<?= e(rawurlencode((string)$carouselImages[0])) ?>"
              alt="<?= e($carouselAlt) ?>"
              class="w-100 h-100 box-gallery-zoomable"
              data-gallery-title="<?= e($carouselTitle) ?>"
              data-gallery-images="<?= e(json_encode($imageUrls)) ?>"
              data-slide-index="0"
              loading="lazy"
-             style="object-fit: cover; cursor: zoom-in;">
+             style="object-fit: cover; cursor: zoom-in;"
+             onerror="this.classList.add('d-none'); if (this.nextElementSibling) { this.nextElementSibling.classList.remove('d-none'); }">
+        <div class="zouza-img-fallback d-none" role="img" aria-label="<?= e($carouselAlt) ?>">
+            <div class="zouza-img-fallback-monogram" aria-hidden="true">
+                <span style="font-size: 1.75rem;"><?= $carouselFallbackIcon ?></span>
+            </div>
+            <span class="small fw-semibold"><?= e($carouselFallbackLabel) ?></span>
+            <?php if ($carouselFallbackSublabel !== ''): ?>
+                <span class="small text-muted mt-1"><?= e($carouselFallbackSublabel) ?></span>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
-        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted" role="img" aria-label="<?= e($carouselAlt) ?>">
-            <span style="font-size: 3.5rem;" aria-hidden="true"><?= $carouselFallbackIcon ?></span>
-            <small class="text-secondary mt-1"><?= e($carouselFallbackLabel) ?></small>
+        <div class="zouza-img-fallback" role="img" aria-label="<?= e($carouselAlt) ?>">
+            <div class="zouza-img-fallback-monogram" aria-hidden="true">
+                <span style="font-size: 1.75rem;"><?= $carouselFallbackIcon ?></span>
+            </div>
+            <span class="small fw-semibold"><?= e($carouselFallbackLabel) ?></span>
+            <?php if ($carouselFallbackSublabel !== ''): ?>
+                <span class="small text-muted mt-1"><?= e($carouselFallbackSublabel) ?></span>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -161,6 +198,7 @@ $photoCount     = count($carouselImages);
                     thumbBtn.className = 'btn p-0 border rounded overflow-hidden box-modal-thumb-btn' + (i === idx ? ' active' : '');
                     thumbBtn.setAttribute('data-bs-target', '#boxGalleryModalCarousel');
                     thumbBtn.setAttribute('data-bs-slide-to', String(i));
+                    thumbBtn.setAttribute('aria-label', 'Afficher la photo ' + (i + 1));
                     const thumbImg = document.createElement('img');
                     thumbImg.src = src;
                     thumbImg.alt = 'Miniature ' + (i + 1);

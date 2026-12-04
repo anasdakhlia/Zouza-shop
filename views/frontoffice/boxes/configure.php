@@ -160,27 +160,42 @@ $preselectPiece = $preselectPiece ?? null;
                             <div class="card h-100 shadow-sm border-0 rounded-4 p-3 bg-white flavor-card" data-flavor-id="<?= $pId ?>" data-piece-id="<?= $pId ?>" data-unit-price="<?= e($unitPrice) ?>">
                                 <div class="d-flex gap-3 align-items-center">
                                     <!-- Visuel miniature -->
-                                    <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-muted" style="width: 64px; height: 64px; min-width: 64px; overflow: hidden;">
-                                        <?php if (!empty($piece['image'])): ?>
-                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($piece['image']) ?>" alt="Pièce Zouzza <?= e($piece['nom']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                    <?php
+                                    $rootDirCfg   = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3);
+                                    $pImg1Cfg     = trim((string)($piece['image'] ?? ''));
+                                    $pImg2Cfg     = trim((string)($piece['image_2'] ?? ''));
+                                    $pieceImgFile = ($pImg1Cfg !== '' && file_exists($rootDirCfg . '/uploads/products/' . $pImg1Cfg))
+                                        ? $pImg1Cfg
+                                        : (($pImg2Cfg !== '' && file_exists($rootDirCfg . '/uploads/products/' . $pImg2Cfg)) ? $pImg2Cfg : '');
+                                    $hasPieceImg  = ($pieceImgFile !== '');
+                                    ?>
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center border flex-shrink-0" style="width: 64px; height: 64px; overflow: hidden;">
+                                        <?php if ($hasPieceImg): ?>
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($pieceImgFile)) ?>"
+                                                 alt="Pièce Zouzza <?= e($piece['nom']) ?>"
+                                                 class="w-100 h-100"
+                                                 style="object-fit: cover;"
+                                                 onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'zouza-thumb-fallback\' aria-hidden=\'true\'><svg width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.75\'><path d=\'M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z\'/><path d=\'M12 3v18\'/></svg></div>';">
                                         <?php else: ?>
-                                            <span style="font-size: 1.8rem;" aria-hidden="true">&#127851;</span>
+                                            <div class="zouza-thumb-fallback" aria-hidden="true">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z"/><path d="M12 3v18"/></svg>
+                                            </div>
                                         <?php endif; ?>
                                     </div>
 
                                     <!-- Infos pièce individuelle -->
-                                    <div class="flex-grow-1">
+                                    <div class="flex-grow-1" style="min-width: 0;">
                                         <?php if (!empty($piece['category_name'])): ?>
                                             <span class="badge badge-caramel rounded-pill px-2 py-1 mb-1" style="font-size: 0.68rem;">
                                                 <?= e($piece['category_name']) ?>
                                             </span>
                                         <?php endif; ?>
                                         <h3 class="h6 fw-bold text-dark mb-1"><?= e($piece['nom']) ?></h3>
-                                        <div class="text-success fw-bold small mb-1">
+                                        <div class="price-tag small mb-1">
                                             <?= Money::format($unitPrice) ?> <span class="text-muted fw-normal">/ pièce</span>
                                         </div>
                                         <?php if (!empty($piece['description'])): ?>
-                                            <p class="text-muted small mb-0 text-truncate" style="max-width: 220px;" title="<?= e($piece['description']) ?>">
+                                            <p class="text-muted small mb-0 text-truncate" title="<?= e($piece['description']) ?>">
                                                 <?= e($piece['description']) ?>
                                             </p>
                                         <?php endif; ?>
@@ -261,9 +276,24 @@ $preselectPiece = $preselectPiece ?? null;
                 </div>
             </div>
         </div>
+
+        <!-- Barre récapitulative sticky sur mobile/tablette (< 992px) -->
+        <div id="mobileStickyBar" class="sticky-summary-mobile d-lg-none">
+            <div class="container px-0 d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="small text-muted" style="line-height: 1.2;">
+                        <strong class="text-dark" id="mobileSummaryPieces">0 / <?= (int)$box['capacite'] ?></strong> pièces
+                    </div>
+                    <div class="fw-bold price-tag" id="mobileLiveTotalPrice">0.000 DT</div>
+                </div>
+                <button type="submit" formaction="<?= BASE_URL ?>/cart/add-box" class="btn btn-zouza btn-sm px-3 py-2 fw-bold" id="btnMobileSubmitComposition" disabled>
+                    <?= !empty($editBoxKey) ? 'Mettre à jour' : 'Ajouter au panier' ?>
+                </button>
+            </div>
+        </div>
     </form>
 </div>
 
 <!-- Inclusion du script interactif du configurateur -->
-<script src="<?= BASE_URL ?>/assets/js/box-configurator.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/box-configurator.js?v=<?= file_exists(dirname(__DIR__, 3) . '/assets/js/box-configurator.js') ? filemtime(dirname(__DIR__, 3) . '/assets/js/box-configurator.js') : '20261202' ?>"></script>
 

@@ -28,10 +28,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const liveTotalPrice = document.getElementById('liveTotalPrice');
     const btnSubmit = document.getElementById('btnSubmitComposition');
     const btnAddToCart = document.getElementById('btnAddToCartDirect');
+    const btnMobileSubmit = document.getElementById('btnMobileSubmitComposition');
+    const mobileSummaryPieces = document.getElementById('mobileSummaryPieces');
+    const mobileLiveTotalPrice = document.getElementById('mobileLiveTotalPrice');
     const selectedFlavorsList = document.getElementById('selectedFlavorsList');
     const emptySelectionMsg = document.getElementById('emptySelectionMsg');
 
     const flavorCards = document.querySelectorAll('.flavor-card');
+    if (document.getElementById('mobileStickyBar')) {
+        document.body.classList.add('has-sticky-bar');
+    }
 
     /**
      * Convertit une chaîne de prix décimal
@@ -111,6 +117,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (summaryPieces) {
             summaryPieces.textContent = totalPieces;
         }
+        if (mobileSummaryPieces) {
+            mobileSummaryPieces.textContent = totalPieces + ' / ' + capacity;
+        }
 
         const percentage = Math.min(100, Math.round((totalPieces / capacity) * 100));
         if (progressBar) {
@@ -131,41 +140,81 @@ document.addEventListener('DOMContentLoaded', function () {
         if (statusAlertBox) {
             if (totalPieces < capacity) {
                 statusAlertBox.className = 'alert alert-warning py-2 px-3 small rounded-3 mb-3';
-                statusAlertBox.innerHTML = 'Il vous reste <strong id="remainingPieces">' + remaining + '</strong> pièce(s) à choisir pour compléter ce coffret.';
+                statusAlertBox.textContent = '';
+                statusAlertBox.appendChild(document.createTextNode('Il vous reste '));
+                const strongRem = document.createElement('strong');
+                strongRem.id = 'remainingPieces';
+                strongRem.textContent = String(remaining);
+                statusAlertBox.appendChild(strongRem);
+                statusAlertBox.appendChild(document.createTextNode(' pièce(s) à choisir pour compléter ce coffret.'));
                 if (btnSubmit) btnSubmit.disabled = true;
                 if (btnAddToCart) btnAddToCart.disabled = true;
+                if (btnMobileSubmit) btnMobileSubmit.disabled = true;
             } else if (totalPieces === capacity) {
                 statusAlertBox.className = 'alert alert-success py-2 px-3 small rounded-3 mb-3';
-                statusAlertBox.innerHTML = '<strong>&#10003; Coffret complet (' + capacity + ' pièces) !</strong> Vous pouvez valider votre coffret.<div class="mt-1 small" style="font-size: 0.76rem; opacity: 0.85;">Pour augmenter une saveur (+), diminuez d\'abord une autre saveur (&minus;).</div>';
+                statusAlertBox.textContent = '';
+                const strongOk = document.createElement('strong');
+                strongOk.textContent = '✓ Coffret complet (' + capacity + ' pièces) ! ';
+                statusAlertBox.appendChild(strongOk);
+                statusAlertBox.appendChild(document.createTextNode('Vous pouvez valider votre coffret.'));
+                const hintDiv = document.createElement('div');
+                hintDiv.className = 'mt-1 small';
+                hintDiv.style.fontSize = '0.76rem';
+                hintDiv.style.opacity = '0.9';
+                hintDiv.textContent = 'Pour augmenter une saveur (+), diminuez d\'abord une autre saveur (−).';
+                statusAlertBox.appendChild(hintDiv);
                 if (btnSubmit) btnSubmit.disabled = false;
                 if (btnAddToCart) btnAddToCart.disabled = false;
+                if (btnMobileSubmit) btnMobileSubmit.disabled = false;
             } else {
                 statusAlertBox.className = 'alert alert-danger py-2 px-3 small rounded-3 mb-3';
-                statusAlertBox.innerHTML = 'Attention : vous avez sélectionné <strong>' + (totalPieces - capacity) + '</strong> pièce(s) en trop.';
+                statusAlertBox.textContent = 'Attention : vous avez sélectionné ' + (totalPieces - capacity) + ' pièce(s) en trop.';
                 if (btnSubmit) btnSubmit.disabled = true;
                 if (btnAddToCart) btnAddToCart.disabled = true;
+                if (btnMobileSubmit) btnMobileSubmit.disabled = true;
             }
         }
 
         // 3. Mise à jour du prix total en direct
+        const formattedTotal = formatMillimesToPrice(totalMillimes);
         if (liveTotalPrice) {
-            liveTotalPrice.textContent = formatMillimesToPrice(totalMillimes);
+            liveTotalPrice.textContent = formattedTotal;
+        }
+        if (mobileLiveTotalPrice) {
+            mobileLiveTotalPrice.textContent = formattedTotal;
         }
 
-        // 4. Liste détaillée des pièces choisies
+        // 4. Liste détaillée des pièces choisies (construction DOM sûre)
         if (selectedFlavorsList) {
+            selectedFlavorsList.textContent = '';
             if (selectedItems.length === 0) {
-                selectedFlavorsList.innerHTML = '<p class="text-muted small text-center mb-0 py-2" id="emptySelectionMsg">Aucune pièce sélectionnée pour le moment.</p>';
+                const emptyP = document.createElement('p');
+                emptyP.className = 'text-muted small text-center mb-0 py-2';
+                emptyP.id = 'emptySelectionMsg';
+                emptyP.textContent = 'Aucune pièce sélectionnée pour le moment.';
+                selectedFlavorsList.appendChild(emptyP);
             } else {
-                let html = '<ul class="list-unstyled mb-0 small">';
+                const ul = document.createElement('ul');
+                ul.className = 'list-unstyled mb-0 small';
                 selectedItems.forEach(function (item) {
-                    html += '<li class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">';
-                    html += '<span><strong>' + item.qty + ' &times;</strong> ' + item.name + '</span>';
-                    html += '<span class="text-success fw-semibold">' + item.subtotal + '</span>';
-                    html += '</li>';
+                    const li = document.createElement('li');
+                    li.className = 'd-flex justify-content-between align-items-center py-1 border-bottom border-light gap-2';
+
+                    const labelSpan = document.createElement('span');
+                    const qtyStrong = document.createElement('strong');
+                    qtyStrong.textContent = item.qty + ' × ';
+                    labelSpan.appendChild(qtyStrong);
+                    labelSpan.appendChild(document.createTextNode(item.name));
+
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'text-zouza fw-semibold text-nowrap';
+                    priceSpan.textContent = item.subtotal;
+
+                    li.appendChild(labelSpan);
+                    li.appendChild(priceSpan);
+                    ul.appendChild(li);
                 });
-                html += '</ul>';
-                selectedFlavorsList.innerHTML = html;
+                selectedFlavorsList.appendChild(ul);
             }
         }
     }
