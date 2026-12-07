@@ -265,8 +265,7 @@ class OrderController extends Controller
                 }
             }
 
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                     || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+            $isSecure = function_exists('isHttpsRequest') ? isHttpsRequest() : Session::isSecureContext();
 
             setcookie(self::GUEST_HISTORY_COOKIE, json_encode($cookiePayload, JSON_UNESCAPED_SLASHES), [
                 'expires'  => time() + self::GUEST_HISTORY_TTL,
@@ -316,8 +315,7 @@ class OrderController extends Controller
         unset($_SESSION['guest_order_tokens'], $_SESSION['last_order_reference']);
 
         if (!headers_sent()) {
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                     || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+            $isSecure = function_exists('isHttpsRequest') ? isHttpsRequest() : Session::isSecureContext();
 
             setcookie(self::GUEST_HISTORY_COOKIE, '', [
                 'expires'  => time() - 42000,

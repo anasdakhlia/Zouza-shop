@@ -8,17 +8,28 @@ Options -Indexes
 # 2. Suivre les liens symboliques
 Options +FollowSymLinks
 
-# 3. Interdire l'accès direct aux fichiers sensibles
-<FilesMatch "(^\.|\.(env|sql|log|bak|dump|md)$)">
+# 3. En-têtes de sécurité complémentaires côté Apache (si mod_headers actif)
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# 4. Interdire l'accès direct aux fichiers sensibles (config locale, .env, SQL, logs, backups, scripts)
+<FilesMatch "(^\.|\.(env|sql|log|bak|dump|md|ini|sh|ps1)$|^config\.local\.php$)">
     Require all denied
 </FilesMatch>
 
-# 4. Réécriture des URLs vers le Front Controller (index.php)
+# 5. Réécriture des URLs vers le Front Controller (index.php)
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Option production : décommenter uniquement une fois le certificat HTTPS installé sur le serveur
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Bloquer l'accès direct aux répertoires internes sensibles
-    RewriteRule ^(\.git|config|controllers|core|database|models|views) - [F,L,NC]
+    RewriteRule ^(\.git|config|controllers|core|database|logs|models|scratch|views) - [F,L,NC]
 
     # Router dynamiquement robots.txt et sitemap.xml vers le Front Controller
     RewriteRule ^(robots\.txt|sitemap\.xml)$ index.php [QSA,L]

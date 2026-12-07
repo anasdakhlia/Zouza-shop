@@ -14,10 +14,25 @@ require_once __DIR__ . '/core/Session.php';
 Session::start();
 
 // 2b. En-têtes de sécurité HTTP et masquage de signature serveur
-header_remove('X-Powered-By');
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: SAMEORIGIN');
-header('Referrer-Policy: strict-origin-when-cross-origin');
+if (!headers_sent()) {
+    header_remove('X-Powered-By');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+
+    // HSTS activé uniquement en production lorsque HTTPS est actif
+    if (defined('APP_ENV') && APP_ENV === 'production' && function_exists('isHttpsRequest') && isHttpsRequest()) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+
+    // Désactiver la mise en cache navigateur/proxy sur les espaces privés et sensibles
+    $reqPathCheck = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
+    if (preg_match('#/(admin|login|checkout|cart|orders|order/confirmation|profile)(/|$)#i', $reqPathCheck) === 1) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, private');
+        header('Pragma: no-cache');
+    }
+}
 
 // 3. Enregistrement du gestionnaire d'erreurs centralisé
 require_once __DIR__ . '/core/ErrorHandler.php';

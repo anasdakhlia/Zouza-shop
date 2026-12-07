@@ -24,7 +24,9 @@ $RECYCLE.BIN/
 
 # Logs and cache
 *.log
-logs/
+logs/*
+!logs/.gitkeep
+!logs/.htaccess
 cache/
 
 # Uploads (ignore uploaded media while keeping directory structure)

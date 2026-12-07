@@ -1,20 +1,27 @@
 <?php
 /**
- * ZOUZA SHOP - Exemple de Configuration Locale
+ * ZOUZA SHOP - Exemple de Configuration Locale / Production
  *
- * Pour personnaliser votre environnement sans modifier le code source suivi par Git :
- * 1. Copiez ce fichier sous le nom `config.local.php`
- * 2. Modifiez les valeurs ci-dessous selon votre configuration locale XAMPP/MySQL
- * 3. Ne commitez JAMAIS `config.local.php` (deja ignore par .gitignore)
+ * Ce fichier sert de modele pour `config/config.local.php` (ignore par Git).
+ * Sur l'hebergement de production, vous pouvez utiliser soit :
+ *   Option A : copier ce fichier en `config/config.local.php` et decommenter vos valeurs
+ *   Option B : definir des variables d'environnement serveur (.env, Apache SetEnv, cPanel, PHP-FPM)
+ *
+ * IMPORTANT : ne commitez JAMAIS `config/config.local.php` ni `.env` dans Git.
  */
 
-// Environnement d'execution ('development' ou 'production')
-// define('APP_ENV', 'development');
+// 1. Environnement d'execution ('development' en local, 'production' en ligne)
+// define('APP_ENV', 'production');
 
-// URL de base si necessaire (ex: http://localhost/zouza-shop)
-// define('BASE_URL', 'http://localhost/zouza-shop');
+// 2. Forcage HTTPS et URL canonique publique (fortement recommande en production, sans slash final)
+// define('FORCE_HTTPS', true);
+// define('BASE_URL', 'https://www.exemple-sweetzouzza.tn');
 
-// Parametres de connexion MySQL personnalises
+// 3. Fuseau horaire applicatif et fichier de journalisation PHP (optionnels)
+// define('APP_TIMEZONE', 'Africa/Tunis');
+// define('APP_LOG_FILE', dirname(__DIR__) . '/logs/php_errors.log');
+
+// 4. Parametres de connexion MySQL / MariaDB
 // define('DB_HOST', '127.0.0.1');
 // define('DB_PORT', '3306');
 // define('DB_NAME', 'zouza_shop');
@@ -22,9 +29,8 @@
 // define('DB_PASS', '');
 // define('DB_CHARSET', 'utf8mb4');
 
-// Parametres secrets Meta WhatsApp Business Platform (Cloud API - Phase C)
+// 5. Parametres secrets Meta WhatsApp Business Platform (Cloud API - a configurer uniquement plus tard)
 // IMPORTANT : ne jamais commiter de vrais jetons ou secrets dans Git.
-// Renseignez ces valeurs uniquement dans config/config.local.php ou en variables d'environnement serveur.
 // define('META_WHATSAPP_ACCESS_TOKEN', '');
 // define('META_WHATSAPP_APP_SECRET', '');
 // define('META_WHATSAPP_WEBHOOK_VERIFY_TOKEN', '');

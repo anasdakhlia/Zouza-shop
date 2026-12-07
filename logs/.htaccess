@@ -1,0 +1,2 @@
+# Bloquer tout acces HTTP direct au dossier de journaux PHP
+Require all denied

@@ -9,28 +9,66 @@
 class Session
 {
     /**
+     * Détermine si les cookies doivent porter l'attribut Secure (HTTPS actif ou forcé)
+     */
+    public static function isSecureContext(): bool
+    {
+        if (function_exists('isHttpsRequest')) {
+            return isHttpsRequest();
+        }
+
+        if (defined('FORCE_HTTPS') && FORCE_HTTPS === true) {
+            return true;
+        }
+
+        return (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+            || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower(trim((string)$_SERVER['HTTP_X_FORWARDED_PROTO'])) === 'https');
+    }
+
+    /**
      * Initialise la session avec des paramètres de cookies stricts
      */
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            ini_set('session.use_strict_mode', '1');
-            ini_set('session.use_only_cookies', '1');
+            $isSecure = self::isSecureContext();
 
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                     || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+            if (!headers_sent()) {
+                ini_set('session.use_strict_mode', '1');
+                ini_set('session.use_only_cookies', '1');
+                ini_set('session.use_trans_sid', '0');
+                ini_set('session.cookie_httponly', '1');
+                ini_set('session.cookie_samesite', 'Lax');
+                if ($isSecure) {
+                    ini_set('session.cookie_secure', '1');
+                }
 
-            session_set_cookie_params([
-                'lifetime' => 0,
-                'path'     => '/',
-                'domain'   => '',
-                'secure'   => $isSecure,
-                'httponly' => true,
-                'samesite' => 'Lax',
-            ]);
+                session_set_cookie_params([
+                    'lifetime' => 0,
+                    'path'     => '/',
+                    'domain'   => '',
+                    'secure'   => $isSecure,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
 
-            session_start();
+                session_start();
+            } else {
+                // Mode CLI / tests après sortie texte : initialiser $_SESSION en mémoire si non démarrée
+                if (!isset($_SESSION) || !is_array($_SESSION)) {
+                    $_SESSION = [];
+                }
+            }
         }
+    }
+
+    /**
+     * Retourne les paramètres de sécurité du cookie de session (utile pour diagnostic/tests)
+     */
+    public static function getCookieParamsSummary(): array
+    {
+        return session_get_cookie_params();
     }
 
     /**
@@ -77,7 +115,9 @@ class Session
     public static function login(array $user): void
     {
         self::start();
-        session_regenerate_id(true);
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_regenerate_id(true);
+        }
 
         // Enregistre uniquement les données nécessaires (sans hash de mot de passe)
         $_SESSION['user'] = [
@@ -101,20 +141,21 @@ class Session
 
         $_SESSION = [];
 
-        if (ini_get('session.use_cookies')) {
+        if (ini_get('session.use_cookies') && !headers_sent()) {
             $params = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'],
-                $params['domain'],
-                $params['secure'],
-                $params['httponly']
-            );
+            setcookie(session_name(), '', [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'] ?? '/',
+                'domain'   => $params['domain'] ?? '',
+                'secure'   => (bool)($params['secure'] ?? false),
+                'httponly' => true,
+                'samesite' => !empty($params['samesite']) ? $params['samesite'] : 'Lax',
+            ]);
         }
 
-        session_destroy();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
     }
 
     /**
