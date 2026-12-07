@@ -33,6 +33,9 @@ class Session
     {
         if (session_status() === PHP_SESSION_NONE) {
             $isSecure = self::isSecureContext();
+            $gcLifetime = defined('ADMIN_SESSION_IDLE_TIMEOUT')
+                ? max(1800, (int)ADMIN_SESSION_IDLE_TIMEOUT)
+                : 1800;
 
             if (!headers_sent()) {
                 ini_set('session.use_strict_mode', '1');
@@ -40,6 +43,7 @@ class Session
                 ini_set('session.use_trans_sid', '0');
                 ini_set('session.cookie_httponly', '1');
                 ini_set('session.cookie_samesite', 'Lax');
+                ini_set('session.gc_maxlifetime', (string)$gcLifetime);
                 if ($isSecure) {
                     ini_set('session.cookie_secure', '1');
                 }
@@ -119,13 +123,17 @@ class Session
             session_regenerate_id(true);
         }
 
-        // Enregistre uniquement les données nécessaires (sans hash de mot de passe)
+        // Enregistre uniquement les données nécessaires (jamais le mot de passe ni son hash brut)
+        $now = time();
         $_SESSION['user'] = [
-            'user_id' => (int)$user['user_id'],
-            'nom'     => $user['nom'],
-            'prenom'  => $user['prenom'],
-            'email'   => $user['email'],
-            'role'    => $user['role'],
+            'user_id'       => (int)$user['user_id'],
+            'nom'           => $user['nom'],
+            'prenom'        => $user['prenom'],
+            'email'         => $user['email'],
+            'role'          => $user['role'],
+            'login_at'      => $now,
+            'last_activity' => $now,
+            'pw_fp'         => !empty($user['password']) ? hash('sha256', (string)$user['password']) : null,
         ];
 
         // Nouveau jeton CSRF à la connexion
@@ -159,12 +167,65 @@ class Session
     }
 
     /**
-     * Retourne les données de l'utilisateur connecté ou null
+     * Retourne les données de l'utilisateur connecté ou null (avec expiration d'inactivité)
      */
     public static function user(): ?array
     {
         self::start();
-        return $_SESSION['user'] ?? null;
+        if (!isset($_SESSION['user']) || !is_array($_SESSION['user'])) {
+            return null;
+        }
+
+        $timeout = defined('ADMIN_SESSION_IDLE_TIMEOUT') ? (int)ADMIN_SESSION_IDLE_TIMEOUT : 1800;
+        $now     = time();
+        if ($timeout > 0 && isset($_SESSION['user']['last_activity']) && ($now - (int)$_SESSION['user']['last_activity']) > $timeout) {
+            unset($_SESSION['user'], $_SESSION['_pw_verify_failures']);
+            if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+                session_regenerate_id(true);
+            }
+            $_SESSION['_csrf_token']    = bin2hex(random_bytes(32));
+            $_SESSION['_flash']['error'] = 'Votre session a expiré suite à une période d\'inactivité. Veuillez vous reconnecter.';
+            return null;
+        }
+
+        $_SESSION['user']['last_activity'] = $now;
+        return $_SESSION['user'];
+    }
+
+    /**
+     * Met à jour l'empreinte du hash de mot de passe en session (ex: après changement de mot de passe)
+     */
+    public static function refreshPasswordFingerprint(string $passwordHash): void
+    {
+        self::start();
+        if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+            $_SESSION['user']['pw_fp']         = hash('sha256', $passwordHash);
+            $_SESSION['user']['last_activity'] = time();
+        }
+    }
+
+    /**
+     * Retourne l'empreinte SHA-256 du hash de mot de passe associée à la session courante
+     */
+    public static function getPasswordFingerprint(): ?string
+    {
+        self::start();
+        $fp = $_SESSION['user']['pw_fp'] ?? null;
+        return is_string($fp) && $fp !== '' ? $fp : null;
+    }
+
+    /**
+     * Synchronise les champs d'identité en session avec l'état courant en BDD
+     */
+    public static function syncUserIdentity(array $user): void
+    {
+        self::start();
+        if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+            $_SESSION['user']['nom']    = (string)($user['nom'] ?? $_SESSION['user']['nom'] ?? '');
+            $_SESSION['user']['prenom'] = (string)($user['prenom'] ?? $_SESSION['user']['prenom'] ?? '');
+            $_SESSION['user']['email']  = (string)($user['email'] ?? $_SESSION['user']['email'] ?? '');
+            $_SESSION['user']['role']   = (string)($user['role'] ?? $_SESSION['user']['role'] ?? '');
+        }
     }
 
     /**

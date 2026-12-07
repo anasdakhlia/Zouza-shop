@@ -73,13 +73,16 @@ abstract class Controller
     protected function requireAuth(): void
     {
         if (!Session::isLoggedIn()) {
-            Session::setFlash('error', 'Veuillez vous connecter pour accéder à cette page.');
+            if (!Session::hasFlash('error')) {
+                Session::setFlash('error', 'Veuillez vous connecter pour accéder à cette page.');
+            }
             $this->redirect('/login');
         }
     }
 
     /**
-     * Exige un rôle spécifique pour continuer (sinon 403 Forbidden)
+     * Exige un rôle spécifique pour continuer (sinon 403 Forbidden),
+     * avec revalidation temps réel en base de données (compte actif, rôle, mot de passe).
      */
     protected function requireRole(string $role): void
     {
@@ -88,6 +91,42 @@ abstract class Controller
         if (!Session::hasRole($role)) {
             ErrorHandler::renderForbidden("Vous n'avez pas les droits d'accès requis pour cette section.");
         }
+
+        $sessionUser = Session::user();
+        $userId      = (int)($sessionUser['user_id'] ?? 0);
+        if ($userId <= 0) {
+            Session::logout();
+            Session::start();
+            Session::setFlash('error', 'Session invalide. Veuillez vous reconnecter.');
+            $this->redirect('/login');
+        }
+
+        require_once __DIR__ . '/../models/User.php';
+        $userModel = new User();
+        $dbUser    = $userModel->findById($userId);
+
+        if (!$dbUser) {
+            Session::logout();
+            Session::start();
+            Session::setFlash('error', 'Votre compte est introuvable. Veuillez vous reconnecter.');
+            $this->redirect('/login');
+        }
+
+        if (($dbUser['role'] ?? '') !== $role) {
+            Session::logout();
+            Session::start();
+            ErrorHandler::renderForbidden("Vous n'avez pas les droits d'accès requis pour cette section.");
+        }
+
+        $sessionPwFp = Session::getPasswordFingerprint();
+        if ($sessionPwFp !== null && !hash_equals($sessionPwFp, hash('sha256', (string)$dbUser['password']))) {
+            Session::logout();
+            Session::start();
+            Session::setFlash('error', 'Vos identifiants ont été modifiés. Veuillez vous reconnecter.');
+            $this->redirect('/login');
+        }
+
+        Session::syncUserIdentity($dbUser);
     }
 
     /**

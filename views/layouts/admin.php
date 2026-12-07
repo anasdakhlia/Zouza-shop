@@ -9,6 +9,8 @@ $isFlavors         = str_contains($currentUri, '/admin/flavors');
 $isOrders          = str_contains($currentUri, '/admin/orders');
 $isAbout           = str_contains($currentUri, '/admin/about');
 $isSettings        = str_contains($currentUri, '/admin/settings');
+$isProfile         = str_contains($currentUri, '/admin/profile') || str_ends_with(rtrim($currentUri, '/'), '/profile');
+$csrfToken         = $csrfToken ?? Session::getCsrfToken();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -93,6 +95,10 @@ $isSettings        = str_contains($currentUri, '/admin/settings');
                     <span class="admin-nav-icon" aria-hidden="true">&#128172;</span>
                     <span>WhatsApp & Contact</span>
                 </a>
+                <a class="nav-link <?= $isProfile ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/profile" <?= $isProfile ? 'aria-current="page"' : '' ?>>
+                    <span class="admin-nav-icon" aria-hidden="true">&#128274;</span>
+                    <span>Compte &amp; Sécurité</span>
+                </a>
             </nav>
 
             <!-- Pied de la Sidebar (Actions Utilisateur & Raccourcis) -->
@@ -101,9 +107,12 @@ $isSettings        = str_contains($currentUri, '/admin/settings');
                     <a href="<?= BASE_URL ?>/" class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center gap-2 w-100" target="_blank" rel="noopener">
                         <span aria-hidden="true">&#128065;</span> Voir la boutique &rarr;
                     </a>
-                    <a href="<?= BASE_URL ?>/logout" class="btn btn-sm btn-danger d-flex align-items-center justify-content-center gap-2 w-100">
-                        <span aria-hidden="true">&#128682;</span> Déconnexion
-                    </a>
+                    <form method="POST" action="<?= BASE_URL ?>/logout" class="m-0">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <button type="submit" class="btn btn-sm btn-danger d-flex align-items-center justify-content-center gap-2 w-100">
+                            <span aria-hidden="true">&#128682;</span> Déconnexion
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -126,11 +135,11 @@ $isSettings        = str_contains($currentUri, '/admin/settings');
 
                 <!-- Profil Administrateur Actif -->
                 <div class="d-flex align-items-center gap-3">
-                    <div class="admin-user-pill d-none d-sm-inline-flex">
+                    <a href="<?= BASE_URL ?>/admin/profile" class="admin-user-pill d-none d-sm-inline-flex text-decoration-none" title="Gérer mon compte administrateur et changer de mot de passe">
                         <span class="admin-status-dot" title="Session active"></span>
                         <span><?= e($currentUser['prenom'] ?? 'Administrateur') ?></span>
                         <span class="badge bg-secondary text-white" style="font-size: 0.68rem;"><?= e($currentUser['role'] ?? 'admin') ?></span>
-                    </div>
+                    </a>
                 </div>
             </header>
 

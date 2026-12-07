@@ -126,7 +126,10 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                     </ul>
 
                     <!-- Actions de session (Administration / Déconnexion selon la session) -->
-                    <?php $currentUser = $currentUser ?? Session::user(); ?>
+                    <?php
+                        $currentUser = $currentUser ?? Session::user();
+                        $frontCsrfToken = $csrfToken ?? Session::getCsrfToken();
+                    ?>
                     <?php if (!empty($currentUser)): ?>
                         <div class="d-flex flex-column flex-xl-row align-items-stretch align-items-xl-center gap-2 pt-2 pt-xl-0 border-top border-xl-0 ms-xl-2 flex-shrink-0 navbar-session-actions">
                             <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
@@ -134,9 +137,12 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                                     Administration
                                 </a>
                             <?php endif; ?>
-                            <a href="<?= BASE_URL ?>/logout" class="btn btn-sm btn-outline-danger rounded-pill px-3 text-nowrap">
-                                Déconnexion
-                            </a>
+                            <form method="POST" action="<?= BASE_URL ?>/logout" class="m-0 d-grid d-xl-inline-block">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($frontCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 text-nowrap w-100">
+                                    Déconnexion
+                                </button>
+                            </form>
                         </div>
                     <?php endif; ?>
                 </div>

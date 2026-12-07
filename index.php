@@ -28,7 +28,7 @@ if (!headers_sent()) {
 
     // Désactiver la mise en cache navigateur/proxy sur les espaces privés et sensibles
     $reqPathCheck = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
-    if (preg_match('#/(admin|login|checkout|cart|orders|order/confirmation|profile)(/|$)#i', $reqPathCheck) === 1) {
+    if (preg_match('#/(admin|login|logout|checkout|cart|orders|order/confirmation|profile)(/|$)#i', $reqPathCheck) === 1) {
         header('Cache-Control: no-store, no-cache, must-revalidate, private');
         header('Pragma: no-cache');
     }
@@ -108,10 +108,13 @@ $router->post('/orders/lookup', [OrderController::class, 'lookup']);
 $router->post('/orders/forget', [OrderController::class, 'forgetHistory']);
 $router->get('/orders/detail', [OrderController::class, 'detail']);
 
-// Espace client personnel (Profil)
+// Espace Compte & Sécurité Administrateur (alias /admin/profile et /profile)
 $router->get('/profile', [ProfileController::class, 'show']);
 $router->post('/profile', [ProfileController::class, 'update']);
 $router->post('/profile/password', [ProfileController::class, 'updatePassword']);
+$router->get('/admin/profile', [ProfileController::class, 'show']);
+$router->post('/admin/profile', [ProfileController::class, 'update']);
+$router->post('/admin/profile/password', [ProfileController::class, 'updatePassword']);
 
 // Routes d'authentification
 $router->get('/login', [AuthController::class, 'showLogin']);

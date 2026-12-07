@@ -105,11 +105,18 @@ if (!defined('FORCE_HTTPS')) {
     define('FORCE_HTTPS', in_array($rawForceHttps, ['1', 'true', 'yes', 'on'], true));
 }
 
-// 2c. Fuseau horaire applicatif
+// 2c. Fuseau horaire applicatif et delai d'expiration d'inactivite admin (en secondes)
 if (!defined('APP_TIMEZONE')) {
     define('APP_TIMEZONE', appEnv('APP_TIMEZONE', 'Africa/Tunis') ?? 'Africa/Tunis');
 }
 @date_default_timezone_set(APP_TIMEZONE);
+
+if (!defined('ADMIN_SESSION_IDLE_TIMEOUT')) {
+    $rawIdleTimeout = appEnv('ADMIN_SESSION_IDLE_TIMEOUT', '1800');
+    $parsedTimeout  = filter_var($rawIdleTimeout, FILTER_VALIDATE_INT);
+    $idleTimeout    = ($parsedTimeout !== false && $parsedTimeout >= 300) ? $parsedTimeout : 1800;
+    define('ADMIN_SESSION_IDLE_TIMEOUT', $idleTimeout);
+}
 
 if (!function_exists('isHttpsRequest')) {
     /**

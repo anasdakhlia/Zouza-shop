@@ -17,8 +17,9 @@
 // define('FORCE_HTTPS', true);
 // define('BASE_URL', 'https://www.exemple-sweetzouzza.tn');
 
-// 3. Fuseau horaire applicatif et fichier de journalisation PHP (optionnels)
+// 3. Fuseau horaire applicatif, expiration session admin et fichier de journalisation PHP (optionnels)
 // define('APP_TIMEZONE', 'Africa/Tunis');
+// define('ADMIN_SESSION_IDLE_TIMEOUT', 1800);
 // define('APP_LOG_FILE', dirname(__DIR__) . '/logs/php_errors.log');
 
 // 4. Parametres de connexion MySQL / MariaDB
