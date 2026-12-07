@@ -155,7 +155,7 @@
                 </div>
                 <h3 class="h4 fw-bold text-dark mb-2">Créez votre propre coffret personnalisé</h3>
                 <p class="text-muted small mb-0" style="line-height: 1.6;">
-                    Sélectionnez votre boîte (6, 12, 18 pièces ou plus) et répartissez librement vos saveurs préférées à la pièce près dans notre configurateur interactif.
+                    Sélectionnez votre boîte (10, 16, 20, 25, 35, 40 ou 49 pièces) et répartissez librement vos saveurs préférées à la pièce près dans notre configurateur interactif.
                 </p>
             </div>
             <div class="col-md-4 text-md-end text-center">

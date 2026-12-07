@@ -163,9 +163,15 @@ class ProductController extends Controller
             ? BASE_URL . '/products/detail?slug=' . urlencode($product['slug'])
             : BASE_URL . '/products/detail?id=' . (int)$product['product_id'];
 
-        $ogImage = !empty($product['image'])
-            ? BASE_URL . '/uploads/products/' . rawurlencode($product['image'])
-            : '';
+        $ogImage = '';
+        $prodUploadDir = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__)) . '/uploads/products/';
+        foreach ([$product['image'] ?? '', $product['image_2'] ?? ''] as $candImg) {
+            $cleanImg = trim((string)$candImg);
+            if ($cleanImg !== '' && file_exists($prodUploadDir . $cleanImg)) {
+                $ogImage = BASE_URL . '/uploads/products/' . rawurlencode($cleanImg);
+                break;
+            }
+        }
 
         $this->render('frontoffice/products/detail', [
             'pageTitle'       => $product['nom'] . ' | ' . APP_NAME,

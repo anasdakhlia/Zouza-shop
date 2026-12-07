@@ -549,8 +549,8 @@ class Order extends Model
                        oi.box_id, oi.box_nom, oi.box_capacite,
                        oi.quantite, oi.prix_unitaire, oi.sous_total,
                        p.nom AS product_nom, p.slug AS product_slug,
-                       p.image AS product_image, c.nom AS category_name,
-                       COALESCE(b.image, b.image_2) AS box_image,
+                       p.image AS product_image, p.image_2 AS product_image_2, c.nom AS category_name,
+                       b.image AS box_image, b.image_2 AS box_image_2,
                        COALESCE(
                            pb.image,
                            (SELECT pbi_img.image

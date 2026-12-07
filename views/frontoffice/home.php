@@ -107,7 +107,7 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                         </div>
                         <h2 class="h5 fw-bold text-dark mb-2">Composez votre Coffret</h2>
                         <p class="text-muted small mb-4 flex-grow-1">
-                            Choisissez votre format (6, 12 pièces ou plus) et garnissez votre boîte pièce par pièce avec vos parfums préférés.
+                            Choisissez votre format (de 10 à 49 pièces) et garnissez votre boîte pièce par pièce avec vos parfums préférés.
                         </p>
                         <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza btn-sm w-100 py-2">
                             Personnaliser mon coffret &rarr;

@@ -271,8 +271,16 @@ $totalDisplay       = $calcSummary['total_decimal'];
                                 $pbBoxNom   = $item['box_nom'] ?? $pb['box_nom'] ?? '';
                                 $pbBoxCap   = (int)($item['box_capacite'] ?? $pb['box_capacite'] ?? 0);
                                 $pbPieces   = $item['items'] ?? $item['composition'] ?? [];
-                                $pbThumb    = $item['image'] ?? $pb['all_images'][0] ?? $pb['image'] ?? $pb['box_image'] ?? $pb['box_image_2'] ?? null;
-                                $pbThumbUrl = $checkoutThumbSafe($pbThumb, 'boxes');
+                                $pbThumbUrl = null;
+                                $pbImgCands = array_merge(
+                                    [$item['image'] ?? null],
+                                    $pb['all_images'] ?? [],
+                                    [$pb['image'] ?? null, $pb['box_image'] ?? null, $pb['box_image_2'] ?? null]
+                                );
+                                foreach ($pbImgCands as $pbImgCand) {
+                                    $pbThumbUrl = $checkoutThumbSafe($pbImgCand, 'boxes');
+                                    if ($pbThumbUrl !== null) break;
+                                }
                             ?>
                             <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                                 <div class="checkout-thumb">
@@ -318,8 +326,8 @@ $totalDisplay       = $calcSummary['total_decimal'];
                             <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                                 <div class="checkout-thumb">
                                     <?php
-                                        $cbThumb    = !empty($item['box']['image']) ? $item['box']['image'] : ($item['box']['image_2'] ?? null);
-                                        $cbThumbUrl = $checkoutThumbSafe($cbThumb, 'boxes');
+                                        $cbThumbUrl = $checkoutThumbSafe($item['box']['image'] ?? null, 'boxes')
+                                            ?? $checkoutThumbSafe($item['box']['image_2'] ?? null, 'boxes');
                                     ?>
                                     <?php if ($cbThumbUrl !== null): ?>
                                         <img src="<?= e($cbThumbUrl) ?>"

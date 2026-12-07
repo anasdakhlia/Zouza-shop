@@ -68,8 +68,9 @@ $isActif = !empty($old) ? (!empty($old['actif'])) : true;
                             <!-- Image illustrative principale -->
                             <div class="mb-3">
                                 <label for="image" class="form-label fw-semibold">Photo principale (couverture)</label>
-                                <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                                <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp" data-preview-target="#coverCreatePreview">
                                 <div class="form-text">JPG, JPEG, PNG ou WEBP (max 5 Mo). Si non fournie, l'image du format de boîte sera utilisée.</div>
+                                <div id="coverCreatePreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                             </div>
 
                             <!-- Galerie de photos supplémentaires -->

@@ -206,7 +206,7 @@ class Cart
                     'flavor_id'     => null,
                     'nom'           => $piece['nom'],
                     'slug'          => $piece['slug'],
-                    'image'         => $piece['image'],
+                    'image'         => !empty($piece['image']) ? $piece['image'] : ($piece['image_2'] ?? null),
                     'category_name' => $piece['category_name'] ?? '',
                     'prix_unitaire' => $piecePriceDecimal,
                     'quantite'      => $fQty,

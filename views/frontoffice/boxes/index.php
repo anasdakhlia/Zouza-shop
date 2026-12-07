@@ -195,7 +195,15 @@ $preselectPiece = $preselectPiece ?? null;
                         <span class="badge bg-zouza rounded-circle px-2 py-1">1</span>
                         <strong class="text-dark small">Choisissez le format</strong>
                     </div>
-                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Sélectionnez la boîte adaptée à votre gourmandise (6, 12 pièces ou plus).</p>
+                    <?php
+                    $capList = array_map(static fn(array $bx): int => (int)$bx['capacite'], $boxes);
+                    $capSummaryText = !empty($capList)
+                        ? (count($capList) > 1
+                            ? implode(', ', array_slice($capList, 0, -1)) . ' ou ' . end($capList) . ' pièces'
+                            : $capList[0] . ' pièces')
+                        : '10 à 49 pièces';
+                    ?>
+                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Sélectionnez la boîte adaptée à votre gourmandise (<?= e($capSummaryText) ?>).</p>
                 </div>
             </div>
             <div class="col-md-4">

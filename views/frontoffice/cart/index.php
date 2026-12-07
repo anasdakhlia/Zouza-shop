@@ -73,7 +73,19 @@
                         <tbody>
                             <?php foreach ($items as $item): ?>
                                 <?php if (($item['type'] ?? 'product') === 'predefined_box'): ?>
-                                    <?php $pbThumbUrl = $cartThumbSafe($item['image'] ?? null, 'boxes'); ?>
+                                    <?php
+                                        $pbThumbUrl = $cartThumbSafe($item['image'] ?? null, 'boxes');
+                                        if ($pbThumbUrl === null) {
+                                            $pbCands = array_merge(
+                                                $item['predefined_box']['all_images'] ?? [],
+                                                [$item['predefined_box']['box_image'] ?? null, $item['predefined_box']['box_image_2'] ?? null]
+                                            );
+                                            foreach ($pbCands as $pbCand) {
+                                                $pbThumbUrl = $cartThumbSafe($pbCand, 'boxes');
+                                                if ($pbThumbUrl !== null) break;
+                                            }
+                                        }
+                                    ?>
                                     <!-- Ligne Coffret Prédéfini Signature -->
                                     <tr class="align-middle">
                                         <td class="ps-4" data-label="Article">
@@ -163,8 +175,8 @@
                                 <?php elseif (($item['type'] ?? 'product') === 'custom_box'): ?>
                                     <!-- Ligne Coffret Personnalisé -->
                                     <?php
-                                        $customBoxImg = !empty($item['box']['image']) ? $item['box']['image'] : ($item['box']['image_2'] ?? null);
-                                        $cbThumbUrl   = $cartThumbSafe($customBoxImg, 'boxes');
+                                        $cbThumbUrl = $cartThumbSafe($item['box']['image'] ?? null, 'boxes')
+                                            ?? $cartThumbSafe($item['box']['image_2'] ?? null, 'boxes');
                                     ?>
                                     <tr class="align-middle">
                                         <td class="ps-4" data-label="Article">

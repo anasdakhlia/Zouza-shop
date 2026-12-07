@@ -150,8 +150,8 @@ class BoxController extends Controller
         }
 
         $this->render('frontoffice/boxes/configure', [
-            'pageTitle'          => 'Composer votre ' . e($box['nom']) . ' (' . (int)$box['capacite'] . ' pièces) | ' . APP_NAME,
-            'metaDescription'    => 'Choisissez vos pièces de Zouza artisanale pour garnir votre ' . e($box['nom']) . '.',
+            'pageTitle'          => 'Composer votre ' . $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces) | ' . APP_NAME,
+            'metaDescription'    => 'Choisissez vos pièces de Zouza artisanale pour garnir votre ' . $box['nom'] . '.',
             'box'                => $box,
             'allBoxes'           => $allBoxes,
             'pieces'             => $pieces,
@@ -286,7 +286,7 @@ class BoxController extends Controller
                 'flavor_id'     => null,
                 'nom'           => $piece['nom'],
                 'slug'          => $piece['slug'],
-                'image'         => $piece['image'],
+                'image'         => !empty($piece['image']) ? $piece['image'] : ($piece['image_2'] ?? null),
                 'category_name' => $piece['category_name'] ?? '',
                 'prix_unitaire' => $unitPriceDecimal,
                 'quantite'      => $qty,

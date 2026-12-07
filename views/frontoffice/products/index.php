@@ -163,12 +163,16 @@
                     <div class="position-relative product-image-container text-center" style="height: 230px;">
                         <?php
                         $rootDirProd = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3);
-                        $pImg1 = trim((string)($prod['image'] ?? ''));
-                        $pImg2 = trim((string)($prod['image_2'] ?? ''));
-                        $prodCardImg = ($pImg1 !== '' && file_exists($rootDirProd . '/uploads/products/' . $pImg1))
-                            ? $pImg1
-                            : (($pImg2 !== '' && file_exists($rootDirProd . '/uploads/products/' . $pImg2)) ? $pImg2 : '');
-                        $hasImage = ($prodCardImg !== '');
+                        $prodDiskPhotos = [];
+                        foreach ([$prod['image'] ?? '', $prod['image_2'] ?? ''] as $candProdImg) {
+                            $cleanCand = trim((string)$candProdImg);
+                            if ($cleanCand !== '' && file_exists($rootDirProd . '/uploads/products/' . $cleanCand)) {
+                                $prodDiskPhotos[] = $cleanCand;
+                            }
+                        }
+                        $prodCardImg    = $prodDiskPhotos[0] ?? '';
+                        $prodPhotoCount = count($prodDiskPhotos);
+                        $hasImage       = ($prodCardImg !== '');
                         ?>
                         <?php if ($hasImage): ?>
                             <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($prodCardImg)) ?>"
@@ -200,6 +204,15 @@
                             <span class="position-absolute top-0 end-0 m-3 badge badge-zouza shadow-sm rounded-pill px-3 py-2">
                                 Pièce Coffret
                             </span>
+                        <?php endif; ?>
+
+                        <?php if ($prodPhotoCount > 1): ?>
+                            <a href="<?= $prodDetailUrl ?>"
+                               class="position-absolute bottom-0 end-0 m-2 btn btn-sm box-photo-count-badge rounded-pill px-2 py-1 border-0 text-decoration-none"
+                               title="Voir les <?= $prodPhotoCount ?> photos sur la fiche du produit"
+                               aria-label="Voir les <?= $prodPhotoCount ?> photos de <?= e($prod['nom']) ?>">
+                                <span aria-hidden="true">&#128247;</span> <?= $prodPhotoCount ?> photos
+                            </a>
                         <?php endif; ?>
                     </div>
 

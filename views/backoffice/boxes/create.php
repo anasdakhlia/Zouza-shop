@@ -18,14 +18,14 @@
                     <!-- Nom de la Boîte -->
                     <div class="mb-3">
                         <label for="nom" class="form-label fw-semibold">Nom du coffret <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="nom" name="nom" required maxlength="120" placeholder="Ex: Boîte Découverte (6 pièces), Coffret Prestige (12 pièces)">
+                        <input type="text" class="form-control" id="nom" name="nom" required maxlength="120" placeholder="Ex: Coffret 10 pièces, Coffret 16 pièces, Coffret 25 pièces">
                         <div class="form-text">Libellé clair et valorisant affiché dans la boutique et sur la facture.</div>
                     </div>
 
                     <!-- Capacité (strictement dynamique) -->
                     <div class="mb-3">
                         <label for="capacite" class="form-label fw-semibold">Capacité en pièces <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="capacite" name="capacite" required min="1" step="1" placeholder="Ex: 6, 8, 10, 12, 16, 20, 24">
+                        <input type="number" class="form-control" id="capacite" name="capacite" required min="1" step="1" placeholder="Ex: 10, 16, 20, 25, 35, 40, 49">
                         <div class="form-text text-primary">
                             <strong>Règle d'or :</strong> Le client devra choisir <em>exactement</em> ce nombre de pièces de Zouza pour composer sa boîte.
                         </div>

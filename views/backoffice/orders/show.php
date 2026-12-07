@@ -90,7 +90,8 @@
                             <?php if ($itemType === 'predefined_box'): ?>
                                 <?php
                                     $pbShowThumb = $adminThumbSafe($item['predefined_box_image'] ?? null, 'boxes')
-                                                ?? $adminThumbSafe($item['box_image'] ?? null, 'boxes');
+                                                ?? $adminThumbSafe($item['box_image'] ?? null, 'boxes')
+                                                ?? $adminThumbSafe($item['box_image_2'] ?? null, 'boxes');
                                 ?>
                                 <tr>
                                     <td class="ps-3">
@@ -149,7 +150,10 @@
                                     </td>
                                 </tr>
                             <?php elseif ($itemType === 'custom_box'): ?>
-                                <?php $cbShowThumb = $adminThumbSafe($item['box_image'] ?? null, 'boxes'); ?>
+                                <?php
+                                    $cbShowThumb = $adminThumbSafe($item['box_image'] ?? null, 'boxes')
+                                                ?? $adminThumbSafe($item['box_image_2'] ?? null, 'boxes');
+                                ?>
                                 <tr>
                                     <td class="ps-3">
                                         <div class="d-flex align-items-start gap-3">
@@ -204,7 +208,10 @@
                                     </td>
                                 </tr>
                             <?php else: ?>
-                                <?php $prodShowThumb = $adminThumbSafe($item['product_image'] ?? null, 'products'); ?>
+                                <?php
+                                    $prodShowThumb = $adminThumbSafe($item['product_image'] ?? null, 'products')
+                                                  ?? $adminThumbSafe($item['product_image_2'] ?? null, 'products');
+                                ?>
                                 <tr>
                                     <td class="ps-3">
                                         <div class="d-flex align-items-center gap-3">

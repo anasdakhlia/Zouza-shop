@@ -308,7 +308,8 @@ class PredefinedBox extends Model
     {
         $sql = "SELECT pbi.predefined_box_item_id, pbi.predefined_box_id, pbi.product_id, pbi.quantite,
                        p.nom AS product_nom, p.slug AS product_slug, p.prix AS product_prix,
-                       p.image AS product_image, p.disponible AS product_disponible,
+                       p.image AS product_image, p.image_2 AS product_image_2,
+                       p.disponible AS product_disponible, p.is_piece AS product_is_piece,
                        c.nom AS category_name
                 FROM predefined_box_items pbi
                 INNER JOIN products p ON pbi.product_id = p.product_id
@@ -438,8 +439,8 @@ class PredefinedBox extends Model
             );
         }
 
-        // 4. Vérification de l'existence et de la disponibilité de chaque produit en base
-        $productStmt = $this->db->prepare("SELECT product_id, nom, prix, disponible FROM products WHERE product_id = :id LIMIT 1");
+        // 4. Vérification de l'existence, de la qualification pièce et de la disponibilité de chaque produit
+        $productStmt = $this->db->prepare("SELECT product_id, nom, prix, disponible, is_piece FROM products WHERE product_id = :id LIMIT 1");
 
         foreach ($validatedItems as &$item) {
             $productStmt->execute([':id' => $item['product_id']]);
@@ -452,6 +453,12 @@ class PredefinedBox extends Model
             if ((int)$product['disponible'] !== 1) {
                 throw new InvalidArgumentException(
                     "Le produit '{$product['nom']}' est actuellement marqué comme indisponible et ne peut pas être inclus dans un coffret prédéfini."
+                );
+            }
+
+            if ((int)($product['is_piece'] ?? 0) !== 1) {
+                throw new InvalidArgumentException(
+                    "Le produit '{$product['nom']}' n'est pas qualifié comme pièce individuelle pour coffret."
                 );
             }
 

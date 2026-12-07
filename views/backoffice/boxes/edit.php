@@ -20,7 +20,7 @@
                     <div class="mb-3">
                         <label for="nom" class="form-label fw-semibold">Nom du coffret <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="nom" name="nom" required maxlength="120" value="<?= e($box['nom']) ?>">
-                        <div class="form-text text-muted">Astuce : Si le libellé mentionne le nombre de pièces (ex: <em>"Coffret 12 pièces"</em>), pensez à actualiser le nom si vous modifiez la capacité ci-dessous.</div>
+                        <div class="form-text text-muted">Astuce : Si le libellé mentionne le nombre de pièces (ex: <em>"Coffret 16 pièces"</em>), pensez à actualiser le nom si vous modifiez la capacité ci-dessous.</div>
                     </div>
 
                     <!-- Capacité (strictement dynamique) -->

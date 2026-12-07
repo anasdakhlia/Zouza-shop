@@ -40,7 +40,8 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
             <?php if ($itemType === 'predefined_box'): ?>
                 <?php
                     $thumbUrl = $resolveSafeThumb($item['predefined_box_image'] ?? null, 'boxes')
-                             ?? $resolveSafeThumb($item['box_image'] ?? null, 'boxes');
+                             ?? $resolveSafeThumb($item['box_image'] ?? null, 'boxes')
+                             ?? $resolveSafeThumb($item['box_image_2'] ?? null, 'boxes');
                 ?>
                 <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                     <div class="checkout-thumb">
@@ -83,7 +84,10 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
                     </div>
                 </div>
             <?php elseif ($itemType === 'custom_box'): ?>
-                <?php $thumbUrl = $resolveSafeThumb($item['box_image'] ?? null, 'boxes'); ?>
+                <?php
+                    $thumbUrl = $resolveSafeThumb($item['box_image'] ?? null, 'boxes')
+                             ?? $resolveSafeThumb($item['box_image_2'] ?? null, 'boxes');
+                ?>
                 <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
                     <div class="checkout-thumb">
                         <?php if ($thumbUrl !== null): ?>
@@ -122,7 +126,10 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
                     </div>
                 </div>
             <?php else: ?>
-                <?php $thumbUrl = $resolveSafeThumb($item['product_image'] ?? null, 'products'); ?>
+                <?php
+                    $thumbUrl = $resolveSafeThumb($item['product_image'] ?? null, 'products')
+                             ?? $resolveSafeThumb($item['product_image_2'] ?? null, 'products');
+                ?>
                 <div class="list-group-item px-0 py-3 d-flex align-items-center gap-3">
                     <div class="checkout-thumb">
                         <?php if ($thumbUrl !== null): ?>

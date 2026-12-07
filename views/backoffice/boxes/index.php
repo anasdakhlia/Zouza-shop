@@ -35,9 +35,16 @@
                             <tr>
                                 <td class="ps-4">
                                     <?php
-                                    $primaryBoxThumb = !empty($b['image']) ? $b['image'] : ($b['image_2'] ?? '');
-                                    $boxPhotoCount = (!empty($b['image']) ? 1 : 0) + (!empty($b['image_2']) ? 1 : 0);
-                                    $hasBoxThumb = $primaryBoxThumb !== '' && file_exists($rootDir . '/uploads/boxes/' . $primaryBoxThumb);
+                                    $existingBoxPhotos = [];
+                                    foreach ([$b['image'] ?? '', $b['image_2'] ?? ''] as $candBoxImg) {
+                                        $cleanBoxCand = trim((string)$candBoxImg);
+                                        if ($cleanBoxCand !== '' && file_exists($rootDir . '/uploads/boxes/' . $cleanBoxCand)) {
+                                            $existingBoxPhotos[] = $cleanBoxCand;
+                                        }
+                                    }
+                                    $primaryBoxThumb = $existingBoxPhotos[0] ?? '';
+                                    $boxPhotoCount   = count($existingBoxPhotos);
+                                    $hasBoxThumb     = ($primaryBoxThumb !== '');
                                     ?>
                                     <?php if ($hasBoxThumb): ?>
                                         <div class="position-relative d-inline-block">

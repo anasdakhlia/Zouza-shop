@@ -33,9 +33,16 @@
                         <?php $rootDir = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3); ?>
                         <?php foreach ($products as $prod): ?>
                             <?php
-                            $primaryProdThumb = !empty($prod['image']) ? trim((string)$prod['image']) : trim((string)($prod['image_2'] ?? ''));
-                            $prodPhotoCount = (!empty($prod['image']) ? 1 : 0) + (!empty($prod['image_2']) ? 1 : 0);
-                            $hasProdImg = $primaryProdThumb !== '' && file_exists($rootDir . '/uploads/products/' . $primaryProdThumb);
+                            $existingProdPhotos = [];
+                            foreach ([$prod['image'] ?? '', $prod['image_2'] ?? ''] as $candImg) {
+                                $cleanCand = trim((string)$candImg);
+                                if ($cleanCand !== '' && file_exists($rootDir . '/uploads/products/' . $cleanCand)) {
+                                    $existingProdPhotos[] = $cleanCand;
+                                }
+                            }
+                            $primaryProdThumb = $existingProdPhotos[0] ?? '';
+                            $prodPhotoCount   = count($existingProdPhotos);
+                            $hasProdImg       = ($primaryProdThumb !== '');
                             ?>
                             <tr>
                                 <td class="ps-4">

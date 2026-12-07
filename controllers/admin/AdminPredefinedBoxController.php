@@ -101,6 +101,13 @@ class AdminPredefinedBoxController extends Controller
             $this->redirect('/admin/predefined-boxes/create');
         }
 
+        $selectedFormat = $this->boxModel->getById($boxId);
+        if (!$selectedFormat || (int)$selectedFormat['actif'] !== 1) {
+            $_SESSION['_admin_pb_old'] = $_POST;
+            Session::setFlash('error', 'Le format de boîte sélectionné n\'existe pas ou n\'est plus actif.');
+            $this->redirect('/admin/predefined-boxes/create');
+        }
+
         // 2. Préparation et extraction des pièces sélectionnées (quantité > 0)
         $compositionItems = [];
         if (is_array($itemsRaw)) {
