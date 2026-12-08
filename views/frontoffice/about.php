@@ -6,7 +6,14 @@ $atelierAddress   = trim((string)($atelier['adresse'] ?? 'Menzel Bouzelfa'));
 $atelierCity      = trim((string)($atelier['ville'] ?? 'Nabeul, Tunisie'));
 $atelierHours     = trim((string)($atelier['horaires'] ?? 'Tous les jours sauf le lundi'));
 $atelierPhone     = trim((string)($atelier['telephone'] ?? '99324295'));
-$atelierWhatsapp  = About::formatWhatsappNumber($atelier['whatsapp'] ?? $atelierPhone);
+$waAboutConfig    = $whatsappConfig ?? $atelier;
+$waAboutUrl       = class_exists('WhatsApp') ? WhatsApp::buildFloatingContactUrl($waAboutConfig) : '';
+$waAboutDisplay   = class_exists('WhatsApp')
+    ? WhatsApp::formatDisplayNumber((string)($waAboutConfig['whatsapp'] ?? ''))
+    : '';
+if ($waAboutDisplay === '') {
+    $waAboutDisplay = $atelierPhone;
+}
 $atelierEmail     = trim((string)($atelier['email'] ?? 'sweetzouzza@gmail.com'));
 $atelierMaps      = trim((string)($atelier['google_maps_url'] ?? ''));
 $atelierPickup    = trim((string)($atelier['instructions_retrait'] ?? ''));
@@ -125,10 +132,11 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
                 </div>
             </div>
 
-            <?php if ($atelierWhatsapp !== ''): ?>
+            <?php if ($waAboutUrl !== ''): ?>
                 <div class="mb-3">
-                    <a href="https://wa.me/<?= e($atelierWhatsapp) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm px-3 py-2 rounded-pill">
-                        &#128172; Écrire sur WhatsApp (<?= e($atelierPhone) ?>)
+                    <a href="<?= e($waAboutUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-zouza btn-sm px-3 py-2 rounded-pill">
+                        <?= class_exists('WhatsApp') ? WhatsApp::iconSvg(16) : '&#128172;' ?>
+                        <span>Écrire sur WhatsApp (<?= e($waAboutDisplay) ?>)</span>
                     </a>
                 </div>
             <?php endif; ?>
