@@ -57,4 +57,10 @@ scratch/
 # Database dumps / backups
 database/backups/
 *.sql.bak
+*.sql.gz
 *.dump
+
+# Deployment runtime artifacts (reports, snapshots, staging)
+deploy/reports/
+deploy/snapshots/
+deploy/staging/
