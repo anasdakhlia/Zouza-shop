@@ -156,6 +156,8 @@ if (-not (Test-Path -LiteralPath $ReportsDir)) {
 $ReleaseStateUpdate = @{
     release_id          = "rollback_$Timestamp"
     rolled_back_at      = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+    commit_sha          = [string]($Manifest.previous_commit)
+    rollback_snapshot   = $SnapshotPath
     restored_snapshot   = $SnapshotPath
     reverted_commit     = [string]($Manifest.deploying_commit)
     restored_commit     = [string]($Manifest.previous_commit)

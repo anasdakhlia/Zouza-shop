@@ -428,7 +428,11 @@ file_put_contents('$($tmpCnf.Replace('\', '/'))', `$cnf);
     $PrevCommit = ''
     if (Test-Path -LiteralPath $PrevReleaseFile) {
         $prevObj = Get-Content -LiteralPath $PrevReleaseFile -Raw | ConvertFrom-Json
-        $PrevCommit = [string]($prevObj.commit_sha)
+        if ($prevObj.PSObject.Properties['commit_sha']) {
+            $PrevCommit = [string]($prevObj.commit_sha)
+        } elseif ($prevObj.PSObject.Properties['restored_commit']) {
+            $PrevCommit = [string]($prevObj.restored_commit)
+        }
     }
 
     $Manifest = @{
