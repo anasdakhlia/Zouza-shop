@@ -32,7 +32,7 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     </div>
 
                     <p class="lead text-muted mb-4 <?= $heroShowcaseImage ? '' : 'mx-auto' ?>" style="max-width: 600px; font-size: 1.04rem;">
-                        L'alliance subtile d'une pâte sablée croustillante aux formes de noix, garnie d'amandes torréfiées, pistaches fraîches et chocolat fondant d'exception.
+                        L'alliance subtile d'une pâte sablée croustillante en forme de noix, garnie d'amandes torréfiées, pistaches fraîches et chocolat fondant d'exception.
                     </p>
 
                     <div class="d-flex flex-wrap <?= $heroShowcaseImage ? 'justify-content-center justify-content-lg-start' : 'justify-content-center' ?> gap-2 gap-sm-3 mb-4">
