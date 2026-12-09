@@ -346,8 +346,15 @@ try {
                 $NewMigrations += $sqlFile.Name
                 $isChanged = $true
             } else {
-                $h1 = (Get-FileHash -LiteralPath $sqlFile.FullName -Algorithm SHA256).Hash
-                $h2 = (Get-FileHash -LiteralPath $dstSql -Algorithm SHA256).Hash
+                $t1 = ([System.IO.File]::ReadAllText($sqlFile.FullName)) -replace "`r`n", "`n"
+                $t2 = ([System.IO.File]::ReadAllText($dstSql)) -replace "`r`n", "`n"
+                $sha = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                    $h1 = [BitConverter]::ToString($sha.ComputeHash($Utf8NoBom.GetBytes($t1)))
+                    $h2 = [BitConverter]::ToString($sha.ComputeHash($Utf8NoBom.GetBytes($t2)))
+                } finally {
+                    $sha.Dispose()
+                }
                 if ($h1 -ne $h2) {
                     $ModifiedMigrations += $sqlFile.Name
                     $isChanged = $true
