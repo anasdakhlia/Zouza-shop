@@ -25,8 +25,8 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
 ?>
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
-        <li class="breadcrumb-item active" aria-current="page">À propos &amp; Atelier</li>
+        <li class="breadcrumb-item"><a href="<?= e(Lang::url('/')) ?>" class="text-decoration-none text-zouza"><?= e(__('nav.home')) ?></a></li>
+        <li class="breadcrumb-item active" aria-current="page"><?= e(__('nav.about')) ?></li>
     </ol>
 </nav>
 
@@ -53,7 +53,7 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
 
         <div class="col-md-7">
             <span class="badge badge-caramel px-3 py-2 rounded-pill small mb-2 d-inline-block">
-                &#127978; Notre Atelier Artisanal
+                &#127978; <?= e(__('about.badge')) ?>
             </span>
             <h1 class="h2 fw-bold text-dark mb-2"><?= e($atelierName) ?></h1>
             <p class="fw-semibold text-zouza mb-3 fs-5">&laquo; <?= e($atelierSlogan) ?> &raquo;</p>
@@ -62,11 +62,11 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
             </div>
 
             <div class="d-flex flex-wrap gap-2">
-                <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza px-4 py-2">
-                    Coffrets Prédéfinis &rarr;
+                <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="btn btn-zouza px-4 py-2">
+                    <?= e(__('nav.predefined')) ?> &rarr;
                 </a>
-                <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza-outline px-4 py-2">
-                    Composer un coffret sur-mesure
+                <a href="<?= e(Lang::url('/boxes')) ?>" class="btn btn-zouza-outline px-4 py-2">
+                    <?= e(__('about.cta_custom')) ?>
                 </a>
             </div>
         </div>
@@ -79,18 +79,18 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
     <div class="col-lg-6">
         <div class="card card-zouza p-4 h-100 bg-white">
             <h2 class="h4 fw-bold text-dark mb-3 border-bottom pb-2">
-                &#128205; Localisation &amp; Horaires
+                &#128205; <?= e(__('about.loc_title')) ?>
             </h2>
 
             <div class="mb-3">
-                <span class="small text-muted d-block">Adresse de l'atelier :</span>
+                <span class="small text-muted d-block"><?= e(__('about.address_label')) ?></span>
                 <strong class="text-dark fs-6">
                     <?= e($atelierAddress) ?><?= $atelierCity !== '' ? ', ' . e($atelierCity) : '' ?>
                 </strong>
             </div>
 
             <div class="mb-3">
-                <span class="small text-muted d-block">Horaires d'ouverture et de retrait :</span>
+                <span class="small text-muted d-block"><?= e(__('about.hours_label')) ?></span>
                 <div class="p-3 bg-light rounded-3 border text-dark fw-medium mt-1">
                     &#128338; <?= nl2br(e($atelierHours)) ?>
                 </div>
@@ -99,12 +99,12 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
             <?php if ($atelierMaps !== ''): ?>
                 <div class="mt-auto pt-2">
                     <a href="<?= e($atelierMaps) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-zouza-caramel btn-sm">
-                        &#128205; Ouvrir dans Google Maps &rarr;
+                        &#128205; <?= e(__('about.open_maps')) ?> &rarr;
                     </a>
                 </div>
             <?php else: ?>
                 <div class="alert alert-light border rounded-3 mb-0 small text-muted mt-auto">
-                    &#128172; <strong>Localisation Google Maps :</strong> le lien exact de notre atelier vous est envoyé directement sur WhatsApp après la validation de votre commande.
+                    &#128172; <?= e(__('about.maps_info')) ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -114,18 +114,18 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
     <div class="col-lg-6">
         <div class="card card-zouza p-4 h-100 bg-white">
             <h2 class="h4 fw-bold text-dark mb-3 border-bottom pb-2">
-                &#128222; Contact &amp; Réseaux Sociaux
+                &#128222; <?= e(__('about.contact_title')) ?>
             </h2>
 
             <div class="row g-3 mb-3">
                 <div class="col-sm-6">
-                    <span class="small text-muted d-block">Téléphone :</span>
+                    <span class="small text-muted d-block"><?= e(__('about.phone_label')) ?></span>
                     <a href="tel:<?= e(preg_replace('/\s+/', '', $atelierPhone)) ?>" class="fw-bold text-decoration-none text-zouza fs-5">
                         <?= e($atelierPhone) ?>
                     </a>
                 </div>
                 <div class="col-sm-6">
-                    <span class="small text-muted d-block">Email :</span>
+                    <span class="small text-muted d-block"><?= e(__('about.email_label')) ?></span>
                     <a href="mailto:<?= e($atelierEmail) ?>" class="fw-semibold text-decoration-none text-dark">
                         <?= e($atelierEmail) ?>
                     </a>
@@ -136,14 +136,14 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
                 <div class="mb-3">
                     <a href="<?= e($waAboutUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-zouza btn-sm px-3 py-2 rounded-pill">
                         <?= class_exists('WhatsApp') ? WhatsApp::iconSvg(16) : '&#128172;' ?>
-                        <span>Écrire sur WhatsApp (<?= e($waAboutDisplay) ?>)</span>
+                        <span><?= e(__('about.write_whatsapp')) ?> (<?= e($waAboutDisplay) ?>)</span>
                     </a>
                 </div>
             <?php endif; ?>
 
             <?php if ($atelierInstagram !== '' || $atelierFacebook !== ''): ?>
                 <div class="border-top pt-3 mt-auto">
-                    <span class="small text-muted d-block mb-2">Suivez nos créations gourmandes :</span>
+                    <span class="small text-muted d-block mb-2"><?= e(__('about.follow_us')) ?></span>
                     <div class="d-flex flex-wrap gap-2">
                         <?php if ($atelierInstagram !== ''): ?>
                             <a href="<?= e($atelierInstagram) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark rounded-pill px-3">
@@ -167,18 +167,18 @@ $hasAtelierImage  = $atelierImage !== '' && file_exists($rootDir . '/uploads/ate
     <div class="row g-4 align-items-center">
         <div class="col-lg-8">
             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small mb-2">
-                &#127978; Retrait gratuit en atelier
+                &#127978; <?= e(__('about.pickup_badge')) ?>
             </span>
-            <h2 class="h4 fw-bold text-dark mb-2">Commander en ligne &amp; retirer sans frais de livraison</h2>
+            <h2 class="h4 fw-bold text-dark mb-2"><?= e(__('about.pickup_title')) ?></h2>
             <p class="text-muted mb-0" style="line-height: 1.65;">
                 <?= $atelierPickup !== ''
                     ? nl2br(e($atelierPickup))
-                    : 'Sélectionnez « Retrait en atelier (À emporter) » lors de la validation de votre commande pour bénéficier de 0.000 DT de frais de livraison.' ?>
+                    : e(__('about.pickup_fallback')) ?>
             </p>
         </div>
         <div class="col-lg-4 text-lg-end">
-            <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-3 fw-semibold w-100 w-lg-auto">
-                Découvrir nos Zouzzas &rarr;
+            <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-zouza px-4 py-3 fw-semibold w-100 w-lg-auto">
+                <?= e(__('home.cta_catalog')) ?> &rarr;
             </a>
         </div>
     </div>

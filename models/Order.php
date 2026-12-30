@@ -169,6 +169,9 @@ class Order extends Model
                         throw new RuntimeException("La composition du coffret prédéfini '{$pb['nom']}' ne respecte plus la capacité requise ({$totalPieces}/{$requiredCapacity} pièces).");
                     }
 
+                    $boxPriceMillimes = Money::decimalToMillimes((string)($pb['box_prix'] ?? '0.000'));
+                    $boxSinglePriceMillimes += $boxPriceMillimes;
+
                     $boxLineTotalMillimes = $boxSinglePriceMillimes * $quantity;
                     $totalOrderMillimes  += $boxLineTotalMillimes;
 
@@ -180,6 +183,7 @@ class Order extends Model
                         'box_id'             => (int)$pb['box_id'],
                         'box_nom'            => $pb['box_nom'], // Snapshot immuable
                         'box_capacite'       => $requiredCapacity, // Snapshot immuable
+                        'box_prix'           => Money::millimesToDecimal($boxPriceMillimes), // Snapshot immuable
                         'quantite'           => $quantity,
                         'prix_unitaire'      => Money::millimesToDecimal($boxSinglePriceMillimes),
                         'sous_total'         => Money::millimesToDecimal($boxLineTotalMillimes),
@@ -264,6 +268,9 @@ class Order extends Model
                         throw new RuntimeException("La composition du coffret '{$box['nom']}' ne correspond plus à sa capacité ({$totalPieces}/{$requiredCapacity} pièces).");
                     }
 
+                    $boxPriceMillimes = Money::decimalToMillimes((string)($box['prix'] ?? '0.000'));
+                    $boxSinglePriceMillimes += $boxPriceMillimes;
+
                     $boxLineTotalMillimes = $boxSinglePriceMillimes * $quantity;
                     $totalOrderMillimes  += $boxLineTotalMillimes;
 
@@ -275,6 +282,7 @@ class Order extends Model
                         'box_id'             => $boxId,
                         'box_nom'            => $box['nom'], // Figé immuable
                         'box_capacite'       => $requiredCapacity, // Figé immuable
+                        'box_prix'           => Money::millimesToDecimal($boxPriceMillimes), // Figé immuable
                         'quantite'           => $quantity,
                         'prix_unitaire'      => Money::millimesToDecimal($boxSinglePriceMillimes),
                         'sous_total'         => Money::millimesToDecimal($boxLineTotalMillimes),
@@ -317,6 +325,7 @@ class Order extends Model
                         'box_id'             => null,
                         'box_nom'            => null,
                         'box_capacite'       => null,
+                        'box_prix'           => '0.000',
                         'quantite'           => $quantity,
                         'prix_unitaire'      => Money::millimesToDecimal($unitPriceMillimes),
                         'sous_total'         => Money::millimesToDecimal($subtotalMillimes),
@@ -390,11 +399,11 @@ class Order extends Model
             // 4. Insertion de chaque ligne de commande avec snapshot immuable
             $sqlItem = "INSERT INTO order_items (
                             order_id, item_type, product_id, predefined_box_id, predefined_box_nom,
-                            box_id, box_nom, box_capacite,
+                            box_id, box_nom, box_capacite, box_prix,
                             quantite, prix_unitaire, sous_total
                         ) VALUES (
                             :order_id, :item_type, :product_id, :predefined_box_id, :predefined_box_nom,
-                            :box_id, :box_nom, :box_capacite,
+                            :box_id, :box_nom, :box_capacite, :box_prix,
                             :quantite, :prix_unitaire, :sous_total
                         )";
             $stmtItem = $this->db->prepare($sqlItem);
@@ -416,6 +425,7 @@ class Order extends Model
                     ':box_id'             => $vItem['box_id'],
                     ':box_nom'            => $vItem['box_nom'],
                     ':box_capacite'       => $vItem['box_capacite'],
+                    ':box_prix'           => $vItem['box_prix'] ?? '0.000',
                     ':quantite'           => $vItem['quantite'],
                     ':prix_unitaire'      => $vItem['prix_unitaire'],
                     ':sous_total'         => $vItem['sous_total'],
@@ -546,7 +556,7 @@ class Order extends Model
     {
         $sql = "SELECT oi.order_item_id, oi.order_id, oi.item_type, oi.product_id,
                        oi.predefined_box_id, oi.predefined_box_nom,
-                       oi.box_id, oi.box_nom, oi.box_capacite,
+                       oi.box_id, oi.box_nom, oi.box_capacite, oi.box_prix,
                        oi.quantite, oi.prix_unitaire, oi.sous_total,
                        p.nom AS product_nom, p.slug AS product_slug,
                        p.image AS product_image, p.image_2 AS product_image_2, c.nom AS category_name,

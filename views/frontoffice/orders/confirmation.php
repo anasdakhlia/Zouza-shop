@@ -1,13 +1,13 @@
 <?php
 $trackingToken      = $trackingToken ?? trim((string)($_GET['token'] ?? ''));
-$trackingUrl        = $trackingUrl ?? (BASE_URL . '/orders/detail?ref=' . urlencode((string)$order['reference']) . ($trackingToken !== '' ? '&token=' . urlencode($trackingToken) : ''));
+$trackingUrl        = $trackingUrl ?? (Lang::url('/orders/detail?ref=' . urlencode((string)$order['reference']) . ($trackingToken !== '' ? '&token=' . urlencode($trackingToken) : '')));
 $hasPersistentToken = !empty($hasPersistentToken);
 ?>
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/orders" class="text-decoration-none text-zouza">Mes Commandes</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Confirmation de commande</li>
+        <li class="breadcrumb-item"><a href="<?= e(Lang::url('/')) ?>" class="text-decoration-none text-zouza"><?= e(__('nav.home')) ?></a></li>
+        <li class="breadcrumb-item"><a href="<?= e(Lang::url('/orders')) ?>" class="text-decoration-none text-zouza"><?= e(__('nav.orders')) ?></a></li>
+        <li class="breadcrumb-item active" aria-current="page">#<?= e($order['reference']) ?></li>
     </ol>
 </nav>
 
@@ -135,14 +135,14 @@ $hasPersistentToken = !empty($hasPersistentToken);
 
             <div class="d-grid gap-2 mt-4">
                 <a href="<?= e($trackingUrl) ?>" class="btn btn-zouza py-2">
-                    Suivre le détail de ma commande &rarr;
+                    <?= e(__('orders.track_detail_btn')) ?> &rarr;
                 </a>
                 <?php include __DIR__ . '/_whatsapp_order_action.php'; ?>
-                <a href="<?= BASE_URL ?>/orders" class="btn btn-zouza-outline py-2">
-                    Retrouver toutes mes commandes
+                <a href="<?= e(Lang::url('/orders')) ?>" class="btn btn-zouza-outline py-2">
+                    <?= e(__('orders.all_orders_btn')) ?>
                 </a>
-                <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary py-2">
-                    &larr; Découvrir d'autres délices
+                <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-outline-secondary py-2">
+                    &larr; <?= e(__('orders.discover_more_btn')) ?>
                 </a>
             </div>
         </div>
@@ -179,4 +179,13 @@ function copyConfirmationTrackingLink() {
         try { document.execCommand('copy'); markCopied(); } catch (e) {}
     }
 }
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.ZouzaTracking) {
+        window.ZouzaTracking.track('Purchase', {
+            transaction_id: <?= json_encode((string)($order['reference'] ?? '')) ?>,
+            value: <?= json_encode((float)($order['total'] ?? 0)) ?>,
+            currency: 'TND'
+        });
+    }
+});
 </script>

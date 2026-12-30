@@ -159,6 +159,10 @@ if (!defined('APP_CURRENCY'))          define('APP_CURRENCY', 'TND');
 if (!defined('APP_CURRENCY_DECIMALS')) define('APP_CURRENCY_DECIMALS', 3);
 if (!defined('APP_CURRENCY_SYMBOL'))   define('APP_CURRENCY_SYMBOL', 'DT');
 
+// 3b. Identifiants optionnels de suivi marketing (actifs uniquement en production si renseignes)
+if (!defined('GA4_MEASUREMENT_ID'))    define('GA4_MEASUREMENT_ID', trim((string)(appEnv('GA4_MEASUREMENT_ID', '') ?? '')));
+if (!defined('META_PIXEL_ID'))         define('META_PIXEL_ID', trim((string)(appEnv('META_PIXEL_ID', '') ?? '')));
+
 // 4. Detection de l'URL de base (en production, definir BASE_URL explicitement via env ou config.local.php)
 if (!defined('BASE_URL')) {
     $envBaseUrl = appEnv('BASE_URL');

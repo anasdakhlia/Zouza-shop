@@ -25,10 +25,17 @@
                     <!-- Capacité (strictement dynamique) -->
                     <div class="mb-3">
                         <label for="capacite" class="form-label fw-semibold">Capacité en pièces <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="capacite" name="capacite" required min="1" step="1" placeholder="Ex: 10, 16, 20, 25, 35, 40, 49">
+                        <input type="number" class="form-control" id="capacite" name="capacite" required min="1" step="1" placeholder="Ex: 10, 16, 20, 25, 30, 35, 40, 49">
                         <div class="form-text text-primary">
                             <strong>Règle d'or :</strong> Le client devra choisir <em>exactement</em> ce nombre de pièces de Zouza pour composer sa boîte.
                         </div>
+                    </div>
+
+                    <!-- Prix du format de coffret -->
+                    <div class="mb-3">
+                        <label for="prix" class="form-label fw-semibold">Prix du coffret (DT) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="prix" name="prix" required min="0" step="0.001" placeholder="Ex: 3.500 ou 5.000" value="0.000">
+                        <div class="form-text">Tarif du contenant appliqué automatiquement au panier et figé dans chaque commande.</div>
                     </div>
 
                     <!-- Description -->

@@ -41,7 +41,8 @@ class AuthController extends Controller
         }
 
         $this->render('auth/login', [
-            'pageTitle' => 'Administration — Connexion | ' . APP_NAME,
+            'pageTitle'  => 'Administration — Connexion | ' . APP_NAME,
+            'robotsMeta' => 'noindex, nofollow',
         ], null);
     }
 
@@ -166,7 +167,8 @@ class AuthController extends Controller
         }
 
         $this->render('auth/logout_confirm', [
-            'pageTitle' => 'Déconnexion | ' . APP_NAME,
+            'pageTitle'  => 'Déconnexion | ' . APP_NAME,
+            'robotsMeta' => 'noindex, nofollow',
         ], null);
     }
 

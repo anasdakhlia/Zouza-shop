@@ -54,6 +54,7 @@ class ProfileController extends Controller
 
         $this->render('backoffice/profile/index', [
             'pageTitle'         => 'Mon Compte & Sécurité | ' . APP_NAME,
+            'robotsMeta'        => 'noindex, nofollow',
             'user'              => $safeUser,
             'isDevEmail'        => $isDevEmail,
             'needsRehash'       => $needsRehash,

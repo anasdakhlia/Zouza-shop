@@ -39,10 +39,12 @@ require_once __DIR__ . '/core/ErrorHandler.php';
 ErrorHandler::register();
 
 // 4. Chargement du socle MVC
+require_once __DIR__ . '/core/Lang.php';
 require_once __DIR__ . '/core/Router.php';
 require_once __DIR__ . '/core/Controller.php';
 require_once __DIR__ . '/core/Model.php';
 require_once __DIR__ . '/core/Money.php';
+require_once __DIR__ . '/core/Seo.php';
 require_once __DIR__ . '/core/WhatsApp.php';
 require_once __DIR__ . '/core/WhatsAppCloudClient.php';
 require_once __DIR__ . '/core/OrderNotificationService.php';

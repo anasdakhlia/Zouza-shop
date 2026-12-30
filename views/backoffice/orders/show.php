@@ -117,6 +117,11 @@
                                                     <span class="badge bg-light text-muted border small">
                                                         Format : <?= e($item['box_nom']) ?> (<?= (int)$item['box_capacite'] ?> pièces)
                                                     </span>
+                                                    <?php if (Money::decimalToMillimes((string)($item['box_prix'] ?? '0.000')) > 0): ?>
+                                                        <span class="badge bg-light text-dark border small">
+                                                            Boîte : <?= Money::format((string)$item['box_prix']) ?>
+                                                        </span>
+                                                    <?php endif; ?>
                                                 </div>
 
                                                 <?php if (!empty($item['flavors'])): ?>
@@ -175,6 +180,11 @@
                                                     <span class="badge badge-caramel rounded-pill small">
                                                         Coffret <?= (int)$item['box_capacite'] ?> pièces (Sur-mesure)
                                                     </span>
+                                                    <?php if (Money::decimalToMillimes((string)($item['box_prix'] ?? '0.000')) > 0): ?>
+                                                        <span class="badge bg-light text-dark border small">
+                                                            Boîte : <?= Money::format((string)$item['box_prix']) ?>
+                                                        </span>
+                                                    <?php endif; ?>
                                                 </div>
 
                                                 <?php if (!empty($item['flavors'])): ?>

@@ -68,7 +68,7 @@ class OrderController extends Controller
         $summaryPickup   = $this->cartModel->getSummary('a_emporter');
 
         $this->render('frontoffice/orders/checkout', [
-            'pageTitle'       => 'Valider ma commande | ' . APP_NAME,
+            'pageTitle'       => __('checkout.title') . ' | ' . APP_NAME,
             'robotsMeta'      => 'noindex, nofollow',
             'items'           => $items,
             'subtotal'        => $summary['subtotal_decimal'],
@@ -531,7 +531,7 @@ class OrderController extends Controller
         unset($_SESSION['_order_lookup_old'], $_SESSION['_order_lookup_mode']);
 
         $this->render('frontoffice/orders/my_orders', [
-            'pageTitle'         => 'Mes Commandes & Suivi | ' . APP_NAME,
+            'pageTitle'         => __('orders.title') . ' | ' . APP_NAME,
             'robotsMeta'        => 'noindex, nofollow',
             'orders'            => $orders,
             'lookupOld'         => $lookupOld,

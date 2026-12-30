@@ -32,6 +32,13 @@
                         </div>
                     </div>
 
+                    <!-- Prix du format de coffret -->
+                    <div class="mb-3">
+                        <label for="prix" class="form-label fw-semibold">Prix du coffret (DT) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="prix" name="prix" required min="0" step="0.001" value="<?= e((string)($box['prix'] ?? '0.000')) ?>">
+                        <div class="form-text">Modifier ce tarif n'affecte jamais les commandes historiques déjà enregistrées.</div>
+                    </div>
+
                     <!-- Description -->
                     <div class="mb-3">
                         <label for="description" class="form-label fw-semibold">Description / Présentation</label>

@@ -21,7 +21,7 @@ $atelierNotes     = trim((string)($atelier['instructions_retrait'] ?? ''));
                 <?= e($atelierAddress) ?><?= $atelierCity !== '' ? ', ' . e($atelierCity) : '' ?>
             </div>
         </div>
-        <a href="<?= BASE_URL ?>/about" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;" target="_blank" rel="noopener">
+        <a href="<?= e(Lang::url('/about')) ?>" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;" target="_blank" rel="noopener">
             Infos atelier &rarr;
         </a>
     </div>

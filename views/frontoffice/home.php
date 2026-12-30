@@ -6,9 +6,7 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
 ?>
 <div class="row justify-content-center">
     <div class="col-lg-11">
-        <!-- ========================================================
-             1. HERO ARTISANAL SWEET ZOUZZA — BY CYRINE
-             ======================================================== -->
+        <!-- 1. HERO ARTISANAL SWEET ZOUZZA — BY CYRINE -->
         <section class="hero-signature-wrapper mb-5" aria-labelledby="homeHeroTitle">
             <div class="watermark-signature" aria-hidden="true">Sweet Zouzza</div>
 
@@ -16,13 +14,13 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                 <div class="<?= $heroShowcaseImage ? 'col-lg-7 text-center text-lg-start' : 'col-12 text-center' ?>">
                     <div class="mb-3">
                         <span class="badge badge-caramel px-3 py-2 rounded-pill small d-inline-block">
-                            <span aria-hidden="true">&#127856;</span> Haute Pâtisserie Artisanale &bull; Confection Tunisienne
+                            <span aria-hidden="true">&#127856;</span> <?= e(__('home.hero_badge')) ?>
                         </span>
                     </div>
 
                     <div class="d-flex <?= $heroShowcaseImage ? 'justify-content-center justify-content-lg-start' : 'justify-content-center' ?> mb-1">
                         <div class="brand-hero-title-group position-relative d-inline-block">
-                            <h1 id="homeHeroTitle" class="brand-hero-title mb-0">Sweet Zouzza</h1>
+                            <h1 id="homeHeroTitle" class="brand-hero-title mb-0"><?= e(__('home.hero_title')) ?></h1>
                             <span class="brand-hero-signature">by Cyrine</span>
                         </div>
                     </div>
@@ -32,30 +30,30 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     </div>
 
                     <p class="lead text-muted mb-4 <?= $heroShowcaseImage ? '' : 'mx-auto' ?>" style="max-width: 600px; font-size: 1.04rem;">
-                        L'alliance subtile d'une pâte sablée croustillante en forme de noix, garnie d'amandes torréfiées, pistaches fraîches et chocolat fondant d'exception.
+                        <?= e(__('home.hero_desc')) ?>
                     </p>
 
                     <div class="d-flex flex-wrap <?= $heroShowcaseImage ? 'justify-content-center justify-content-lg-start' : 'justify-content-center' ?> gap-2 gap-sm-3 mb-4">
-                        <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2 shadow-sm">
-                            Découvrir nos Zouzzas &rarr;
+                        <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-zouza px-4 py-2 shadow-sm">
+                            <?= e(__('home.cta_catalog')) ?> &rarr;
                         </a>
-                        <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza-caramel px-4 py-2 shadow-sm">
-                            Coffrets Prédéfinis &rarr;
+                        <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="btn btn-zouza-caramel px-4 py-2 shadow-sm">
+                            <?= e(__('home.cta_predefined')) ?> &rarr;
                         </a>
-                        <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza-outline px-4 py-2">
-                            Sur-Mesure &rarr;
+                        <a href="<?= e(Lang::url('/boxes')) ?>" class="btn btn-zouza-outline px-4 py-2">
+                            <?= e(__('home.cta_custom')) ?> &rarr;
                         </a>
                     </div>
 
                     <div class="d-flex flex-wrap <?= $heroShowcaseImage ? 'justify-content-center justify-content-lg-start' : 'justify-content-center' ?> gap-2">
                         <span class="home-trust-chip">
-                            <span class="text-success" aria-hidden="true">&#10003;</span> Ingrédients 100% naturels
+                            <span class="text-success" aria-hidden="true">&#10003;</span> <?= e(__('home.trust_natural')) ?>
                         </span>
                         <span class="home-trust-chip">
-                            <span class="text-success" aria-hidden="true">&#10003;</span> Retrait atelier gratuit (0.000 DT)
+                            <span class="text-success" aria-hidden="true">&#10003;</span> <?= e(__('home.trust_pickup')) ?>
                         </span>
                         <span class="home-trust-chip">
-                            <span class="text-success" aria-hidden="true">&#10003;</span> Confection fraîche du jour
+                            <span class="text-success" aria-hidden="true">&#10003;</span> <?= e(__('home.trust_fresh')) ?>
                         </span>
                     </div>
                 </div>
@@ -67,8 +65,8 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                                  alt="<?= e($heroShowcaseImage['alt']) ?>"
                                  loading="eager">
                             <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(transparent, rgba(43, 30, 22, 0.78));">
-                                <span class="badge badge-gold rounded-pill px-3 py-1 small mb-1">Atelier Tunisien</span>
-                                <div class="text-white fw-semibold small">Confection artisanale prête à offrir ou sur-mesure</div>
+                                <span class="badge badge-gold rounded-pill px-3 py-1 small mb-1"><?= e(__('home.frame_badge')) ?></span>
+                                <div class="text-white fw-semibold small"><?= e(__('home.frame_caption')) ?></div>
                             </div>
                         </div>
                     </div>
@@ -76,24 +74,22 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
             </div>
         </section>
 
-        <!-- ========================================================
-             2. LES 3 EXPÉRIENCES GOURMANDES SWEET ZOUZZA
-             ======================================================== -->
-        <section class="mb-5" aria-label="Nos univers de commande">
+        <!-- 2. LES 3 EXPÉRIENCES GOURMANDES SWEET ZOUZZA -->
+        <section class="mb-5" aria-label="<?= e(__('home.univ_aria')) ?>">
             <div class="row g-4 text-start">
                 <div class="col-md-4">
                     <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                         <div class="mb-2">
                             <span class="badge badge-gold px-3 py-1 rounded-pill small">
-                                Prêts à Offrir
+                                <?= e(__('home.card1_badge')) ?>
                             </span>
                         </div>
-                        <h2 class="h5 fw-bold text-dark mb-2">Coffrets Prédéfinis Signatures</h2>
+                        <h2 class="h5 fw-bold text-dark mb-2"><?= e(__('home.card1_title')) ?></h2>
                         <p class="text-muted small mb-4 flex-grow-1">
-                            Des assortiments équilibrés imaginés par notre atelier artisanal, prêts à être commandés en un clic sans supplément de boîte.
+                            <?= e(__('home.card1_desc')) ?>
                         </p>
-                        <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza-caramel btn-sm w-100 py-2">
-                            Voir les coffrets signatures &rarr;
+                        <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="btn btn-zouza-caramel btn-sm w-100 py-2">
+                            <?= e(__('home.card1_btn')) ?> &rarr;
                         </a>
                     </div>
                 </div>
@@ -102,15 +98,15 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                         <div class="mb-2">
                             <span class="badge badge-caramel px-3 py-1 rounded-pill small">
-                                Atelier Sur-Mesure
+                                <?= e(__('home.card2_badge')) ?>
                             </span>
                         </div>
-                        <h2 class="h5 fw-bold text-dark mb-2">Composez votre Coffret</h2>
+                        <h2 class="h5 fw-bold text-dark mb-2"><?= e(__('home.card2_title')) ?></h2>
                         <p class="text-muted small mb-4 flex-grow-1">
-                            Choisissez votre format (de 10 à 49 pièces) et garnissez votre boîte pièce par pièce avec vos parfums préférés.
+                            <?= e(__('home.card2_desc')) ?>
                         </p>
-                        <a href="<?= BASE_URL ?>/boxes" class="btn btn-zouza btn-sm w-100 py-2">
-                            Personnaliser mon coffret &rarr;
+                        <a href="<?= e(Lang::url('/boxes')) ?>" class="btn btn-zouza btn-sm w-100 py-2">
+                            <?= e(__('home.card2_btn')) ?> &rarr;
                         </a>
                     </div>
                 </div>
@@ -119,33 +115,31 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     <div class="card card-zouza card-hover h-100 p-4 d-flex flex-column bg-white">
                         <div class="mb-2">
                             <span class="badge badge-zouza px-3 py-1 rounded-pill small">
-                                Catalogue & Pièces
+                                <?= e(__('home.card3_badge')) ?>
                             </span>
                         </div>
-                        <h2 class="h5 fw-bold text-dark mb-2">Nos Délices & Pièces</h2>
+                        <h2 class="h5 fw-bold text-dark mb-2"><?= e(__('home.card3_title')) ?></h2>
                         <p class="text-muted small mb-4 flex-grow-1">
-                            Explorez nos créations artisanales aux amandes, pistaches, noisettes et chocolat, ainsi que nos pièces individuelles.
+                            <?= e(__('home.card3_desc')) ?>
                         </p>
-                        <a href="<?= BASE_URL ?>/products" class="btn btn-zouza-outline btn-sm w-100 py-2">
-                            Parcourir le catalogue &rarr;
+                        <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-zouza-outline btn-sm w-100 py-2">
+                            <?= e(__('home.card3_btn')) ?> &rarr;
                         </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================
-             3. COFFRETS SIGNATURES À DÉCOUVRIR
-             ======================================================== -->
+        <!-- 3. COFFRETS SIGNATURES À DÉCOUVRIR -->
         <?php if (!empty($featuredPredefined)): ?>
             <section class="mb-5" aria-labelledby="homeSignaturesHeading">
                 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 border-bottom pb-3">
                     <div>
-                        <span class="badge badge-gold px-3 py-1 rounded-pill small mb-1 d-inline-block">Sélections de l'Atelier</span>
-                        <h2 id="homeSignaturesHeading" class="h3 fw-bold text-dark mb-0">Nos Coffrets Signatures</h2>
+                        <span class="badge badge-gold px-3 py-1 rounded-pill small mb-1 d-inline-block"><?= e(__('home.sig_badge')) ?></span>
+                        <h2 id="homeSignaturesHeading" class="h3 fw-bold text-dark mb-0"><?= e(__('home.sig_title')) ?></h2>
                     </div>
-                    <a href="<?= BASE_URL ?>/predefined-boxes" class="text-decoration-none fw-semibold small text-zouza">
-                        Voir tous les coffrets &rarr;
+                    <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="text-decoration-none fw-semibold small text-zouza">
+                        <?= e(__('home.sig_all')) ?> &rarr;
                     </a>
                 </div>
 
@@ -167,15 +161,15 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                             <div class="card card-zouza card-hover h-100 overflow-hidden d-flex flex-column bg-white">
                                 <div class="product-image-container" style="height: 200px;">
                                     <?php if ($pbImgUrl !== null): ?>
-                                        <img src="<?= e($pbImgUrl) ?>" alt="<?= e($pb['nom']) ?>" class="w-100 h-100" loading="lazy" style="object-fit: cover;">
+                                        <img src="<?= e($pbImgUrl) ?>" alt="<?= e(!empty($pb['alt_text']) ? $pb['alt_text'] : $pb['nom']) ?>" class="w-100 h-100" loading="lazy" style="object-fit: cover;">
                                     <?php else: ?>
                                         <div class="zouza-img-fallback">
                                             <div class="zouza-img-fallback-monogram" aria-hidden="true">&#127873;</div>
-                                            <span class="small fw-semibold">Coffret Signature</span>
+                                            <span class="small fw-semibold"><?= e(__('common.signature_selection')) ?></span>
                                         </div>
                                     <?php endif; ?>
                                     <span class="position-absolute top-0 end-0 m-3 badge badge-zouza px-3 py-2 rounded-pill shadow-sm">
-                                        <?= (int)$pb['box_capacite'] ?> pièces
+                                        <?= (int)$pb['box_capacite'] ?> <?= e(__('common.pieces')) ?>
                                     </span>
                                 </div>
                                 <div class="card-body p-4 d-flex flex-column">
@@ -183,11 +177,11 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                                     <?php if (!empty($pb['description'])): ?>
                                         <p class="text-muted small mb-3 flex-grow-1"><?= e(mb_strimwidth($pb['description'], 0, 100, '...')) ?></p>
                                     <?php else: ?>
-                                        <p class="text-muted small mb-3 flex-grow-1">Assortiment signature prêt à déguster, sans supplément d'emballage.</p>
+                                        <p class="text-muted small mb-3 flex-grow-1"><?= e(__('home.sig_fallback_desc')) ?></p>
                                     <?php endif; ?>
                                     <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
                                         <span class="fs-5 price-tag"><?= Money::format((string)$pb['prix_total']) ?></span>
-                                        <a href="<?= BASE_URL ?>/predefined-boxes" class="btn btn-zouza btn-sm">Commander &rarr;</a>
+                                        <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="btn btn-zouza btn-sm"><?= e(__('common.order_cta')) ?> &rarr;</a>
                                     </div>
                                 </div>
                             </div>
@@ -197,27 +191,26 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
             </section>
         <?php endif; ?>
 
-        <!-- ========================================================
-             4. SÉLECTION DU CATALOGUE
-             ======================================================== -->
+        <!-- 4. SÉLECTION DU CATALOGUE -->
         <?php if (!empty($featuredProducts)): ?>
             <section class="mb-5" aria-labelledby="homeProductsHeading">
                 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 border-bottom pb-3">
                     <div>
-                        <span class="badge badge-caramel px-3 py-1 rounded-pill small mb-1 d-inline-block">Fait Maison</span>
-                        <h2 id="homeProductsHeading" class="h3 fw-bold text-dark mb-0">Nos Douceurs du Moment</h2>
+                        <span class="badge badge-caramel px-3 py-1 rounded-pill small mb-1 d-inline-block"><?= e(__('home.prod_badge')) ?></span>
+                        <h2 id="homeProductsHeading" class="h3 fw-bold text-dark mb-0"><?= e(__('home.prod_title')) ?></h2>
                     </div>
-                    <a href="<?= BASE_URL ?>/products" class="text-decoration-none fw-semibold small text-zouza">
-                        Explorer tout le catalogue &rarr;
+                    <a href="<?= e(Lang::url('/products')) ?>" class="text-decoration-none fw-semibold small text-zouza">
+                        <?= e(__('home.prod_all')) ?> &rarr;
                     </a>
                 </div>
 
                 <div class="row g-4">
                     <?php foreach ($featuredProducts as $prod): ?>
                         <?php
-                        $prodDetailUrl = !empty($prod['slug'])
-                            ? BASE_URL . '/products/detail?slug=' . urlencode($prod['slug'])
-                            : BASE_URL . '/products/detail?id=' . (int)$prod['product_id'];
+                        $prodDetailPath = !empty($prod['slug'])
+                            ? '/products/detail?slug=' . urlencode($prod['slug'])
+                            : '/products/detail?id=' . (int)$prod['product_id'];
+                        $prodDetailUrl = Lang::url($prodDetailPath);
                         $img1 = trim((string)($prod['image'] ?? ''));
                         $img2 = trim((string)($prod['image_2'] ?? ''));
                         $displayImg = ($img1 !== '' && file_exists(ROOT_PATH . '/uploads/products/' . $img1))
@@ -229,13 +222,13 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                             <div class="card card-zouza card-hover h-100 overflow-hidden d-flex flex-column bg-white">
                                 <div class="product-image-container" style="height: 200px;">
                                     <?php if ($hasImg): ?>
-                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($displayImg)) ?>" alt="<?= e($prod['nom']) ?>" class="w-100 h-100" loading="lazy" style="object-fit: cover;">
+                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($displayImg)) ?>" alt="<?= e(!empty($prod['alt_text']) ? $prod['alt_text'] : $prod['nom']) ?>" class="w-100 h-100" loading="lazy" style="object-fit: cover;">
                                     <?php else: ?>
                                         <div class="zouza-img-fallback">
                                             <div class="zouza-img-fallback-monogram" aria-hidden="true">
                                                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 8 3.6 8 8.5 0 4.8-3.6 9.5-8 9.5s-8-4.7-8-9.5C4 6.6 7.5 3 12 3Z"/><path d="M12 3v18"/></svg>
                                             </div>
-                                            <span class="small fw-semibold">Zouzza Artisanale</span>
+                                            <span class="small fw-semibold"><?= e(__('common.artisanal_zouzza')) ?></span>
                                         </div>
                                     <?php endif; ?>
                                     <span class="position-absolute top-0 start-0 m-3 badge bg-white text-dark shadow-sm rounded-pill px-3 py-1 border">
@@ -244,20 +237,20 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                                 </div>
                                 <div class="card-body p-4 d-flex flex-column">
                                     <h3 class="h5 fw-bold text-dark mb-2">
-                                        <a href="<?= $prodDetailUrl ?>" class="text-decoration-none text-dark"><?= e($prod['nom']) ?></a>
+                                        <a href="<?= e($prodDetailUrl) ?>" class="text-decoration-none text-dark"><?= e($prod['nom']) ?></a>
                                     </h3>
                                     <p class="text-muted small mb-3 flex-grow-1">
-                                        <?= !empty($prod['description']) ? e(mb_strimwidth($prod['description'], 0, 95, '...')) : 'Pâtisserie artisanale faite maison avec des ingrédients sélectionnés.' ?>
+                                        <?= !empty($prod['description']) ? e(mb_strimwidth($prod['description'], 0, 95, '...')) : e(__('home.prod_fallback_desc')) ?>
                                     </p>
                                     <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto gap-2">
                                         <div>
-                                            <span class="small text-muted d-block"><?= (int)($prod['is_piece'] ?? 0) === 1 ? 'Par pièce' : 'Prix' ?></span>
+                                            <span class="small text-muted d-block"><?= (int)($prod['is_piece'] ?? 0) === 1 ? e(__('home.price_per_piece')) : e(__('common.price')) ?></span>
                                             <span class="fs-5 price-tag"><?= Money::format((string)$prod['prix']) ?></span>
                                         </div>
                                         <?php if ((int)($prod['is_piece'] ?? 0) === 1): ?>
-                                            <a href="<?= BASE_URL ?>/boxes/configure?preselect_piece=<?= (int)$prod['product_id'] ?>" class="btn btn-zouza btn-sm">En coffret &rarr;</a>
+                                            <a href="<?= e(Lang::url('/boxes/configure?preselect_piece=' . (int)$prod['product_id'])) ?>" class="btn btn-zouza btn-sm"><?= e(__('common.in_box')) ?> &rarr;</a>
                                         <?php else: ?>
-                                            <a href="<?= $prodDetailUrl ?>" class="btn btn-zouza-outline btn-sm">Découvrir &rarr;</a>
+                                            <a href="<?= e($prodDetailUrl) ?>" class="btn btn-zouza-outline btn-sm"><?= e(__('common.discover')) ?> &rarr;</a>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -268,17 +261,15 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
             </section>
         <?php endif; ?>
 
-        <!-- ========================================================
-             5. ENGAGEMENTS ATELIER & SUIVI COMMANDE
-             ======================================================== -->
-        <section class="card card-zouza p-4 p-md-5 bg-white" aria-label="Nos engagements atelier">
+        <!-- 5. ENGAGEMENTS ATELIER & SUIVI COMMANDE -->
+        <section class="card card-zouza p-4 p-md-5 bg-white" aria-label="<?= e(__('home.eng_aria')) ?>">
             <div class="row g-4 align-items-center text-start">
                 <div class="col-md-4">
                     <div class="d-flex align-items-start gap-3">
                         <div class="zouza-img-fallback-monogram flex-shrink-0" style="width: 48px; height: 48px;" aria-hidden="true">&#127978;</div>
                         <div>
-                            <h3 class="h6 fw-bold text-dark mb-1">Retrait gratuit à l'atelier</h3>
-                            <p class="small text-muted mb-0">Retirez votre coffret directement sans frais de livraison (0.000 DT) ou optez pour la livraison (7.000 DT).</p>
+                            <h3 class="h6 fw-bold text-dark mb-1"><?= e(__('home.eng1_title')) ?></h3>
+                            <p class="small text-muted mb-0"><?= e(__('home.eng1_desc')) ?></p>
                         </div>
                     </div>
                 </div>
@@ -286,8 +277,8 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     <div class="d-flex align-items-start gap-3">
                         <div class="zouza-img-fallback-monogram flex-shrink-0" style="width: 48px; height: 48px;" aria-hidden="true">&#128279;</div>
                         <div>
-                            <h3 class="h6 fw-bold text-dark mb-1">Suivi de commande sans compte</h3>
-                            <p class="small text-muted mb-0">Consultez l'avancement de votre préparation à tout moment grâce à votre lien sécurisé personnel.</p>
+                            <h3 class="h6 fw-bold text-dark mb-1"><?= e(__('home.eng2_title')) ?></h3>
+                            <p class="small text-muted mb-0"><?= e(__('home.eng2_desc')) ?></p>
                         </div>
                     </div>
                 </div>
@@ -295,8 +286,8 @@ $heroShowcaseImage  = $heroShowcaseImage ?? null;
                     <div class="d-flex align-items-start gap-3">
                         <div class="zouza-img-fallback-monogram flex-shrink-0" style="width: 48px; height: 48px;" aria-hidden="true">&#128172;</div>
                         <div>
-                            <h3 class="h6 fw-bold text-dark mb-1">Contact direct WhatsApp</h3>
-                            <p class="small text-muted mb-0">Une demande particulière pour un événement ou un cadeau ? Échangez directement avec l'atelier.</p>
+                            <h3 class="h6 fw-bold text-dark mb-1"><?= e(__('home.eng3_title')) ?></h3>
+                            <p class="small text-muted mb-0"><?= e(__('home.eng3_desc')) ?></p>
                         </div>
                     </div>
                 </div>

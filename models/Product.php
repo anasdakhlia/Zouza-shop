@@ -35,15 +35,24 @@ class Product extends Model
      */
     public function getAvailable(): array
     {
-        $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT p.product_id, p.category_id,
+                       COALESCE(NULLIF(pt.nom, ''), p.nom) AS nom,
+                       COALESCE(NULLIF(pt.slug, ''), p.slug) AS slug,
+                       COALESCE(NULLIF(pt.description, ''), p.description) AS description,
+                       pt.seo_title, pt.meta_description, pt.alt_text,
                        p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at,
-                       c.nom AS category_name, c.slug AS category_slug
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS category_name,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
+                LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
                 WHERE p.disponible = 1
                 ORDER BY p.product_id DESC";
 
-        $stmt = $this->db->query($sql);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':locale_p' => $locale, ':locale_c' => $locale]);
         return $stmt->fetchAll();
     }
 
@@ -83,16 +92,24 @@ class Product extends Model
      */
     public function getById(int $productId): ?array
     {
-        $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT p.product_id, p.category_id,
+                       COALESCE(NULLIF(pt.nom, ''), p.nom) AS nom,
+                       COALESCE(NULLIF(pt.slug, ''), p.slug) AS slug,
+                       COALESCE(NULLIF(pt.description, ''), p.description) AS description,
+                       pt.seo_title, pt.meta_description, pt.alt_text,
                        p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
-                       c.nom AS category_name, c.slug AS category_slug
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS category_name,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
+                LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
                 WHERE p.product_id = :id
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $productId]);
+        $stmt->execute([':id' => $productId, ':locale_p' => $locale, ':locale_c' => $locale]);
 
         $product = $stmt->fetch();
         return $product ?: null;
@@ -106,16 +123,30 @@ class Product extends Model
      */
     public function getBySlug(string $slug): ?array
     {
-        $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $cleanSlug = trim($slug);
+        $sql = "SELECT p.product_id, p.category_id,
+                       COALESCE(NULLIF(pt.nom, ''), p.nom) AS nom,
+                       COALESCE(NULLIF(pt.slug, ''), p.slug) AS slug,
+                       COALESCE(NULLIF(pt.description, ''), p.description) AS description,
+                       pt.seo_title, pt.meta_description, pt.alt_text,
                        p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
-                       c.nom AS category_name, c.slug AS category_slug
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS category_name,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
-                WHERE p.slug = :slug
+                LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
+                WHERE pt.slug = :slug_loc OR p.slug = :slug_base
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':slug' => trim($slug)]);
+        $stmt->execute([
+            ':slug_loc'  => $cleanSlug,
+            ':slug_base' => $cleanSlug,
+            ':locale_p'  => $locale,
+            ':locale_c'  => $locale,
+        ]);
 
         $product = $stmt->fetch();
         return $product ?: null;
@@ -385,13 +416,14 @@ class Product extends Model
         $page    = max(1, $page);
         $perPage = max(1, min(100, $perPage));
 
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
         $where = [];
-        $params = [];
+        $params = [':locale_p' => $locale, ':locale_c' => $locale];
 
         // 1. Recherche textuelle multi-champs (Nom, Description, Catégorie)
         $search = trim($filters['search'] ?? ($filters['q'] ?? ''));
         if ($search !== '') {
-            $where[] = "(p.nom LIKE :s1 OR p.description LIKE :s2 OR c.nom LIKE :s3)";
+            $where[] = "(COALESCE(NULLIF(pt.nom, ''), p.nom) LIKE :s1 OR COALESCE(NULLIF(pt.description, ''), p.description) LIKE :s2 OR COALESCE(NULLIF(ct.nom, ''), c.nom) LIKE :s3)";
             $searchVal = '%' . $search . '%';
             $params[':s1'] = $searchVal;
             $params[':s2'] = $searchVal;
@@ -403,8 +435,10 @@ class Product extends Model
             $where[] = "p.category_id = :cat_id";
             $params[':cat_id'] = (int)$filters['category_id'];
         } elseif (!empty($filters['category_slug'])) {
-            $where[] = "c.slug = :cat_slug";
-            $params[':cat_slug'] = trim($filters['category_slug']);
+            $where[] = "(ct.slug = :cat_slug_loc OR c.slug = :cat_slug_base)";
+            $cleanCatSlug = trim($filters['category_slug']);
+            $params[':cat_slug_loc'] = $cleanCatSlug;
+            $params[':cat_slug_base'] = $cleanCatSlug;
         }
 
         // 3. Filtrage par disponibilité
@@ -433,6 +467,8 @@ class Product extends Model
         $countSql = "SELECT COUNT(*)
                      FROM products p
                      INNER JOIN categories c ON p.category_id = c.category_id
+                     LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                     LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
                      {$whereSql}";
 
         $countStmt = $this->db->prepare($countSql);
@@ -460,11 +496,18 @@ class Product extends Model
         $orderClause = $allowedSorts[$sortKey] ?? $allowedSorts['newest'];
 
         // 6. Récupération des données paginées
-        $dataSql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+        $dataSql = "SELECT p.product_id, p.category_id,
+                           COALESCE(NULLIF(pt.nom, ''), p.nom) AS nom,
+                           COALESCE(NULLIF(pt.slug, ''), p.slug) AS slug,
+                           COALESCE(NULLIF(pt.description, ''), p.description) AS description,
+                           pt.seo_title, pt.meta_description, pt.alt_text,
                            p.prix, p.image, p.image_2, p.disponible, p.is_piece, p.created_at, p.updated_at,
-                           c.nom AS category_name, c.slug AS category_slug
+                           COALESCE(NULLIF(ct.nom, ''), c.nom) AS category_name,
+                           COALESCE(NULLIF(ct.slug, ''), c.slug) AS category_slug
                     FROM products p
                     INNER JOIN categories c ON p.category_id = c.category_id
+                    LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                    LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
                     {$whereSql}
                     ORDER BY {$orderClause}
                     LIMIT :limit OFFSET :offset";
@@ -499,13 +542,14 @@ class Product extends Model
      */
     public function getAvailablePieces(array $filters = []): array
     {
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
         $where = ["p.is_piece = 1"];
-        $params = [];
+        $params = [':locale_p' => $locale, ':locale_c' => $locale];
 
         // 1. Recherche textuelle multi-champs (Nom, Description, Catégorie)
         $search = trim($filters['search'] ?? ($filters['q'] ?? ''));
         if ($search !== '') {
-            $where[] = "(p.nom LIKE :s1 OR p.description LIKE :s2 OR c.nom LIKE :s3)";
+            $where[] = "(COALESCE(NULLIF(pt.nom, ''), p.nom) LIKE :s1 OR COALESCE(NULLIF(pt.description, ''), p.description) LIKE :s2 OR COALESCE(NULLIF(ct.nom, ''), c.nom) LIKE :s3)";
             $searchVal = '%' . $search . '%';
             $params[':s1'] = $searchVal;
             $params[':s2'] = $searchVal;
@@ -517,8 +561,10 @@ class Product extends Model
             $where[] = "p.category_id = :cat_id";
             $params[':cat_id'] = (int)$filters['category_id'];
         } elseif (!empty($filters['category_slug'])) {
-            $where[] = "c.slug = :cat_slug";
-            $params[':cat_slug'] = trim($filters['category_slug']);
+            $where[] = "(ct.slug = :cat_slug_loc OR c.slug = :cat_slug_base)";
+            $cleanCatSlug = trim($filters['category_slug']);
+            $params[':cat_slug_loc'] = $cleanCatSlug;
+            $params[':cat_slug_base'] = $cleanCatSlug;
         }
 
         // 3. Filtrage par disponibilité (par défaut : uniquement disponible = 1)
@@ -545,11 +591,18 @@ class Product extends Model
         $sortKey = $filters['sort'] ?? 'default';
         $orderClause = $allowedSorts[$sortKey] ?? $allowedSorts['default'];
 
-        $sql = "SELECT p.product_id, p.category_id, p.nom, p.slug, p.description,
+        $sql = "SELECT p.product_id, p.category_id,
+                       COALESCE(NULLIF(pt.nom, ''), p.nom) AS nom,
+                       COALESCE(NULLIF(pt.slug, ''), p.slug) AS slug,
+                       COALESCE(NULLIF(pt.description, ''), p.description) AS description,
+                       pt.seo_title, pt.meta_description, pt.alt_text,
                        p.prix, p.image, p.image_2, p.disponible, p.is_piece,
-                       c.nom AS category_name, c.slug AS category_slug
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS category_name,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS category_slug
                 FROM products p
                 INNER JOIN categories c ON p.category_id = c.category_id
+                LEFT JOIN product_translations pt ON pt.product_id = p.product_id AND pt.locale = :locale_p
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale_c
                 {$whereSql}
                 ORDER BY {$orderClause}";
 

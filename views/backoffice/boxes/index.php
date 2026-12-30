@@ -23,6 +23,7 @@
                             <th class="ps-4" style="width: 80px;">Visuel</th>
                             <th>Nom du Coffret</th>
                             <th>Capacité</th>
+                            <th class="text-end">Prix boîte</th>
                             <th>Slug</th>
                             <th class="text-center" style="width: 120px;">Statut</th>
                             <th class="text-center" style="width: 120px;">Commandes</th>
@@ -72,6 +73,9 @@
                                     <span class="badge badge-caramel fs-6 px-3 py-2 rounded-pill">
                                         <?= (int)$b['capacite'] ?> pièces
                                     </span>
+                                </td>
+                                <td class="text-end fw-semibold text-nowrap price-highlight">
+                                    <?= Money::format((string)($b['prix'] ?? '0.000')) ?>
                                 </td>
                                 <td><code class="text-secondary"><?= e($b['slug']) ?></code></td>
                                 <td class="text-center">

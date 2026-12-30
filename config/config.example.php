@@ -15,7 +15,7 @@
 
 // 2. Forcage HTTPS et URL canonique publique (fortement recommande en production, sans slash final)
 // define('FORCE_HTTPS', true);
-// define('BASE_URL', 'https://www.exemple-sweetzouzza.tn');
+// define('BASE_URL', 'https://sweetzouzza.com');
 
 // 3. Fuseau horaire applicatif, expiration session admin et fichier de journalisation PHP (optionnels)
 // define('APP_TIMEZONE', 'Africa/Tunis');

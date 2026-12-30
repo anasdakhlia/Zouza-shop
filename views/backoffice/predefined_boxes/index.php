@@ -110,7 +110,7 @@
                                     <div class="price-highlight fs-6 text-nowrap">
                                         <?= Money::format((string)$b['prix_total']) ?>
                                     </div>
-                                    <small class="text-muted text-nowrap">calculé en DT</small>
+                                    <small class="text-muted text-nowrap">dont boîte <?= Money::format((string)($b['box_prix'] ?? '0.000')) ?></small>
                                 </td>
 
                                 <!-- Statut -->

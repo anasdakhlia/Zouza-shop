@@ -1,14 +1,14 @@
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-decoration-none text-zouza">Accueil</a></li>
-        <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/cart" class="text-decoration-none text-zouza">Mon Panier</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Validation de commande</li>
+        <li class="breadcrumb-item"><a href="<?= e(Lang::url('/')) ?>" class="text-decoration-none text-zouza"><?= e(__('nav.home')) ?></a></li>
+        <li class="breadcrumb-item"><a href="<?= e(Lang::url('/cart')) ?>" class="text-decoration-none text-zouza"><?= e(__('nav.cart')) ?></a></li>
+        <li class="breadcrumb-item active" aria-current="page"><?= e(__('checkout.title')) ?></li>
     </ol>
 </nav>
 
 <div class="mb-4">
-    <h1 class="h3 fw-bold text-dark mb-1">Finaliser ma commande</h1>
-    <p class="text-muted small mb-0">Renseignez vos coordonnées pour la préparation et la livraison de vos Zouzzas artisanales.</p>
+    <h1 class="h3 fw-bold text-dark mb-1"><?= e(__('checkout.title')) ?></h1>
+    <p class="text-muted small mb-0"><?= e(__('checkout.subtitle')) ?></p>
 </div>
 
 <?php
@@ -45,7 +45,7 @@ $totalDisplay       = $calcSummary['total_decimal'];
 <div class="row g-4">
     <!-- Formulaire de commande (Gauche) -->
     <div class="col-lg-7">
-        <form method="POST" action="<?= BASE_URL ?>/checkout" id="checkoutForm" novalidate>
+        <form method="POST" action="<?= e(Lang::url('/checkout')) ?>" id="checkoutForm" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
             <!-- Bloc 1: Coordonnées du destinataire -->
@@ -247,7 +247,7 @@ $totalDisplay       = $calcSummary['total_decimal'];
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top card-zouza" style="top: 2rem;">
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                 <h3 class="h5 fw-bold text-dark mb-0">Récapitulatif de la commande</h3>
-                <a href="<?= BASE_URL ?>/cart" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                <a href="<?= e(Lang::url('/cart')) ?>" class="btn btn-sm btn-outline-secondary"><?= e(__('checkout.back_cart')) ?></a>
             </div>
 
             <div class="checkout-items-scroll mb-3">
@@ -313,6 +313,9 @@ $totalDisplay       = $calcSummary['total_decimal'];
                                             </span>
                                         <?php endforeach; ?>
                                     </div>
+                                    <span class="text-muted small d-block">
+                                        Format / boîte : <?= Money::format((string)($item['box_prix'] ?? '0.000')) ?>
+                                    </span>
                                     <span class="text-muted small">
                                         <?= (int)($item['quantity'] ?? 1) ?> &times; <?= Money::format((string)($item['unit_price'] ?? '0.000')) ?>
                                     </span>
@@ -353,6 +356,9 @@ $totalDisplay       = $calcSummary['total_decimal'];
                                             </span>
                                         <?php endforeach; ?>
                                     </div>
+                                    <span class="text-muted small d-block">
+                                        Format / boîte : <?= Money::format((string)($item['box_prix'] ?? '0.000')) ?>
+                                    </span>
                                     <span class="text-muted small">
                                         <?= (int)$item['quantity'] ?> &times; <?= Money::format($item['unit_price']) ?>
                                     </span>
@@ -497,6 +503,12 @@ document.addEventListener('DOMContentLoaded', function () {
             checkoutForm.dataset.submitting = '1';
             submitBtn.disabled = true;
             submitBtn.textContent = 'Enregistrement de votre commande en cours...';
+        });
+    }
+    if (window.ZouzaTracking) {
+        window.ZouzaTracking.track('InitiateCheckout', {
+            value: <?= json_encode((float)($totalWithDelivery ?? $subtotal ?? 0)) ?>,
+            currency: 'TND'
         });
     }
 });

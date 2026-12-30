@@ -44,7 +44,7 @@ $photoCount               = count($carouselImages);
                             data-bs-slide-to="<?= $idx ?>"
                             class="<?= $idx === 0 ? 'active' : '' ?>"
                             aria-current="<?= $idx === 0 ? 'true' : 'false' ?>"
-                            aria-label="Photo <?= $idx + 1 ?>"></button>
+                            aria-label="<?= e(__('common.photo')) ?> <?= $idx + 1 ?>"></button>
                 <?php endforeach; ?>
             </div>
 
@@ -52,7 +52,7 @@ $photoCount               = count($carouselImages);
                 <?php foreach ($carouselImages as $idx => $imgFile): ?>
                     <div class="carousel-item h-100 <?= $idx === 0 ? 'active' : '' ?>">
                         <img src="<?= BASE_URL ?>/uploads/<?= e($carouselFolder) ?>/<?= e(rawurlencode((string)$imgFile)) ?>"
-                             alt="<?= e($carouselAlt) ?> (Photo <?= $idx + 1 ?>/<?= $photoCount ?>)"
+                             alt="<?= e($carouselAlt) ?> (<?= e(__('common.photo')) ?> <?= $idx + 1 ?>/<?= $photoCount ?>)"
                              class="w-100 h-100 box-gallery-zoomable"
                              data-slide-index="<?= $idx ?>"
                              loading="lazy"
@@ -71,10 +71,10 @@ $photoCount               = count($carouselImages);
                 <?php endforeach; ?>
             </div>
 
-            <button class="carousel-control-prev box-carousel-control" type="button" data-bs-target="#<?= e($carouselId) ?>" data-bs-slide="prev" aria-label="Photo précédente">
+            <button class="carousel-control-prev box-carousel-control" type="button" data-bs-target="#<?= e($carouselId) ?>" data-bs-slide="prev" aria-label="<?= e(__('common.prev_photo')) ?>">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             </button>
-            <button class="carousel-control-next box-carousel-control" type="button" data-bs-target="#<?= e($carouselId) ?>" data-bs-slide="next" aria-label="Photo suivante">
+            <button class="carousel-control-next box-carousel-control" type="button" data-bs-target="#<?= e($carouselId) ?>" data-bs-slide="next" aria-label="<?= e(__('common.next_photo')) ?>">
                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
             </button>
         </div>
@@ -85,9 +85,9 @@ $photoCount               = count($carouselImages);
                 data-gallery-title="<?= e($carouselTitle) ?>"
                 data-gallery-images="<?= e(json_encode($imageUrls)) ?>"
                 data-slide-index="0"
-                title="Agrandir les <?= $photoCount ?> photos"
-                aria-label="Agrandir les <?= $photoCount ?> photos de <?= e($carouselTitle) ?>">
-            <span aria-hidden="true">&#128247;</span> <?= $photoCount ?> photos
+                title="<?= e(__('common.zoom_photos', ['count' => $photoCount])) ?>"
+                aria-label="<?= e(__('common.zoom_photos', ['count' => $photoCount])) ?>">
+            <span aria-hidden="true">&#128247;</span> <?= $photoCount ?> <?= e(__('common.photos')) ?>
         </button>
     <?php elseif ($photoCount === 1): ?>
         <img src="<?= BASE_URL ?>/uploads/<?= e($carouselFolder) ?>/<?= e(rawurlencode((string)$carouselImages[0])) ?>"

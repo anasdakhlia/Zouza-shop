@@ -49,14 +49,23 @@ class About extends Model
         $defaults = self::getDefaultInfo();
 
         try {
-            $sql = "SELECT atelier_id, nom_atelier, slogan, histoire, adresse, ville,
-                           horaires, telephone, whatsapp, email, google_maps_url,
-                           instructions_retrait, image, instagram_url, facebook_url,
-                           created_at, updated_at
-                    FROM atelier_info
-                    ORDER BY atelier_id ASC
+            $locale = class_exists('Lang') ? Lang::current() : 'fr';
+            $sql = "SELECT a.atelier_id,
+                           COALESCE(NULLIF(at.nom_atelier, ''), a.nom_atelier) AS nom_atelier,
+                           COALESCE(NULLIF(at.slogan, ''), a.slogan) AS slogan,
+                           COALESCE(NULLIF(at.histoire, ''), a.histoire) AS histoire,
+                           a.adresse, a.ville,
+                           COALESCE(NULLIF(at.horaires, ''), a.horaires) AS horaires,
+                           a.telephone, a.whatsapp, a.email, a.google_maps_url,
+                           COALESCE(NULLIF(at.instructions_retrait, ''), a.instructions_retrait) AS instructions_retrait,
+                           a.image, a.instagram_url, a.facebook_url,
+                           a.created_at, a.updated_at
+                    FROM atelier_info a
+                    LEFT JOIN atelier_translations at ON at.atelier_id = a.atelier_id AND at.locale = :locale
+                    ORDER BY a.atelier_id ASC
                     LIMIT 1";
-            $stmt = $this->db->query($sql);
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':locale' => $locale]);
             $row = $stmt->fetch();
 
             if ($row && is_array($row)) {

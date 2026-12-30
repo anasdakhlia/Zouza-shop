@@ -20,6 +20,10 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
+    const boxPriceRaw = appContainer.getAttribute('data-box-price') || '0';
+    const livePiecesTotal = document.getElementById('livePiecesTotal');
+    const liveBoxPrice = document.getElementById('liveBoxPrice');
+
     const form = document.getElementById('configuratorForm');
     const summaryPieces = document.getElementById('summaryPieces');
     const remainingPieces = document.getElementById('remainingPieces');
@@ -141,12 +145,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (totalPieces < capacity) {
                 statusAlertBox.className = 'alert alert-warning py-2 px-3 small rounded-3 mb-3';
                 statusAlertBox.textContent = '';
-                statusAlertBox.appendChild(document.createTextNode('Il vous reste '));
+                const tplRem = appContainer.dataset.msgRemaining || 'Il vous reste :rem pièce(s) à choisir pour compléter ce coffret.';
+                const parts = tplRem.split(':rem');
+                statusAlertBox.appendChild(document.createTextNode(parts[0] || ''));
                 const strongRem = document.createElement('strong');
                 strongRem.id = 'remainingPieces';
                 strongRem.textContent = String(remaining);
                 statusAlertBox.appendChild(strongRem);
-                statusAlertBox.appendChild(document.createTextNode(' pièce(s) à choisir pour compléter ce coffret.'));
+                statusAlertBox.appendChild(document.createTextNode(parts[1] || ''));
                 if (btnSubmit) btnSubmit.disabled = true;
                 if (btnAddToCart) btnAddToCart.disabled = true;
                 if (btnMobileSubmit) btnMobileSubmit.disabled = true;
@@ -154,29 +160,32 @@ document.addEventListener('DOMContentLoaded', function () {
                 statusAlertBox.className = 'alert alert-success py-2 px-3 small rounded-3 mb-3';
                 statusAlertBox.textContent = '';
                 const strongOk = document.createElement('strong');
-                strongOk.textContent = '✓ Coffret complet (' + capacity + ' pièces) ! ';
+                strongOk.textContent = (appContainer.dataset.msgCompletePrefix || ('✓ Coffret complet (' + capacity + ' pièces) ! ')).replace(':cap', String(capacity));
                 statusAlertBox.appendChild(strongOk);
-                statusAlertBox.appendChild(document.createTextNode('Vous pouvez valider votre coffret.'));
-                const hintDiv = document.createElement('div');
-                hintDiv.className = 'mt-1 small';
-                hintDiv.style.fontSize = '0.76rem';
-                hintDiv.style.opacity = '0.9';
-                hintDiv.textContent = 'Pour augmenter une saveur (+), diminuez d\'abord une autre saveur (−).';
-                statusAlertBox.appendChild(hintDiv);
+                statusAlertBox.appendChild(document.createTextNode(appContainer.dataset.msgCompleteSuffix || 'Vous pouvez valider votre coffret.'));
                 if (btnSubmit) btnSubmit.disabled = false;
                 if (btnAddToCart) btnAddToCart.disabled = false;
                 if (btnMobileSubmit) btnMobileSubmit.disabled = false;
             } else {
                 statusAlertBox.className = 'alert alert-danger py-2 px-3 small rounded-3 mb-3';
-                statusAlertBox.textContent = 'Attention : vous avez sélectionné ' + (totalPieces - capacity) + ' pièce(s) en trop.';
+                statusAlertBox.textContent = (appContainer.dataset.msgOver || ('Attention : vous avez sélectionné :over pièce(s) en trop.')).replace(':over', String(totalPieces - capacity));
                 if (btnSubmit) btnSubmit.disabled = true;
                 if (btnAddToCart) btnAddToCart.disabled = true;
                 if (btnMobileSubmit) btnMobileSubmit.disabled = true;
             }
         }
 
-        // 3. Mise à jour du prix total en direct
-        const formattedTotal = formatMillimesToPrice(totalMillimes);
+        // 3. Mise à jour du prix total en direct (somme des pièces + tarif du format de coffret)
+        const boxPriceMillimes = parsePriceToMillimes(boxPriceRaw);
+        const piecesTotalMillimes = totalMillimes;
+        const grandTotalMillimes = piecesTotalMillimes + boxPriceMillimes;
+        const formattedTotal = formatMillimesToPrice(grandTotalMillimes);
+        if (livePiecesTotal) {
+            livePiecesTotal.textContent = formatMillimesToPrice(piecesTotalMillimes);
+        }
+        if (liveBoxPrice) {
+            liveBoxPrice.textContent = formatMillimesToPrice(boxPriceMillimes);
+        }
         if (liveTotalPrice) {
             liveTotalPrice.textContent = formattedTotal;
         }
@@ -191,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const emptyP = document.createElement('p');
                 emptyP.className = 'text-muted small text-center mb-0 py-2';
                 emptyP.id = 'emptySelectionMsg';
-                emptyP.textContent = 'Aucune pièce sélectionnée pour le moment.';
+                emptyP.textContent = appContainer.dataset.msgEmpty || 'Aucune pièce sélectionnée pour le moment.';
                 selectedFlavorsList.appendChild(emptyP);
             } else {
                 const ul = document.createElement('ul');

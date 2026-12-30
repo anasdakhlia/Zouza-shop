@@ -1,45 +1,134 @@
 <?php
-$seoDesc = !empty($metaDescription) ? $metaDescription : (APP_NAME . ' — Pâtisserie artisanale tunisienne d’excellence. Découvrez nos Zouzzas faites maison aux amandes, noisettes, pistaches et chocolat.');
-$seoCanonical = !empty($canonicalUrl) ? $canonicalUrl : (BASE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?'));
-$seoRobots = !empty($robotsMeta) ? $robotsMeta : 'index, follow';
-$seoOgType = !empty($ogType) ? $ogType : 'website';
+$activeLocale = class_exists('Lang') ? Lang::current() : 'fr';
+$activeDir    = class_exists('Lang') ? Lang::dir() : 'ltr';
+$isRtlLayout  = class_exists('Lang') ? Lang::isRtl() : false;
+$seoTitle = !empty($pageTitle) ? (string)$pageTitle : APP_NAME;
+$seoDesc = !empty($metaDescription) ? (string)$metaDescription : (function_exists('__') ? __('site.default_meta') : (APP_NAME . ' — Pâtisserie artisanale tunisienne.'));
+if (!empty($canonicalUrl)) {
+    $seoCanonical = (string)$canonicalUrl;
+} else {
+    $reqPathOnly = strtok($_SERVER['REQUEST_URI'] ?? '/', '?') ?: '/';
+    $basePathOnly = (string)(parse_url(BASE_URL, PHP_URL_PATH) ?: '');
+    if ($basePathOnly !== '' && str_starts_with($reqPathOnly, $basePathOnly)) {
+        $reqPathOnly = substr($reqPathOnly, strlen($basePathOnly)) ?: '/';
+    }
+    $reqPathOnly = '/' . ltrim($reqPathOnly, '/');
+    $seoCanonical = rtrim(BASE_URL, '/') . $reqPathOnly;
+}
+$seoRobots = !empty($robotsMeta) ? (string)$robotsMeta : 'index, follow';
+$seoOgType = !empty($ogType) ? (string)$ogType : 'website';
+$seoOgLocale = class_exists('Lang') ? Lang::ogLocale() : 'fr_FR';
+$seoOgImage = !empty($ogImage) ? (string)$ogImage : (rtrim(BASE_URL, '/') . '/assets/img/logo.webp');
+$seoHreflangUrls = (!empty($hreflangUrls) && is_array($hreflangUrls)) ? $hreflangUrls : [];
+$seoJsonLdList = [];
+if (!empty($structuredData) && is_array($structuredData)) {
+    $seoJsonLdList = array_is_list($structuredData) ? $structuredData : [$structuredData];
+}
+$isProdEnv = (defined('APP_ENV') && APP_ENV === 'production');
+$ga4Id = ($isProdEnv && defined('GA4_MEASUREMENT_ID') && preg_match('/^G-[A-Z0-9]+$/i', GA4_MEASUREMENT_ID) === 1) ? GA4_MEASUREMENT_ID : '';
+$metaPixelId = ($isProdEnv && defined('META_PIXEL_ID') && preg_match('/^\d{8,20}$/', META_PIXEL_ID) === 1) ? META_PIXEL_ID : '';
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($activeLocale, ENT_QUOTES, 'UTF-8') ?>" dir="<?= htmlspecialchars($activeDir, ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle ?? APP_NAME, ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="robots" content="<?= htmlspecialchars($seoRobots, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="canonical" href="<?= htmlspecialchars($seoCanonical, ENT_QUOTES, 'UTF-8') ?>">
+    <?php foreach ($seoHreflangUrls as $hlCode => $hlHref): ?>
+    <link rel="alternate" hreflang="<?= htmlspecialchars((string)$hlCode, ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars((string)$hlHref, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
 
     <!-- Open Graph / Réseaux Sociaux -->
-    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale" content="<?= htmlspecialchars($seoOgLocale, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:type" content="<?= htmlspecialchars($seoOgType, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:site_name" content="<?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:title" content="<?= htmlspecialchars($pageTitle ?? APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:url" content="<?= htmlspecialchars($seoCanonical, ENT_QUOTES, 'UTF-8') ?>">
-    <?php if (!empty($ogImage)): ?>
-    <meta property="og:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
-    <?php endif; ?>
+    <meta property="og:image" content="<?= htmlspecialchars($seoOgImage, ENT_QUOTES, 'UTF-8') ?>">
 
-    <!-- Polices Typographiques Gourmandes & Italiennes -->
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($seoOgImage, ENT_QUOTES, 'UTF-8') ?>">
+
+    <?php foreach ($seoJsonLdList as $schemaItem): ?>
+        <?php $jsonLd = json_encode($schemaItem, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>
+        <?php if ($jsonLd !== false): ?>
+    <script type="application/ld+json"><?= $jsonLd ?></script>
+        <?php endif; ?>
+    <?php endforeach; ?>
+
+    <!-- Polices Typographiques Gourmandes & Italiennes (+ Cairo si Arabe) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Italianno&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Italianno&family=Plus+Jakarta+Sans:wght@400;500;600;700<?= $isRtlLayout ? '&family=Cairo:wght@400;600;700' : '' ?>&display=swap" rel="stylesheet">
 
+    <?php if ($isRtlLayout): ?>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <?php else: ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <?php endif; ?>
     <link href="<?= BASE_URL ?>/assets/css/front.css?v=<?= file_exists(dirname(__DIR__, 2) . '/assets/css/front.css') ? filemtime(dirname(__DIR__, 2) . '/assets/css/front.css') : '20261114' ?>" rel="stylesheet">
+    <?php if ($isRtlLayout): ?>
+    <style>body { font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif; }</style>
+    <?php endif; ?>
+
+    <?php if ($ga4Id !== ''): ?>
+    <!-- Google Analytics 4 (actif uniquement en production si GA4_MEASUREMENT_ID est configure) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($ga4Id, ENT_QUOTES, 'UTF-8') ?>"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', <?= json_encode($ga4Id, JSON_UNESCAPED_SLASHES) ?>);
+    </script>
+    <?php endif; ?>
+
+    <?php if ($metaPixelId !== ''): ?>
+    <!-- Meta Pixel (actif uniquement en production si META_PIXEL_ID est configure) -->
+    <script>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', <?= json_encode($metaPixelId, JSON_UNESCAPED_SLASHES) ?>);
+        fbq('track', 'PageView');
+    </script>
+    <?php endif; ?>
+
+    <script>
+        window.ZouzaTracking = window.ZouzaTracking || {
+            track: function (eventName, params) {
+                var payload = params || {};
+                if (typeof window.fbq === 'function') {
+                    window.fbq('track', eventName, payload);
+                }
+                if (typeof window.gtag === 'function') {
+                    var gaMap = {
+                        ViewContent: 'view_item',
+                        AddToCart: 'add_to_cart',
+                        InitiateCheckout: 'begin_checkout',
+                        Purchase: 'purchase'
+                    };
+                    window.gtag('event', gaMap[eventName] || eventName, payload);
+                }
+            }
+        };
+    </script>
 </head>
 <body>
-    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    <a href="#main-content" class="skip-link"><?= htmlspecialchars(__('site.skip_to_content'), ENT_QUOTES, 'UTF-8') ?></a>
     <header>
         <nav class="navbar navbar-expand-xl navbar-zouza py-2">
             <div class="container-fluid container-zouza-nav px-3 px-xxl-4">
                 <!-- Brand Logo : Sweet Zouzza — By Cyrine -->
-                <a class="navbar-brand brand-navbar d-flex align-items-center me-2 flex-shrink-0" href="<?= BASE_URL ?>/" title="Sweet Zouzza — By Cyrine | <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
+                <a class="navbar-brand brand-navbar d-flex align-items-center me-2 flex-shrink-0" href="<?= htmlspecialchars(Lang::url('/'), ENT_QUOTES, 'UTF-8') ?>" title="Sweet Zouzza — By Cyrine | <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?>">
                     <img src="<?= BASE_URL ?>/assets/img/logo.webp" alt="Sweet Zouzza Logo" class="brand-logo-img me-2 me-sm-3">
                     <div class="d-flex flex-column justify-content-center">
                         <span class="brand-navbar-title">Sweet Zouzza</span>
@@ -48,13 +137,36 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                     </div>
                 </a>
                 <span class="navbar-text navbar-slogan d-none d-xl-inline-flex align-items-center border-start ps-2 ms-1 me-2">
-                    Une touche de douce et sincère
+                    <?= htmlspecialchars(__('site.slogan'), ENT_QUOTES, 'UTF-8') ?>
                 </span>
 
-                <!-- Quick Action: Cart Badge + Mobile/Tablet Navbar Toggler -->
+                <!-- Quick Action: Lang Switcher + Cart Badge + Mobile/Tablet Navbar Toggler -->
                 <div class="d-flex align-items-center gap-2 order-xl-last flex-shrink-0 ms-auto ms-xl-2">
+                    <?php
+                        $switchQuery = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
+                        $rawReqPath = strtok($_SERVER['REQUEST_URI'] ?? '/', '?') ?: '/';
+                        $baseP = (string)(parse_url(BASE_URL, PHP_URL_PATH) ?: '');
+                        if ($baseP !== '' && str_starts_with($rawReqPath, $baseP)) {
+                            $rawReqPath = substr($rawReqPath, strlen($baseP)) ?: '/';
+                        }
+                        $cleanInternalPath = class_exists('Lang') ? Lang::detectFromPath($rawReqPath) : $rawReqPath;
+                        // Restore activeLocale since detectFromPath mutates static state
+                        if (class_exists('Lang')) {
+                            Lang::setCurrent($activeLocale);
+                        }
+                    ?>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher">
+                        <?php foreach (['fr' => 'FR', 'en' => 'EN', 'ar' => 'AR'] as $lCode => $lLabel): ?>
+                            <?php $switchHref = $seoHreflangUrls[$lCode] ?? Lang::url($cleanInternalPath . $switchQuery, $lCode, true); ?>
+                            <a href="<?= htmlspecialchars($switchHref, ENT_QUOTES, 'UTF-8') ?>"
+                               class="btn <?= $activeLocale === $lCode ? 'btn-zouza text-white' : 'btn-outline-secondary' ?> px-2 py-1"
+                               hreflang="<?= htmlspecialchars($lCode, ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($lLabel, ENT_QUOTES, 'UTF-8') ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
                     <?php $cartCount = class_exists('Cart') ? Cart::countItems() : 0; ?>
-                    <a href="<?= BASE_URL ?>/cart" class="btn btn-cart-nav position-relative" title="Voir mon panier gourmand" aria-label="Voir mon panier<?= $cartCount > 0 ? ' (' . $cartCount . ' article' . ($cartCount > 1 ? 's' : '') . ')' : '' ?>">
+                    <a href="<?= htmlspecialchars(Lang::url('/cart'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-cart-nav position-relative" title="<?= htmlspecialchars(__('nav.view_cart'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('nav.view_cart'), ENT_QUOTES, 'UTF-8') ?><?= $cartCount > 0 ? ' (' . $cartCount . ')' : '' ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cart-icon" aria-hidden="true">
                             <circle cx="8" cy="21" r="1.5"></circle>
                             <circle cx="19" cy="21" r="1.5"></circle>
@@ -81,7 +193,11 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                         if ($basePath !== '' && str_starts_with($requestPath, $basePath)) {
                             $routePath = substr($requestPath, strlen($basePath)) ?: '/';
                         }
-                        $routePath          = '/' . ltrim($routePath, '/');
+                        $routePath = '/' . ltrim($routePath, '/');
+                        if (class_exists('Lang')) {
+                            $routePath = Lang::detectFromPath($routePath);
+                            Lang::setCurrent($activeLocale);
+                        }
                         $isHomeActive       = ($routePath === '/' || $routePath === '/index.php');
                         $isPredefinedActive = str_starts_with($routePath, '/predefined-boxes');
                         $isBoxesActive      = str_starts_with($routePath, '/boxes') && !$isPredefinedActive;
@@ -90,37 +206,37 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
                         $isAboutActive      = str_starts_with($routePath, '/about');
                     ?>
                     <div class="d-xl-none small fst-italic text-muted pt-2 pb-2 mb-1 border-bottom">
-                        Une touche de douce et sincère
+                        <?= htmlspecialchars(__('site.slogan'), ENT_QUOTES, 'UTF-8') ?>
                     </div>
                     <ul class="navbar-nav me-auto mb-2 mb-xl-0 py-1 py-xl-0 align-items-xl-center gap-xl-1">
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/" class="nav-link <?= $isHomeActive ? 'active' : '' ?>" <?= $isHomeActive ? 'aria-current="page"' : '' ?>>
-                                Accueil
+                            <a href="<?= htmlspecialchars(Lang::url('/'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isHomeActive ? 'active' : '' ?>" <?= $isHomeActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.home'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/products" class="nav-link <?= $isProductsActive ? 'active' : '' ?>" <?= $isProductsActive ? 'aria-current="page"' : '' ?>>
-                                Nos Zouzzas
+                            <a href="<?= htmlspecialchars(Lang::url('/products'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isProductsActive ? 'active' : '' ?>" <?= $isProductsActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.products'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/predefined-boxes" class="nav-link <?= $isPredefinedActive ? 'active' : '' ?>" <?= $isPredefinedActive ? 'aria-current="page"' : '' ?>>
-                                Coffrets Prédéfinis
+                            <a href="<?= htmlspecialchars(Lang::url('/predefined-boxes'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isPredefinedActive ? 'active' : '' ?>" <?= $isPredefinedActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.predefined'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/boxes" class="nav-link <?= $isBoxesActive ? 'active' : '' ?>" <?= $isBoxesActive ? 'aria-current="page"' : '' ?>>
-                                Coffrets Personnalisés
+                            <a href="<?= htmlspecialchars(Lang::url('/boxes'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isBoxesActive ? 'active' : '' ?>" <?= $isBoxesActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.boxes'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/orders" class="nav-link <?= $isOrdersActive ? 'active' : '' ?>" <?= $isOrdersActive ? 'aria-current="page"' : '' ?>>
-                                Suivi commande
+                            <a href="<?= htmlspecialchars(Lang::url('/orders'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isOrdersActive ? 'active' : '' ?>" <?= $isOrdersActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.orders'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="<?= BASE_URL ?>/about" class="nav-link <?= $isAboutActive ? 'active' : '' ?>" <?= $isAboutActive ? 'aria-current="page"' : '' ?>>
-                                À propos &amp; Atelier
+                            <a href="<?= htmlspecialchars(Lang::url('/about'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $isAboutActive ? 'active' : '' ?>" <?= $isAboutActive ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars(__('nav.about'), ENT_QUOTES, 'UTF-8') ?>
                             </a>
                         </li>
                     </ul>
@@ -183,21 +299,20 @@ $seoOgType = !empty($ogType) ? $ogType : 'website';
     <footer class="footer-zouza text-center mt-auto">
         <div class="container">
             <div class="mb-4 d-flex flex-column align-items-center">
-                <a href="<?= BASE_URL ?>/" class="d-inline-block text-decoration-none mb-3" title="Sweet Zouzza — By Cyrine">
+                <a href="<?= htmlspecialchars(Lang::url('/'), ENT_QUOTES, 'UTF-8') ?>" class="d-inline-block text-decoration-none mb-3" title="Sweet Zouzza — By Cyrine">
                     <img src="<?= BASE_URL ?>/assets/img/logo.webp" alt="Sweet Zouzza Logo" class="footer-logo-img">
                 </a>
                 <div class="footer-brand-title">Sweet Zouzza</div>
                 <div class="footer-brand-subtitle">By Cyrine</div>
             </div>
             <nav class="d-flex flex-wrap justify-content-center gap-3 mb-3 small" aria-label="Navigation pied de page">
-                <a href="<?= BASE_URL ?>/">Accueil</a>
-                <a href="<?= BASE_URL ?>/products">Nos Zouzzas</a>
-                <a href="<?= BASE_URL ?>/predefined-boxes">Coffrets Prédéfinis</a>
-                <a href="<?= BASE_URL ?>/boxes">Coffrets Personnalisés</a>
-                <a href="<?= BASE_URL ?>/orders">Suivi commande</a>
-                <a href="<?= BASE_URL ?>/about">À propos &amp; Atelier</a>
-                <a href="<?= BASE_URL ?>/cart">Mon Panier</a>
-                <a href="<?= BASE_URL ?>/admin">Administration</a>
+                <a href="<?= htmlspecialchars(Lang::url('/'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.home'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/products'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.products'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/predefined-boxes'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.predefined'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/boxes'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.boxes'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/orders'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.orders'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/about'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.about'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a href="<?= htmlspecialchars(Lang::url('/cart'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(__('nav.cart'), ENT_QUOTES, 'UTF-8') ?></a>
             </nav>
             <?php
                 $waFloatConfig  = $whatsappConfig ?? [];

@@ -197,11 +197,11 @@ $currentIndex = array_search($st, $stepKeys, true);
                         &larr; Retour à la gestion des commandes
                     </a>
                 <?php else: ?>
-                    <a href="<?= BASE_URL ?>/orders" class="btn btn-zouza py-2">
-                        &larr; Voir toutes mes commandes
+                    <a href="<?= e(Lang::url('/orders')) ?>" class="btn btn-zouza py-2">
+                        &larr; <?= e(__('orders.all_orders_btn')) ?>
                     </a>
-                    <a href="<?= BASE_URL ?>/products" class="btn btn-outline-secondary py-2">
-                        &larr; Continuer mes achats
+                    <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-outline-secondary py-2">
+                        &larr; <?= e(__('cart.continue_shopping')) ?>
                     </a>
                 <?php endif; ?>
             </div>

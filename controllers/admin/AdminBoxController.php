@@ -62,6 +62,7 @@ class AdminBoxController extends Controller
 
         $nom         = trim($_POST['nom'] ?? '');
         $capaciteRaw = trim($_POST['capacite'] ?? '');
+        $prixRaw     = trim(str_replace(',', '.', (string)($_POST['prix'] ?? '')));
         $description = trim($_POST['description'] ?? '');
         $actif       = isset($_POST['actif']) ? 1 : 0;
 
@@ -81,6 +82,12 @@ class AdminBoxController extends Controller
             $this->redirect('/admin/boxes/create');
         }
         $capacite = (int)$capaciteRaw;
+
+        if ($prixRaw === '' || !is_numeric($prixRaw) || (float)$prixRaw < 0) {
+            Session::setFlash('error', 'Le prix du coffret doit être un nombre positif ou nul (ex: 3.500 ou 5.000).');
+            $this->redirect('/admin/boxes/create');
+        }
+        $prix = $prixRaw;
 
         // 2. Téléversement sécurisé des images (Photo 1 et Photo 2 optionnelles)
         $uploadedImages = ['image' => null, 'image_2' => null];
@@ -103,6 +110,7 @@ class AdminBoxController extends Controller
                 'nom'         => $nom,
                 'description' => $description,
                 'capacite'    => $capacite,
+                'prix'        => $prix,
                 'image'       => $uploadedImages['image'],
                 'image_2'     => $uploadedImages['image_2'],
                 'actif'       => $actif,
@@ -167,6 +175,7 @@ class AdminBoxController extends Controller
 
         $nom         = trim($_POST['nom'] ?? '');
         $capaciteRaw = trim($_POST['capacite'] ?? '');
+        $prixRaw     = trim(str_replace(',', '.', (string)($_POST['prix'] ?? '')));
         $description = trim($_POST['description'] ?? '');
         $actif       = isset($_POST['actif']) ? 1 : 0;
 
@@ -186,10 +195,17 @@ class AdminBoxController extends Controller
         }
         $capacite = (int)$capaciteRaw;
 
+        if ($prixRaw === '' || !is_numeric($prixRaw) || (float)$prixRaw < 0) {
+            Session::setFlash('error', 'Le prix du coffret doit être un nombre positif ou nul (ex: 3.500 ou 5.000).');
+            $this->redirect('/admin/boxes/edit?id=' . $id);
+        }
+        $prix = $prixRaw;
+
         $updateData = [
             'nom'         => $nom,
             'description' => $description,
             'capacite'    => $capacite,
+            'prix'        => $prix,
             'actif'       => $actif,
         ];
 

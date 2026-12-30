@@ -60,6 +60,10 @@ class Router
             $normalizedPath = rtrim($normalizedPath, '/');
         }
 
+        if (class_exists('Lang')) {
+            $normalizedPath = Lang::detectFromPath($normalizedPath);
+        }
+
         $method = strtoupper($requestMethod);
 
         foreach ($this->routes as $route) {

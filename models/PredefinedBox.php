@@ -22,13 +22,21 @@ class PredefinedBox extends Model
      */
     public function getAll(bool $onlyActive = false): array
     {
-        $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT pb.predefined_box_id, pb.box_id,
+                       COALESCE(NULLIF(pbt.nom, ''), pb.nom) AS nom,
+                       pb.slug,
+                       COALESCE(NULLIF(pbt.description, ''), pb.description) AS description,
+                       pbt.seo_title, pbt.meta_description, pbt.alt_text,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
-                       b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
+                       COALESCE(NULLIF(bt.nom, ''), b.nom) AS box_nom,
+                       b.capacite AS box_capacite, b.prix AS box_prix, b.image AS box_image,
                        b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
                 INNER JOIN boxes b ON pb.box_id = b.box_id
+                LEFT JOIN predefined_box_translations pbt ON pbt.predefined_box_id = pb.predefined_box_id AND pbt.locale = :locale_pb
+                LEFT JOIN box_translations bt ON bt.box_id = b.box_id AND bt.locale = :locale_b
                 LEFT JOIN order_items oi ON pb.predefined_box_id = oi.predefined_box_id";
 
         if ($onlyActive) {
@@ -38,7 +46,8 @@ class PredefinedBox extends Model
         $sql .= " GROUP BY pb.predefined_box_id
                   ORDER BY pb.predefined_box_id DESC";
 
-        $stmt = $this->db->query($sql);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':locale_pb' => $locale, ':locale_b' => $locale]);
         $boxes = $stmt->fetchAll();
 
         // Enrichir chaque coffret avec sa composition, son prix calculé et sa galerie photos
@@ -79,20 +88,28 @@ class PredefinedBox extends Model
      */
     public function getById(int $predefinedBoxId): ?array
     {
-        $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT pb.predefined_box_id, pb.box_id,
+                       COALESCE(NULLIF(pbt.nom, ''), pb.nom) AS nom,
+                       pb.slug,
+                       COALESCE(NULLIF(pbt.description, ''), pb.description) AS description,
+                       pbt.seo_title, pbt.meta_description, pbt.alt_text,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
-                       b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
+                       COALESCE(NULLIF(bt.nom, ''), b.nom) AS box_nom,
+                       b.capacite AS box_capacite, b.prix AS box_prix, b.image AS box_image,
                        b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
                 INNER JOIN boxes b ON pb.box_id = b.box_id
+                LEFT JOIN predefined_box_translations pbt ON pbt.predefined_box_id = pb.predefined_box_id AND pbt.locale = :locale_pb
+                LEFT JOIN box_translations bt ON bt.box_id = b.box_id AND bt.locale = :locale_b
                 LEFT JOIN order_items oi ON pb.predefined_box_id = oi.predefined_box_id
                 WHERE pb.predefined_box_id = :id
                 GROUP BY pb.predefined_box_id
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $predefinedBoxId]);
+        $stmt->execute([':id' => $predefinedBoxId, ':locale_pb' => $locale, ':locale_b' => $locale]);
 
         $box = $stmt->fetch();
         if (!$box) {
@@ -112,7 +129,7 @@ class PredefinedBox extends Model
     {
         $sql = "SELECT pb.predefined_box_id, pb.box_id, pb.nom, pb.slug, pb.description,
                        pb.image, pb.actif, pb.created_at, pb.updated_at,
-                       b.nom AS box_nom, b.capacite AS box_capacite, b.image AS box_image,
+                       b.nom AS box_nom, b.capacite AS box_capacite, b.prix AS box_prix, b.image AS box_image,
                        b.image_2 AS box_image_2, b.actif AS box_actif,
                        COUNT(DISTINCT oi.order_item_id) AS total_orders_count
                 FROM predefined_boxes pb
@@ -145,12 +162,19 @@ class PredefinedBox extends Model
         $items = $this->getItems($pbId);
         $galleryImages = $this->getGalleryImages($pbId);
 
-        $box['items'] = $items;
-        $box['prix_total'] = $this->calculateTotalPrice($items);
-        $box['prix_total_millimes'] = $this->calculateTotalPriceMillimes($items);
-        $box['is_available'] = $this->checkItemsAvailability($items, (int)$box['actif'], (int)$box['box_actif']);
-        $box['gallery_images'] = $galleryImages;
-        $box['all_images'] = $this->buildAllImages($box, $galleryImages);
+        $itemsTotalMillimes = $this->calculateTotalPriceMillimes($items);
+        $boxPriceMillimes   = Money::decimalToMillimes((string)($box['box_prix'] ?? '0.000'));
+        $totalMillimes      = $itemsTotalMillimes + $boxPriceMillimes;
+
+        $box['items']               = $items;
+        $box['box_prix']            = Money::millimesToDecimal($boxPriceMillimes);
+        $box['box_prix_millimes']   = $boxPriceMillimes;
+        $box['prix_pieces']         = Money::millimesToDecimal($itemsTotalMillimes);
+        $box['prix_total']          = Money::millimesToDecimal($totalMillimes);
+        $box['prix_total_millimes'] = $totalMillimes;
+        $box['is_available']        = $this->checkItemsAvailability($items, (int)$box['actif'], (int)$box['box_actif']);
+        $box['gallery_images']      = $galleryImages;
+        $box['all_images']          = $this->buildAllImages($box, $galleryImages);
 
         return $box;
     }
@@ -379,7 +403,7 @@ class PredefinedBox extends Model
             throw new InvalidArgumentException("Format de boîte invalide.");
         }
 
-        $boxStmt = $this->db->prepare("SELECT box_id, nom, capacite, actif FROM boxes WHERE box_id = :box_id LIMIT 1");
+        $boxStmt = $this->db->prepare("SELECT box_id, nom, capacite, prix, actif FROM boxes WHERE box_id = :box_id LIMIT 1");
         $boxStmt->execute([':box_id' => $boxId]);
         $box = $boxStmt->fetch();
 

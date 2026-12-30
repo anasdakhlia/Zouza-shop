@@ -220,29 +220,38 @@ class Cart
                 continue;
             }
 
+            // Prix du format de coffret (boîte) rechargé depuis la BDD
+            $boxPriceDecimal  = Money::millimesToDecimal(max(0, Money::decimalToMillimes((string)($box['prix'] ?? '0.000'))));
+            $boxPriceMillimes = Money::decimalToMillimes($boxPriceDecimal);
+            $piecesTotalMillimes = $boxSinglePriceMillimes;
+            $boxSinglePriceMillimes += $boxPriceMillimes;
+
             // Calcul du sous-total du coffret multiplié par le nombre d'exemplaires
             $boxTotalMillimes  = $boxSinglePriceMillimes * $quantity;
             $boxSingleDecimal  = Money::millimesToDecimal($boxSinglePriceMillimes);
             $boxTotalDecimal   = Money::millimesToDecimal($boxTotalMillimes);
 
             $items[] = [
-                'type'             => 'custom_box',
-                'item_key'         => $boxKey,
-                'box_key'          => $boxKey,
-                'box_id'           => $boxId,
-                'box'              => $box,
-                'box_nom'          => $box['nom'],
-                'box_capacite'     => $requiredCapacity,
-                'pieces'           => $detailedFlavors,
-                'flavors'          => $detailedFlavors,
-                'total_pieces'     => $totalPieces,
-                'quantity'         => $quantity,
-                'unit_price'       => $boxSingleDecimal,
-                'unit_price_millimes' => $boxSinglePriceMillimes,
-                'subtotal'         => (float)$boxTotalDecimal, // Compatibilité ascendante
-                'subtotal_decimal' => $boxTotalDecimal,
-                'subtotal_millimes'=> $boxTotalMillimes,
-                'subtotal_format'  => Money::format($boxTotalDecimal),
+                'type'                 => 'custom_box',
+                'item_key'             => $boxKey,
+                'box_key'              => $boxKey,
+                'box_id'               => $boxId,
+                'box'                  => $box,
+                'box_nom'              => $box['nom'],
+                'box_capacite'         => $requiredCapacity,
+                'box_prix'             => $boxPriceDecimal,
+                'box_prix_millimes'    => $boxPriceMillimes,
+                'pieces_total_decimal' => Money::millimesToDecimal($piecesTotalMillimes),
+                'pieces'               => $detailedFlavors,
+                'flavors'              => $detailedFlavors,
+                'total_pieces'         => $totalPieces,
+                'quantity'             => $quantity,
+                'unit_price'           => $boxSingleDecimal,
+                'unit_price_millimes'  => $boxSinglePriceMillimes,
+                'subtotal'             => (float)$boxTotalDecimal, // Compatibilité ascendante
+                'subtotal_decimal'     => $boxTotalDecimal,
+                'subtotal_millimes'    => $boxTotalMillimes,
+                'subtotal_format'      => Money::format($boxTotalDecimal),
             ];
         }
 
@@ -320,6 +329,12 @@ class Cart
                 continue;
             }
 
+            // Prix du format de coffret (boîte) rechargé depuis la BDD
+            $boxPriceDecimal  = Money::millimesToDecimal(max(0, Money::decimalToMillimes((string)($box['box_prix'] ?? '0.000'))));
+            $boxPriceMillimes = Money::decimalToMillimes($boxPriceDecimal);
+            $piecesTotalMillimes = $boxSinglePriceMillimes;
+            $boxSinglePriceMillimes += $boxPriceMillimes;
+
             $boxTotalMillimes = $boxSinglePriceMillimes * $quantity;
             $boxSingleDecimal = Money::millimesToDecimal($boxSinglePriceMillimes);
             $boxTotalDecimal  = Money::millimesToDecimal($boxTotalMillimes);
@@ -335,6 +350,9 @@ class Cart
                 'box_id'               => (int)$box['box_id'],
                 'box_nom'              => $box['box_nom'],
                 'box_capacite'         => $requiredCapacity,
+                'box_prix'             => $boxPriceDecimal,
+                'box_prix_millimes'    => $boxPriceMillimes,
+                'pieces_total_decimal' => Money::millimesToDecimal($piecesTotalMillimes),
                 'items'                => $detailedItems,
                 'composition'          => $detailedItems,
                 'total_pieces'         => $totalPieces,

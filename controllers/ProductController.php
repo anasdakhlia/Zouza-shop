@@ -96,18 +96,47 @@ class ProductController extends Controller
         }
 
         // 9. Titre dynamique et métadonnées SEO descriptives de la page
+        $robotsMeta = 'index, follow';
+        $breadcrumbs = [
+            ['name' => __('nav.home'), 'url' => Lang::url('/')],
+            ['name' => __('nav.products'), 'url' => Lang::url('/products')],
+        ];
         if ($searchParam !== '') {
-            $pageTitle       = 'Recherche : « ' . $searchParam . ' » | ' . APP_NAME;
-            $metaDescription = 'Résultats de recherche pour « ' . $searchParam . ' » parmi nos Zouzas artisanales chez ' . APP_NAME . '.';
-            $canonicalUrl    = BASE_URL . '/products';
+            $pageTitle       = __('products.search_title', ['q' => $searchParam]) . ' | ' . APP_NAME;
+            $metaDescription = __('products.seo_desc');
+            $canonicalUrl    = Lang::url('/products');
+            $hreflangUrls    = [];
+            $robotsMeta      = 'noindex, follow';
         } elseif ($selectedCategory) {
-            $pageTitle       = 'Nos ' . $selectedCategory['nom'] . ' | ' . APP_NAME;
-            $metaDescription = 'Découvrez notre sélection de ' . $selectedCategory['nom'] . ' artisanales confectionnées avec soin chez ' . APP_NAME . '.';
-            $canonicalUrl    = BASE_URL . '/products?category=' . urlencode($selectedCategory['slug']);
+            $pageTitle       = !empty($selectedCategory['seo_title']) ? $selectedCategory['seo_title'] : ($selectedCategory['nom'] . ' | ' . APP_NAME);
+            $metaDescription = !empty($selectedCategory['meta_description']) ? $selectedCategory['meta_description'] : __('products.seo_desc');
+            $canonicalUrl    = Lang::url('/products?category=' . urlencode($selectedCategory['slug']));
+            $breadcrumbs[]   = ['name' => $selectedCategory['nom'], 'url' => $canonicalUrl];
+            $savedCatLocale  = Lang::current();
+            $hreflangUrls    = [];
+            foreach (Lang::SUPPORTED_LOCALES as $loc) {
+                Lang::setCurrent($loc);
+                $locCat = $this->categoryModel->getById((int)$selectedCategory['category_id']);
+                $locSlug = ($locCat && !empty($locCat['slug'])) ? (string)$locCat['slug'] : (string)$selectedCategory['slug'];
+                $hreflangUrls[$loc] = Lang::url('/products?category=' . urlencode($locSlug), $loc, true);
+            }
+            Lang::setCurrent($savedCatLocale);
+            $hreflangUrls['x-default'] = $hreflangUrls[Lang::DEFAULT_LOCALE] ?? $canonicalUrl;
         } else {
-            $pageTitle       = 'Catalogue des Délices Zouza | ' . APP_NAME;
-            $metaDescription = 'Consultez notre catalogue complet de Zouzas artisanales tunisiennes : amande, noisette, pistache, chocolat et assortiments gourmands.';
-            $canonicalUrl    = BASE_URL . '/products';
+            $pageTitle       = __('products.seo_title');
+            $metaDescription = __('products.seo_desc');
+            $canonicalUrl    = Lang::url('/products');
+            $hreflangUrls    = Lang::buildHreflangMap('/products');
+        }
+
+        $catalogOgImage = BASE_URL . '/assets/img/logo.webp';
+        $prodUploadDir = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__)) . '/uploads/products/';
+        foreach ($result['items'] as $itemProd) {
+            $candImg = trim((string)($itemProd['image'] ?? ''));
+            if ($candImg !== '' && file_exists($prodUploadDir . $candImg)) {
+                $catalogOgImage = BASE_URL . '/uploads/products/' . rawurlencode($candImg);
+                break;
+            }
         }
 
         $suggestionOld   = (string)($_SESSION['_suggestion_old'] ?? '');
@@ -118,6 +147,10 @@ class ProductController extends Controller
             'pageTitle'        => $pageTitle,
             'metaDescription'  => $metaDescription,
             'canonicalUrl'     => $canonicalUrl,
+            'hreflangUrls'     => $hreflangUrls,
+            'robotsMeta'       => $robotsMeta,
+            'ogImage'          => $catalogOgImage,
+            'structuredData'   => [Seo::buildBreadcrumbSchema($breadcrumbs)],
             'categories'       => $categories,
             'selectedCategory' => $selectedCategory,
             'products'         => $result['items'],
@@ -155,13 +188,29 @@ class ProductController extends Controller
             return;
         }
 
-        $metaDescription = !empty($product['description'])
-            ? mb_strimwidth(strip_tags($product['description']), 0, 155, '...')
-            : ($product['nom'] . ' — Pâtisserie artisanale faite maison chez ' . APP_NAME . '. Ingrédients nobles et tradition.');
+        $metaDescription = !empty($product['meta_description'])
+            ? (string)$product['meta_description']
+            : (!empty($product['description'])
+                ? mb_strimwidth(strip_tags($product['description']), 0, 155, '...')
+                : ($product['nom'] . ' — ' . APP_NAME));
 
-        $canonicalUrl = !empty($product['slug'])
-            ? BASE_URL . '/products/detail?slug=' . urlencode($product['slug'])
-            : BASE_URL . '/products/detail?id=' . (int)$product['product_id'];
+        $canonicalPath = !empty($product['slug'])
+            ? '/products/detail?slug=' . urlencode($product['slug'])
+            : '/products/detail?id=' . (int)$product['product_id'];
+        $canonicalUrl = Lang::url($canonicalPath);
+
+        $savedLocale = Lang::current();
+        $hreflangUrls = [];
+        foreach (Lang::SUPPORTED_LOCALES as $loc) {
+            Lang::setCurrent($loc);
+            $locProd = $this->productModel->getById((int)$product['product_id']);
+            $locPath = ($locProd && !empty($locProd['slug']))
+                ? '/products/detail?slug=' . urlencode($locProd['slug'])
+                : '/products/detail?id=' . (int)$product['product_id'];
+            $hreflangUrls[$loc] = Lang::url($locPath, $loc, true);
+        }
+        Lang::setCurrent($savedLocale);
+        $hreflangUrls['x-default'] = $hreflangUrls[Lang::DEFAULT_LOCALE] ?? $canonicalUrl;
 
         $ogImage = '';
         $prodUploadDir = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__)) . '/uploads/products/';
@@ -173,12 +222,37 @@ class ProductController extends Controller
             }
         }
 
+        $breadcrumbs = [
+            ['name' => __('nav.home'), 'url' => Lang::url('/')],
+            ['name' => __('nav.products'), 'url' => Lang::url('/products')],
+        ];
+        if (!empty($product['category_slug']) && !empty($product['category_name'])) {
+            $breadcrumbs[] = [
+                'name' => $product['category_name'],
+                'url'  => Lang::url('/products?category=' . urlencode($product['category_slug'])),
+            ];
+        }
+        $breadcrumbs[] = ['name' => $product['nom'], 'url' => $canonicalUrl];
+
         $this->render('frontoffice/products/detail', [
-            'pageTitle'       => $product['nom'] . ' | ' . APP_NAME,
+            'pageTitle'       => !empty($product['seo_title']) ? $product['seo_title'] : ($product['nom'] . ' | ' . APP_NAME),
             'metaDescription' => $metaDescription,
             'canonicalUrl'    => $canonicalUrl,
+            'hreflangUrls'    => $hreflangUrls,
             'ogType'          => 'product',
             'ogImage'         => $ogImage,
+            'structuredData'  => [
+                Seo::buildBreadcrumbSchema($breadcrumbs),
+                Seo::buildProductSchema(
+                    (string)$product['nom'],
+                    $canonicalUrl,
+                    (string)$product['prix'],
+                    (int)($product['disponible'] ?? 0) === 1,
+                    (string)($product['description'] ?? ''),
+                    $ogImage,
+                    (string)($product['category_name'] ?? '')
+                ),
+            ],
             'product'         => $product,
         ], 'front');
     }

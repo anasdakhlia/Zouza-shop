@@ -7,54 +7,51 @@ $preselectPiece = $preselectPiece ?? null;
     <!-- En-tête de la page -->
     <div class="text-center mb-5">
         <span class="badge badge-caramel px-3 py-2 rounded-pill small mb-2 d-inline-block">
-            &#127856; Haute Pâtisserie Tunisienne &bull; Sweet Zouzza By Cyrine
+            &#127856; <?= e(__('boxes.hero_badge')) ?>
         </span>
-        <h1 class="display-5 fw-bold text-dark mb-3">Nos Coffrets de Zouzza</h1>
+        <h1 class="display-5 fw-bold text-dark mb-3"><?= e(__('boxes.title')) ?></h1>
         <p class="lead text-muted mx-auto" style="max-width: 720px;">
-            Dégustez nos assortiments signatures prêts à offrir imaginés par nos maîtres pâtissiers, ou composez votre boîte sur-mesure pièce par pièce dans notre atelier de confection.
+            <?= e(__('boxes.subtitle')) ?>
         </p>
 
         <!-- Sélecteur rapide de section -->
         <div class="d-inline-flex flex-wrap justify-content-center gap-2 p-2 bg-white rounded-pill shadow-sm border border-zouza mt-2">
             <a href="#predefined-boxes" class="btn btn-sm btn-zouza px-3 py-2 rounded-pill">
-                Coffrets Prêts à Offrir (<?= count($predefinedBoxes) ?>)
+                <?= e(__('boxes.tab_predefined', ['count' => count($predefinedBoxes)])) ?>
             </a>
             <a href="#custom-boxes" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill">
-                Atelier Sur-Mesure (<?= count($boxes) ?> formats)
+                <?= e(__('boxes.tab_custom', ['count' => count($boxes)])) ?>
             </a>
         </div>
     </div>
 
-    <!-- ========================================================
-         1. SECTION : COFFRETS PRÉDÉFINIS (PRÊTS À OFFRIR)
-         ======================================================== -->
+    <!-- 1. SECTION : COFFRETS PRÉDÉFINIS -->
     <section id="predefined-boxes" class="mb-5 pt-3">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2 border-bottom pb-3">
             <div>
                 <span class="badge badge-gold px-3 py-1 rounded-pill small mb-1 d-inline-block">
-                    Sélections du Chef
+                    <?= e(__('boxes.chef_badge')) ?>
                 </span>
-                <h2 class="h3 fw-bold text-dark mb-1">Nos Coffrets Signatures Prédéfinis</h2>
-                <p class="text-muted small mb-0">Des recettes équilibrées confectionnées avec soin, prêtes à être commandées et savourées.</p>
+                <h2 class="h3 fw-bold text-dark mb-1"><?= e(__('boxes.predefined_heading')) ?></h2>
+                <p class="text-muted small mb-0"><?= e(__('boxes.predefined_sub')) ?></p>
             </div>
-            <a href="<?= BASE_URL ?>/predefined-boxes" class="text-decoration-none small fw-semibold text-zouza">
-                Voir toute la collection &rarr;
+            <a href="<?= e(Lang::url('/predefined-boxes')) ?>" class="text-decoration-none small fw-semibold text-zouza">
+                <?= e(__('boxes.see_all_collection')) ?> &rarr;
             </a>
         </div>
 
         <?php if (empty($predefinedBoxes)): ?>
-            <!-- État vide élégant -->
             <div class="row justify-content-center">
                 <div class="col-md-9 text-center py-4">
                     <div class="card shadow-sm border-0 p-5 rounded-4 bg-white card-zouza">
                         <span class="fs-1 d-block mb-3" aria-hidden="true">&#127873;</span>
-                        <h3 class="h4 text-dark fw-bold mb-2">Nos coffrets signatures sont en cours de confection</h3>
+                        <h3 class="h4 text-dark fw-bold mb-2"><?= e(__('boxes.empty_predefined_title')) ?></h3>
                         <p class="text-muted mb-4 mx-auto" style="max-width: 520px;">
-                            Nos maîtres pâtissiers préparent actuellement de nouveaux assortiments d'exception. En attendant, composez votre propre boîte avec vos parfums préférés dans notre atelier sur-mesure !
+                            <?= e(__('boxes.empty_predefined_desc')) ?>
                         </p>
                         <div>
                             <a href="#custom-boxes" class="btn btn-zouza px-4 py-2">
-                                &#127852; Composer un coffret sur-mesure &rarr;
+                                &#127852; <?= e(__('boxes.compose_custom_btn')) ?> &rarr;
                             </a>
                         </div>
                     </div>
@@ -65,26 +62,24 @@ $preselectPiece = $preselectPiece ?? null;
                 <?php foreach ($predefinedBoxes as $pb): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 card-zouza card-hover overflow-hidden d-flex flex-column bg-white">
-                            <!-- Visuel / Carrousel multi-photos du coffret -->
                             <?php
                             $carouselId = 'pb-index-carousel-' . (int)$pb['predefined_box_id'];
                             $carouselImages = !empty($pb['all_images'])
                                 ? $pb['all_images']
                                 : array_values(array_filter([$pb['image'] ?? null, $pb['box_image'] ?? null, $pb['box_image_2'] ?? null]));
-                            $carouselAlt = 'Coffret prédéfini ' . $pb['nom'];
-                            $carouselTitle = $pb['nom'] . ' (' . (int)$pb['box_capacite'] . ' pièces)';
+                            $carouselAlt = !empty($pb['alt_text']) ? $pb['alt_text'] : $pb['nom'];
+                            $carouselTitle = $pb['nom'] . ' (' . (int)$pb['box_capacite'] . ' ' . __('common.pieces') . ')';
                             $carouselFallbackIcon = '&#127873;';
-                            $carouselFallbackLabel = 'Sélection Signature';
-                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">' . (int)$pb['box_capacite'] . ' pièces</span>';
+                            $carouselFallbackLabel = __('common.signature_selection');
+                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">' . (int)$pb['box_capacite'] . ' ' . e(__('common.pieces')) . '</span>';
                             $carouselHeight = '220px';
                             include __DIR__ . '/_box_carousel.php';
                             ?>
 
-                            <!-- Corps de la carte -->
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex align-items-center gap-2 mb-2">
                                     <span class="badge bg-light text-muted border small">
-                                        Format : <?= e($pb['box_nom']) ?>
+                                        <?= e(__('boxes.format_prefix')) ?> <?= e($pb['box_nom']) ?> (+<?= Money::format((string)($pb['box_prix'] ?? '0.000')) ?>)
                                     </span>
                                 </div>
 
@@ -96,10 +91,9 @@ $preselectPiece = $preselectPiece ?? null;
                                     </p>
                                 <?php endif; ?>
 
-                                <!-- Composition détaillée des pièces -->
                                 <div class="p-3 bg-light rounded-3 border mb-3 flex-grow-1">
                                     <div class="small fw-bold text-dark mb-2 d-flex align-items-center gap-1">
-                                        <span>&#129367;</span> Assortiment inclus :
+                                        <span>&#129367;</span> <?= e(__('boxes.assortment_included')) ?>
                                     </div>
                                     <?php if (!empty($pb['items'])): ?>
                                         <ul class="list-unstyled mb-0 small">
@@ -110,7 +104,7 @@ $preselectPiece = $preselectPiece ?? null;
                                                         <?= e($item['product_nom']) ?>
                                                     </span>
                                                     <span class="text-muted text-xs">
-                                                        <?= Money::format((string)$item['product_prix']) ?> / pc
+                                                        <?= Money::format((string)$item['product_prix']) ?> <?= e(__('common.per_piece_short')) ?>
                                                     </span>
                                                 </li>
                                             <?php endforeach; ?>
@@ -118,26 +112,24 @@ $preselectPiece = $preselectPiece ?? null;
                                     <?php endif; ?>
                                 </div>
 
-                                <!-- Prix & Informations -->
                                 <div class="pt-3 border-top mt-auto">
                                     <div class="d-flex align-items-baseline justify-content-between mb-2">
-                                        <span class="text-muted small">Prix total du coffret :</span>
+                                        <span class="text-muted small"><?= e(__('boxes.total_box_price')) ?></span>
                                         <span class="h4 fw-bold price-tag mb-0">
                                             <?= Money::format((string)$pb['prix_total']) ?>
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between text-muted text-xs" style="font-size: 0.78rem;">
-                                        <span class="text-success">&#10003; Prêt à déguster</span>
-                                        <span>Sans supplément packaging</span>
+                                        <span class="text-success">&#10003; <?= e(__('boxes.ready_to_taste')) ?></span>
+                                        <span><?= e(__('boxes.box_included')) ?> <?= Money::format((string)($pb['box_prix'] ?? '0.000')) ?></span>
                                     </div>
 
-                                    <!-- Formulaire d'ajout au panier -->
-                                    <form method="POST" action="<?= BASE_URL ?>/cart/add-predefined-box" class="mt-3">
+                                    <form method="POST" action="<?= e(Lang::url('/cart/add-predefined-box')) ?>" class="mt-3">
                                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                         <input type="hidden" name="predefined_box_id" value="<?= (int)$pb['predefined_box_id'] ?>">
                                         <div class="d-flex align-items-center gap-2">
                                             <div class="input-group input-group-sm" style="width: 80px;">
-                                                <label class="visually-hidden" for="pb_qty_<?= (int)$pb['predefined_box_id'] ?>">Quantité</label>
+                                                <label class="visually-hidden" for="pb_qty_<?= (int)$pb['predefined_box_id'] ?>"><?= e(__('common.quantity')) ?></label>
                                                 <input type="number"
                                                        id="pb_qty_<?= (int)$pb['predefined_box_id'] ?>"
                                                        name="quantity"
@@ -148,7 +140,7 @@ $preselectPiece = $preselectPiece ?? null;
                                                        required>
                                             </div>
                                             <button type="submit" class="btn btn-zouza btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-2 py-2">
-                                                <span>&#128722;</span> Ajouter au panier
+                                                <span>&#128722;</span> <?= e(__('common.add_to_cart')) ?>
                                             </button>
                                         </div>
                                     </form>
@@ -161,17 +153,15 @@ $preselectPiece = $preselectPiece ?? null;
         <?php endif; ?>
     </section>
 
-    <!-- ========================================================
-         2. SECTION : COFFRETS PERSONNALISABLES (ATELIER SUR-MESURE)
-         ======================================================== -->
+    <!-- 2. SECTION : COFFRETS PERSONNALISABLES -->
     <section id="custom-boxes" class="pt-4">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2 border-bottom pb-3">
             <div>
                 <span class="badge badge-caramel px-3 py-1 rounded-pill small mb-1 d-inline-block">
-                    &#127852; Atelier Sur-Mesure
+                    &#127852; <?= e(__('home.card2_badge')) ?>
                 </span>
-                <h2 class="h3 fw-bold text-dark mb-1">Nos Formats de Boîtes à Personnaliser</h2>
-                <p class="text-muted small mb-0">Choisissez un gabarit de boîte et garnissez chaque pièce selon vos goûts parfum par parfum.</p>
+                <h2 class="h3 fw-bold text-dark mb-1"><?= e(__('boxes.custom_heading')) ?></h2>
+                <p class="text-muted small mb-0"><?= e(__('boxes.custom_sub')) ?></p>
             </div>
         </div>
 
@@ -180,8 +170,8 @@ $preselectPiece = $preselectPiece ?? null;
                 <div class="d-flex align-items-center gap-2">
                     <span class="fs-4">&#127852;</span>
                     <div>
-                        <strong class="text-dark">Pièce présélectionnée : <?= e($preselectPiece['nom']) ?> (<?= Money::format((string)$preselectPiece['prix']) ?> / pièce)</strong>
-                        <div class="small text-muted">Choisissez un format de boîte ci-dessous pour démarrer votre composition avec cette pièce.</div>
+                        <strong class="text-dark"><?= e(__('boxes.preselected_piece', ['name' => $preselectPiece['nom'], 'price' => Money::format((string)$preselectPiece['prix'])])) ?></strong>
+                        <div class="small text-muted"><?= e(__('boxes.preselected_piece_sub')) ?></div>
                     </div>
                 </div>
             </div>
@@ -193,35 +183,33 @@ $preselectPiece = $preselectPiece ?? null;
                 <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="badge bg-zouza rounded-circle px-2 py-1">1</span>
-                        <strong class="text-dark small">Choisissez le format</strong>
+                        <strong class="text-dark small"><?= e(__('boxes.step1_title')) ?></strong>
                     </div>
                     <?php
                     $capList = array_map(static fn(array $bx): int => (int)$bx['capacite'], $boxes);
                     $capSummaryText = !empty($capList)
-                        ? (count($capList) > 1
-                            ? implode(', ', array_slice($capList, 0, -1)) . ' ou ' . end($capList) . ' pièces'
-                            : $capList[0] . ' pièces')
-                        : '10 à 49 pièces';
+                        ? implode(', ', $capList) . ' ' . __('common.pieces')
+                        : '10 - 49 ' . __('common.pieces');
                     ?>
-                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Sélectionnez la boîte adaptée à votre gourmandise (<?= e($capSummaryText) ?>).</p>
+                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;"><?= e(__('boxes.step1_desc', ['caps' => $capSummaryText])) ?></p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="badge bg-zouza rounded-circle px-2 py-1">2</span>
-                        <strong class="text-dark small">Garnissez vos parfums</strong>
+                        <strong class="text-dark small"><?= e(__('boxes.step2_title')) ?></strong>
                     </div>
-                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Répartissez librement vos saveurs préférées à la pièce près.</p>
+                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;"><?= e(__('boxes.step2_desc')) ?></p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card border-0 bg-white border border-zouza rounded-4 p-3 h-100 shadow-sm">
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="badge bg-zouza rounded-circle px-2 py-1">3</span>
-                        <strong class="text-dark small">Dégustez la fraîcheur</strong>
+                        <strong class="text-dark small"><?= e(__('boxes.step3_title')) ?></strong>
                     </div>
-                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;">Votre coffret est préparé artisanalement à la commande.</p>
+                    <p class="text-muted text-xs mb-0" style="font-size: 0.8rem;"><?= e(__('boxes.step3_desc')) ?></p>
                 </div>
             </div>
         </div>
@@ -231,11 +219,11 @@ $preselectPiece = $preselectPiece ?? null;
                 <div class="col-md-8 text-center py-5">
                     <div class="card shadow-sm border-0 p-5 rounded-4 bg-white">
                         <span class="fs-1 d-block mb-3" aria-hidden="true">&#128230;</span>
-                        <h3 class="h4 text-dark fw-bold mb-2">Aucun format de boîte disponible pour le moment</h3>
-                        <p class="text-muted mb-4">Nos maîtres pâtissiers préparent de nouveaux formats. En attendant, découvrez notre catalogue de délices prêts à déguster.</p>
+                        <h3 class="h4 text-dark fw-bold mb-2"><?= e(__('boxes.empty_boxes_title')) ?></h3>
+                        <p class="text-muted mb-4"><?= e(__('boxes.empty_boxes_desc')) ?></p>
                         <div>
-                            <a href="<?= BASE_URL ?>/products" class="btn btn-zouza px-4 py-2">
-                                Parcourir nos Zouzzas &rarr;
+                            <a href="<?= e(Lang::url('/products')) ?>" class="btn btn-zouza px-4 py-2">
+                                <?= e(__('boxes.browse_zouzzas')) ?> &rarr;
                             </a>
                         </div>
                     </div>
@@ -246,40 +234,38 @@ $preselectPiece = $preselectPiece ?? null;
                 <?php foreach ($boxes as $box): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 card-zouza card-hover overflow-hidden d-flex flex-column bg-white">
-                            <!-- Visuel / Carrousel 2 photos du format de coffret -->
                             <?php
                             $carouselId = 'box-index-carousel-' . (int)$box['box_id'];
                             $carouselImages = array_values(array_filter([$box['image'] ?? null, $box['image_2'] ?? null]));
-                            $carouselAlt = 'Format de coffret ' . $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces)';
-                            $carouselTitle = $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces)';
+                            $carouselAlt = !empty($box['alt_text']) ? $box['alt_text'] : ($box['nom'] . ' (' . (int)$box['capacite'] . ' ' . __('common.pieces') . ')');
+                            $carouselTitle = $box['nom'] . ' (' . (int)$box['capacite'] . ' ' . __('common.pieces') . ')';
                             $carouselFallbackIcon = '&#127852;';
-                            $carouselFallbackLabel = 'Coffret Artisanal';
-                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">&#127852; ' . (int)$box['capacite'] . ' pièces</span>';
+                            $carouselFallbackLabel = __('common.artisanal_box');
+                            $carouselBadgeHtml = '<span class="position-absolute top-0 end-0 m-3 badge badge-zouza fs-6 px-3 py-2 rounded-pill shadow-sm" style="z-index: 3;">&#127852; ' . (int)$box['capacite'] . ' ' . e(__('common.pieces')) . '</span>';
                             $carouselHeight = '220px';
                             include __DIR__ . '/_box_carousel.php';
                             ?>
 
-                            <!-- Corps de la carte -->
                             <div class="card-body p-4 d-flex flex-column">
                                 <h3 class="h5 fw-bold text-dark mb-2"><?= e($box['nom']) ?></h3>
                                 <p class="text-muted small mb-4 flex-grow-1">
-                                    <?= !empty($box['description']) ? e($box['description']) : 'Garnissez ce coffret avec l\'assortiment de vos parfums de Zouza favoris.' ?>
+                                    <?= !empty($box['description']) ? e($box['description']) : e(__('boxes.custom_sub')) ?>
                                 </p>
 
-                                <!-- Caractéristiques & CTA -->
                                 <div class="pt-3 border-top mt-auto">
-                                    <div class="d-flex align-items-center justify-content-between mb-3 text-muted small">
-                                        <span>&#10003; Choix libre des saveurs</span>
-                                        <span class="text-success fw-semibold">Zéro supplément boîte</span>
+                                    <div class="d-flex align-items-center justify-content-between mb-3 small">
+                                        <span class="text-muted">&#10003; <?= e(__('boxes.free_flavor_choice')) ?></span>
+                                        <span class="fw-bold price-tag"><?= e(__('boxes.box_price_label')) ?> <?= Money::format((string)($box['prix'] ?? '0.000')) ?></span>
                                     </div>
                                     <?php
-                                    $configureUrl = BASE_URL . '/boxes/configure?id=' . (int)$box['box_id'];
+                                    $configurePath = '/boxes/configure?id=' . (int)$box['box_id'];
                                     if (!empty($preselectPiece['product_id'])) {
-                                        $configureUrl .= '&preselect_piece=' . (int)$preselectPiece['product_id'];
+                                        $configurePath .= '&preselect_piece=' . (int)$preselectPiece['product_id'];
                                     }
+                                    $configureUrl = Lang::url($configurePath);
                                     ?>
-                                    <a href="<?= $configureUrl ?>" class="btn btn-zouza w-100 py-2 fw-semibold shadow-sm" aria-label="Personnaliser le coffret <?= e($box['nom']) ?>">
-                                        Personnaliser ce coffret &rarr;
+                                    <a href="<?= e($configureUrl) ?>" class="btn btn-zouza w-100 py-2 fw-semibold shadow-sm" aria-label="<?= e(__('boxes.customize_btn') . ' ' . $box['nom']) ?>">
+                                        <?= e(__('boxes.customize_btn')) ?> &rarr;
                                     </a>
                                 </div>
                             </div>

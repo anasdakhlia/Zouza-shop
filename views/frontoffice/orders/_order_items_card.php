@@ -74,6 +74,11 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
+                        <?php if (Money::decimalToMillimes((string)($item['box_prix'] ?? '0.000')) > 0): ?>
+                            <span class="text-muted small d-block">
+                                Prix du format / boîte : <?= Money::format((string)$item['box_prix']) ?>
+                            </span>
+                        <?php endif; ?>
                         <span class="text-muted small">
                             <?= (int)$item['quantite'] ?> &times; <?= Money::format((string)($item['prix_unitaire'] ?? '0.000')) ?>
                         </span>
@@ -116,6 +121,11 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
+                        <?php if (Money::decimalToMillimes((string)($item['box_prix'] ?? '0.000')) > 0): ?>
+                            <span class="text-muted small d-block">
+                                Prix du format / boîte : <?= Money::format((string)$item['box_prix']) ?>
+                            </span>
+                        <?php endif; ?>
                         <span class="text-muted small">
                             <?= (int)$item['quantite'] ?> &times; <?= Money::format((string)($item['prix_unitaire'] ?? '0.000')) ?>
                         </span>
@@ -143,6 +153,11 @@ $resolveSafeThumb = static function (?string $filename, string $folder): ?string
 
                     <div class="flex-grow-1" style="min-width: 0;">
                         <div class="fw-semibold text-dark small mb-0"><?= e($item['product_nom'] ?? 'Produit archivé') ?></div>
+                        <?php if (Money::decimalToMillimes((string)($item['box_prix'] ?? '0.000')) > 0): ?>
+                            <span class="text-muted small d-block">
+                                Prix du format / boîte : <?= Money::format((string)$item['box_prix']) ?>
+                            </span>
+                        <?php endif; ?>
                         <span class="text-muted small">
                             <?= (int)$item['quantite'] ?> &times; <?= Money::format((string)($item['prix_unitaire'] ?? '0.000')) ?>
                         </span>

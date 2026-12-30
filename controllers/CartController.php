@@ -32,7 +32,8 @@ class CartController extends Controller
         $summary = $this->cartModel->getSummary();
 
         $this->render('frontoffice/cart/index', [
-            'pageTitle'   => 'Mon Panier Gourmand | ' . APP_NAME,
+            'pageTitle'   => __('cart.title') . ' | ' . APP_NAME,
+            'robotsMeta'  => 'noindex, nofollow',
             'items'       => $items,
             'subtotal'    => $summary['subtotal_decimal'],
             'serviceFee'  => $summary['service_fee_decimal'],

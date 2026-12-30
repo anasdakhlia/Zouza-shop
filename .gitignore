@@ -15,6 +15,7 @@ $RECYCLE.BIN/
 
 # Editor & IDE directories
 .vscode/
+.atom8n/
 .idea/
 *.sublime-project
 *.sublime-workspace

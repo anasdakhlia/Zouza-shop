@@ -28,6 +28,8 @@ abstract class Controller
             'flashSuccess' => Session::getFlash('success'),
             'flashError'   => Session::getFlash('error'),
             'flashInfo'    => Session::getFlash('info'),
+            'currentLang'  => class_exists('Lang') ? Lang::current() : 'fr',
+            'isRtl'        => class_exists('Lang') ? Lang::isRtl() : false,
         ];
 
         // Configuration WhatsApp injectée côté contrôleur pour les vues Front Office (strict MVC)
@@ -157,7 +159,16 @@ abstract class Controller
     protected function redirect(string $path): void
     {
         if (!str_starts_with($path, 'http://') && !str_starts_with($path, 'https://')) {
-            $path = BASE_URL . '/' . ltrim($path, '/');
+            $clean = '/' . ltrim($path, '/');
+            $skipLangPrefix = str_starts_with($clean, '/admin')
+                || str_starts_with($clean, '/login')
+                || str_starts_with($clean, '/logout')
+                || str_starts_with($clean, '/webhooks');
+            if (!$skipLangPrefix && class_exists('Lang')) {
+                $path = Lang::url($clean);
+            } else {
+                $path = BASE_URL . $clean;
+            }
         }
 
         header("Location: {$path}");

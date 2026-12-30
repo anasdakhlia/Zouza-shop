@@ -17,14 +17,22 @@ class Category extends Model
      */
     public function getAll(): array
     {
-        $sql = "SELECT c.category_id, c.nom, c.slug, c.description, c.created_at,
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT c.category_id,
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS nom,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS slug,
+                       COALESCE(NULLIF(ct.description, ''), c.description) AS description,
+                       ct.seo_title, ct.meta_description,
+                       c.created_at,
                        COUNT(p.product_id) AS total_products
                 FROM categories c
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale
                 LEFT JOIN products p ON c.category_id = p.category_id
                 GROUP BY c.category_id
-                ORDER BY c.nom ASC";
+                ORDER BY nom ASC";
 
-        $stmt = $this->db->query($sql);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':locale' => $locale]);
         return $stmt->fetchAll();
     }
 
@@ -36,13 +44,20 @@ class Category extends Model
      */
     public function getById(int $categoryId): ?array
     {
-        $sql = "SELECT category_id, nom, slug, description, created_at
-                FROM categories
-                WHERE category_id = :id
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT c.category_id,
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS nom,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS slug,
+                       COALESCE(NULLIF(ct.description, ''), c.description) AS description,
+                       ct.seo_title, ct.meta_description,
+                       c.created_at
+                FROM categories c
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale
+                WHERE c.category_id = :id
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $categoryId]);
+        $stmt->execute([':id' => $categoryId, ':locale' => $locale]);
 
         $category = $stmt->fetch();
         return $category ?: null;
@@ -56,13 +71,21 @@ class Category extends Model
      */
     public function getBySlug(string $slug): ?array
     {
-        $sql = "SELECT category_id, nom, slug, description, created_at
-                FROM categories
-                WHERE slug = :slug
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT c.category_id,
+                       COALESCE(NULLIF(ct.nom, ''), c.nom) AS nom,
+                       COALESCE(NULLIF(ct.slug, ''), c.slug) AS slug,
+                       COALESCE(NULLIF(ct.description, ''), c.description) AS description,
+                       ct.seo_title, ct.meta_description,
+                       c.created_at
+                FROM categories c
+                LEFT JOIN category_translations ct ON ct.category_id = c.category_id AND ct.locale = :locale
+                WHERE ct.slug = :slug_loc OR c.slug = :slug_base
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':slug' => trim($slug)]);
+        $cleanSlug = trim($slug);
+        $stmt->execute([':slug_loc' => $cleanSlug, ':slug_base' => $cleanSlug, ':locale' => $locale]);
 
         $category = $stmt->fetch();
         return $category ?: null;

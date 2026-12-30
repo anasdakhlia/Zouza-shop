@@ -34,11 +34,20 @@ class AboutController extends Controller
         $suggestionError = (string)($_SESSION['_suggestion_error'] ?? '');
         unset($_SESSION['_suggestion_old'], $_SESSION['_suggestion_error']);
 
+        $aboutUrl = Lang::url('/about');
         $this->render('frontoffice/about', [
-            'pageTitle'       => 'À propos & Atelier — ' . ($atelier['nom_atelier'] ?? APP_NAME),
-            'metaDescription' => mb_strimwidth((string)($atelier['histoire'] ?? APP_TAGLINE), 0, 155, '...'),
-            'canonicalUrl'    => BASE_URL . '/about',
+            'pageTitle'       => __('about.seo_prefix') . ' — ' . ($atelier['nom_atelier'] ?? APP_NAME),
+            'metaDescription' => mb_strimwidth((string)($atelier['histoire'] ?? __('site.default_meta')), 0, 155, '...'),
+            'canonicalUrl'    => $aboutUrl,
+            'hreflangUrls'    => Lang::buildHreflangMap('/about'),
             'ogImage'         => $ogImage,
+            'structuredData'  => [
+                Seo::buildBakerySchema($atelier, $ogImage),
+                Seo::buildBreadcrumbSchema([
+                    ['name' => __('nav.home'), 'url' => Lang::url('/')],
+                    ['name' => __('nav.about'), 'url' => $aboutUrl],
+                ]),
+            ],
             'atelier'         => $atelier,
             'suggestionOld'   => $suggestionOld,
             'suggestionError' => $suggestionError,

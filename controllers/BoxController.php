@@ -52,13 +52,25 @@ class BoxController extends Controller
             }
         }
 
+        $boxesUrl = Lang::url('/boxes');
+        $boxOgImage = $this->resolveFirstBoxOgImage($predefinedBoxes, $boxes);
+        $structuredData = [
+            Seo::buildBreadcrumbSchema([
+                ['name' => __('nav.home'), 'url' => Lang::url('/')],
+                ['name' => __('nav.boxes'), 'url' => $boxesUrl],
+            ]),
+        ];
+
         $this->render('frontoffice/boxes/index', [
-            'pageTitle'       => 'Nos Coffrets de Zouza — Signatures & Sur-Mesure | ' . APP_NAME,
-            'metaDescription' => 'Découvrez nos coffrets de Zouza artisanale : assortiments signatures prêts à offrir ou confection sur-mesure de votre boîte personnalisée.',
+            'pageTitle'       => __('boxes.seo_title'),
+            'metaDescription' => __('boxes.seo_desc'),
             'boxes'           => $boxes,
             'predefinedBoxes' => $predefinedBoxes,
             'preselectPiece'  => $preselectPiece,
-            'canonicalUrl'    => BASE_URL . '/boxes',
+            'canonicalUrl'    => $boxesUrl,
+            'hreflangUrls'    => Lang::buildHreflangMap('/boxes'),
+            'ogImage'         => $boxOgImage,
+            'structuredData'  => $structuredData,
         ], 'front');
     }
 
@@ -68,12 +80,35 @@ class BoxController extends Controller
     public function predefinedIndex(): void
     {
         $predefinedBoxes = $this->predefinedBoxModel->getAvailableForCatalog();
+        $predefUrl = Lang::url('/predefined-boxes');
+        $predefOgImage = $this->resolveFirstBoxOgImage($predefinedBoxes, []);
+        $structuredData = [
+            Seo::buildBreadcrumbSchema([
+                ['name' => __('nav.home'), 'url' => Lang::url('/')],
+                ['name' => __('nav.predefined'), 'url' => $predefUrl],
+            ]),
+        ];
+        foreach ($predefinedBoxes as $pb) {
+            $pbImg = !empty($pb['image']) ? BASE_URL . '/uploads/boxes/' . rawurlencode((string)$pb['image']) : $predefOgImage;
+            $structuredData[] = Seo::buildProductSchema(
+                (string)$pb['nom'],
+                $predefUrl,
+                (string)($pb['prix_total'] ?? '0.000'),
+                true,
+                (string)($pb['description'] ?? ''),
+                $pbImg,
+                __('nav.predefined')
+            );
+        }
 
         $this->render('frontoffice/boxes/predefined', [
-            'pageTitle'       => 'Nos Coffrets Prédéfinis de Zouza | ' . APP_NAME,
-            'metaDescription' => 'Commandez nos coffrets de Zouza artisanale signatures prêts à être dégustés : compositions équilibrées aux amandes, pistaches et chocolat.',
+            'pageTitle'       => __('boxes.predefined_seo_title'),
+            'metaDescription' => __('boxes.predefined_seo_desc'),
             'predefinedBoxes' => $predefinedBoxes,
-            'canonicalUrl'    => BASE_URL . '/predefined-boxes',
+            'canonicalUrl'    => $predefUrl,
+            'hreflangUrls'    => Lang::buildHreflangMap('/predefined-boxes'),
+            'ogImage'         => $predefOgImage,
+            'structuredData'  => $structuredData,
         ], 'front');
     }
 
@@ -149,9 +184,13 @@ class BoxController extends Controller
             }
         }
 
+        $configPath = '/boxes/configure?id=' . (int)$box['box_id'];
+        $configUrl = Lang::url($configPath);
+        $configOgImage = $this->resolveFirstBoxOgImage([], [$box]);
+
         $this->render('frontoffice/boxes/configure', [
-            'pageTitle'          => 'Composer votre ' . $box['nom'] . ' (' . (int)$box['capacite'] . ' pièces) | ' . APP_NAME,
-            'metaDescription'    => 'Choisissez vos pièces de Zouza artisanale pour garnir votre ' . $box['nom'] . '.',
+            'pageTitle'          => !empty($box['seo_title']) ? $box['seo_title'] : ($box['nom'] . ' (' . (int)$box['capacite'] . ') | ' . APP_NAME),
+            'metaDescription'    => !empty($box['meta_description']) ? $box['meta_description'] : (string)($box['description'] ?? __('boxes.seo_desc')),
             'box'                => $box,
             'allBoxes'           => $allBoxes,
             'pieces'             => $pieces,
@@ -159,7 +198,25 @@ class BoxController extends Controller
             'preselectPiece'     => $validPreselectPiece,
             'currentComposition' => $currentComposition,
             'editBoxKey'         => $editBoxKey,
-            'canonicalUrl'       => BASE_URL . '/boxes/configure?id=' . (int)$box['box_id'],
+            'canonicalUrl'       => $configUrl,
+            'hreflangUrls'       => Lang::buildHreflangMap($configPath),
+            'ogImage'            => $configOgImage,
+            'structuredData'     => [
+                Seo::buildBreadcrumbSchema([
+                    ['name' => __('nav.home'), 'url' => Lang::url('/')],
+                    ['name' => __('nav.boxes'), 'url' => Lang::url('/boxes')],
+                    ['name' => $box['nom'], 'url' => $configUrl],
+                ]),
+                Seo::buildProductSchema(
+                    (string)$box['nom'],
+                    $configUrl,
+                    (string)($box['prix'] ?? '0.000'),
+                    true,
+                    (string)($box['description'] ?? ''),
+                    $configOgImage,
+                    __('nav.boxes')
+                ),
+            ],
         ], 'front');
     }
 
@@ -294,7 +351,10 @@ class BoxController extends Controller
             ];
         }
 
-        $totalPriceDecimal = Money::millimesToDecimal($totalMillimes);
+        $boxPriceDecimal   = Money::millimesToDecimal(max(0, Money::decimalToMillimes((string)($box['prix'] ?? '0.000'))));
+        $boxPriceMillimes  = Money::decimalToMillimes($boxPriceDecimal);
+        $piecesTotalDec    = Money::millimesToDecimal($totalMillimes);
+        $totalPriceDecimal = Money::millimesToDecimal($totalMillimes + $boxPriceMillimes);
 
         // 5. Normalisation de la composition pour la session
         $normalizedComposition = [
@@ -302,6 +362,8 @@ class BoxController extends Controller
             'box_nom'         => $box['nom'],
             'box_slug'        => $box['slug'] ?? '',
             'box_capacite'    => $requiredCapacity,
+            'box_prix'        => $boxPriceDecimal,
+            'prix_pieces'     => $piecesTotalDec,
             'box_image'       => $box['image'],
             'pieces'          => $detailedPieces,
             'flavors'         => $detailedPieces,
@@ -329,6 +391,21 @@ class BoxController extends Controller
         $formattedPrice = Money::format($totalPriceDecimal);
         Session::setFlash('success', "Votre composition pour le coffret '{$box['nom']}' ({$totalPieces} pièces — {$formattedPrice}) a été validée avec succès !");
         $this->redirect('/boxes/configure?id=' . $boxId);
+    }
+
+    /**
+     * Retourne la première image WebP/photo disponible pour Open Graph sur les pages coffrets
+     */
+    private function resolveFirstBoxOgImage(array $predefinedBoxes, array $boxes): string
+    {
+        $boxUploadDir = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__)) . '/uploads/boxes/';
+        foreach (array_merge($predefinedBoxes, $boxes) as $entry) {
+            $img = trim((string)($entry['image'] ?? ''));
+            if ($img !== '' && file_exists($boxUploadDir . $img)) {
+                return BASE_URL . '/uploads/boxes/' . rawurlencode($img);
+            }
+        }
+        return BASE_URL . '/assets/img/logo.webp';
     }
 }
 

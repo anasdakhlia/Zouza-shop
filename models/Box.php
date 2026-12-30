@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/../core/Model.php';
+require_once __DIR__ . '/../core/Money.php';
 
 class Box extends Model
 {
@@ -17,7 +18,7 @@ class Box extends Model
      */
     public function getAll(): array
     {
-        $sql = "SELECT b.box_id, b.nom, b.slug, b.description, b.capacite,
+        $sql = "SELECT b.box_id, b.nom, b.slug, b.description, b.capacite, b.prix,
                        b.image, b.image_2, b.actif, b.created_at, b.updated_at,
                        COUNT(oi.order_item_id) AS total_orders_count
                 FROM boxes b
@@ -36,12 +37,20 @@ class Box extends Model
      */
     public function getActive(): array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at
-                FROM boxes
-                WHERE actif = 1
-                ORDER BY capacite ASC, nom ASC";
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT b.box_id,
+                       COALESCE(NULLIF(bt.nom, ''), b.nom) AS nom,
+                       COALESCE(NULLIF(bt.slug, ''), b.slug) AS slug,
+                       COALESCE(NULLIF(bt.description, ''), b.description) AS description,
+                       bt.seo_title, bt.meta_description, bt.alt_text,
+                       b.capacite, b.prix, b.image, b.image_2, b.actif, b.created_at
+                FROM boxes b
+                LEFT JOIN box_translations bt ON bt.box_id = b.box_id AND bt.locale = :locale
+                WHERE b.actif = 1
+                ORDER BY b.capacite ASC, nom ASC";
 
-        $stmt = $this->db->query($sql);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':locale' => $locale]);
         return $stmt->fetchAll();
     }
 
@@ -53,13 +62,20 @@ class Box extends Model
      */
     public function getById(int $boxId): ?array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at, updated_at
-                FROM boxes
-                WHERE box_id = :id
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT b.box_id,
+                       COALESCE(NULLIF(bt.nom, ''), b.nom) AS nom,
+                       COALESCE(NULLIF(bt.slug, ''), b.slug) AS slug,
+                       COALESCE(NULLIF(bt.description, ''), b.description) AS description,
+                       bt.seo_title, bt.meta_description, bt.alt_text,
+                       b.capacite, b.prix, b.image, b.image_2, b.actif, b.created_at, b.updated_at
+                FROM boxes b
+                LEFT JOIN box_translations bt ON bt.box_id = b.box_id AND bt.locale = :locale
+                WHERE b.box_id = :id
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $boxId]);
+        $stmt->execute([':id' => $boxId, ':locale' => $locale]);
 
         $box = $stmt->fetch();
         return $box ?: null;
@@ -73,13 +89,21 @@ class Box extends Model
      */
     public function getBySlug(string $slug): ?array
     {
-        $sql = "SELECT box_id, nom, slug, description, capacite, image, image_2, actif, created_at, updated_at
-                FROM boxes
-                WHERE slug = :slug
+        $locale = class_exists('Lang') ? Lang::current() : 'fr';
+        $sql = "SELECT b.box_id,
+                       COALESCE(NULLIF(bt.nom, ''), b.nom) AS nom,
+                       COALESCE(NULLIF(bt.slug, ''), b.slug) AS slug,
+                       COALESCE(NULLIF(bt.description, ''), b.description) AS description,
+                       bt.seo_title, bt.meta_description, bt.alt_text,
+                       b.capacite, b.prix, b.image, b.image_2, b.actif, b.created_at, b.updated_at
+                FROM boxes b
+                LEFT JOIN box_translations bt ON bt.box_id = b.box_id AND bt.locale = :locale
+                WHERE bt.slug = :slug_loc OR b.slug = :slug_base
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':slug' => trim($slug)]);
+        $cleanSlug = trim($slug);
+        $stmt->execute([':slug_loc' => $cleanSlug, ':slug_base' => $cleanSlug, ':locale' => $locale]);
 
         $box = $stmt->fetch();
         return $box ?: null;
@@ -103,12 +127,13 @@ class Box extends Model
 
         $slug        = $this->generateSlug($nom);
         $description = !empty($data['description']) ? trim($data['description']) : null;
+        $prix        = Money::millimesToDecimal(max(0, Money::decimalToMillimes((string)($data['prix'] ?? '0.000'))));
         $image       = !empty($data['image']) ? trim($data['image']) : null;
         $image2      = !empty($data['image_2']) ? trim($data['image_2']) : null;
         $actif       = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
 
-        $sql = "INSERT INTO boxes (nom, slug, description, capacite, image, image_2, actif, created_at, updated_at)
-                VALUES (:nom, :slug, :description, :capacite, :image, :image_2, :actif, NOW(), NOW())";
+        $sql = "INSERT INTO boxes (nom, slug, description, capacite, prix, image, image_2, actif, created_at, updated_at)
+                VALUES (:nom, :slug, :description, :capacite, :prix, :image, :image_2, :actif, NOW(), NOW())";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
@@ -116,6 +141,7 @@ class Box extends Model
             ':slug'        => $slug,
             ':description' => $description,
             ':capacite'    => $capacite,
+            ':prix'        => $prix,
             ':image'       => $image,
             ':image_2'     => $image2,
             ':actif'       => $actif,
@@ -143,6 +169,7 @@ class Box extends Model
         $slug         = $this->generateSlug($nom, $boxId);
         $description  = !empty($data['description']) ? trim($data['description']) : null;
         $actif        = isset($data['actif']) ? (int)(bool)$data['actif'] : 1;
+        $updatePrix   = array_key_exists('prix', $data);
         $updateImage  = array_key_exists('image', $data);
         $updateImage2 = array_key_exists('image_2', $data);
 
@@ -154,6 +181,9 @@ class Box extends Model
                     actif = :actif,
                     updated_at = NOW()";
 
+        if ($updatePrix) {
+            $sql .= ", prix = :prix";
+        }
         if ($updateImage) {
             $sql .= ", image = :image";
         }
@@ -171,6 +201,10 @@ class Box extends Model
             ':actif'       => $actif,
             ':id'          => $boxId,
         ];
+
+        if ($updatePrix) {
+            $params[':prix'] = Money::millimesToDecimal(max(0, Money::decimalToMillimes((string)$data['prix'])));
+        }
 
         if ($updateImage) {
             $params[':image'] = !empty($data['image']) ? trim($data['image']) : null;
